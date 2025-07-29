@@ -1,11 +1,23 @@
+type User {
+  id: ID!
+  username: String!
+  email: String!
+  credibility_score: Float!
+  created_at: String!
+  updated_at: String!
+}
+
 type Query {
-  
+  hello: String!
+  me: User
+  users: [User!]!
 }
 
 type Mutation {
-  
+  createUser(username: String!, email: String!, password: String!): User!
+  updateUser(id: ID!, username: String, email: String): User!
 }
 
 type Subscription {
-  
+  # TODO: Add subscriptions for real-time features
 }

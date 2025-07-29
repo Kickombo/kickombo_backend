@@ -1,15 +1,17 @@
-import { createServer } from "http";
-import path from "path";
 import fs from "fs";
-import express from "express";
-import { ApolloServer } from "apollo-server-express";
-import { resolvers } from "@/resolvers";
-import { createContext } from "@/prisma/context";
 import cors from "cors";
-import { errorHandler, notFound } from "@/middlewares";
-import { UserRoutes } from "@/routes";
-import { swaggerDocs } from "@/utils/swagger";
+import path from "path";
+import express from "express";
 import { env } from "./config";
+import { createServer } from "http";
+import { UserRoutes } from "@/routes";
+import { resolvers } from "@/resolvers";
+import { ApolloServer } from "@apollo/server";
+import { swaggerDocs } from "@/utils/swagger";
+// import { createContext } from "@/prisma/context";
+import { errorHandler, notFound } from "@/middlewares";
+import { expressMiddleware } from '@as-integrations/express5';
+import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer'
 
 const schemaPath = path.join(__dirname, "./schema/schema.graphql");
 const typeDefs = fs.readFileSync(schemaPath, "utf8");
@@ -34,7 +36,7 @@ const startServer = async () => {
   });
 
   app.get("/", async (_req: any, res: any) => {
-    return res.status(200).send("Welcome to Try Darsh!");
+    return res.status(200).send("Welcome to SoccerVerse API!");
   });
 
   app.use("/api/users", UserRoutes);
@@ -46,17 +48,20 @@ const startServer = async () => {
   const apolloServer = new ApolloServer({
     typeDefs,
     resolvers,
-    context: createContext,
+    plugins: [ApolloServerPluginDrainHttpServer({ httpServer })],
   });
 
   // 4
   await apolloServer.start();
 
   // 5
-  apolloServer.applyMiddleware({
-    app,
-    path: "/api/graphql",
-  });
+  app.use(
+    "/api/graphql",
+    expressMiddleware(apolloServer, {
+      // context: createContext,
+    })
+  );
+  // 6
   app.use(notFound);
   app.use(errorHandler);
 
