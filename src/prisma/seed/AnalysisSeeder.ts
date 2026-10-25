@@ -1,6 +1,8 @@
 import { BoardKind, KickType } from "@/prisma/generated/client";
 import { BaseSeeder } from "./BaseSeeder";
 import { hashtagLinks } from "./hashtags";
+import { t } from "@/messages";
+import { log } from "@/services/logger";
 
 // Formation board data, schema_version 1 (see docs/mvp-implementation-guide.md)
 const ARSENAL_433 = {
@@ -26,7 +28,7 @@ const ARSENAL_433 = {
  */
 export class AnalysisSeeder extends BaseSeeder {
   async seed(): Promise<void> {
-    console.log("Seeding analysis boards...");
+    log.info(t("log.SEED_ANALYSIS"));
 
     const kick = await this.prisma.kick.create({
       data: {

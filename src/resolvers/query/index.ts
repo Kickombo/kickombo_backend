@@ -1,5 +1,8 @@
+import { Context } from "@/prisma/context";
+import { t } from "@/messages";
+
 export const Query = {
-  hello: () => "Hello from Kickombo GraphQL!",
+  hello: (_parent: unknown, _args: unknown, context: Context) => t("info.GRAPHQL_HELLO", {}, context.locale),
   
   me: async (parent: any, args: any, context: any) => {
     // TODO: Implement user authentication context

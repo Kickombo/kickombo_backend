@@ -1,5 +1,7 @@
 import { NotificationType, ReactionType } from "@/prisma/generated/client";
 import { BaseSeeder } from "./BaseSeeder";
+import { t } from "@/messages";
+import { log } from "@/services/logger";
 
 // [follower, following]
 const FOLLOWS: [string, string][] = [
@@ -33,7 +35,7 @@ const REACTIONS: [string, string, ReactionType][] = [
  */
 export class SocialSeeder extends BaseSeeder {
   async seed(): Promise<void> {
-    console.log("Seeding follows, rekicks and reactions...");
+    log.info(t("log.SEED_SOCIAL"));
 
     for (const [follower, following] of FOLLOWS) {
       const follower_id = await this.lookup.userId(follower);

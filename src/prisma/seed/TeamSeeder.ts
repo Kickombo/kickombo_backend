@@ -1,4 +1,6 @@
 import { BaseSeeder } from "./BaseSeeder";
+import { t } from "@/messages";
+import { log } from "@/services/logger";
 
 const BADGE = "https://resources.premierleague.com/premierleague/badges";
 
@@ -23,7 +25,7 @@ const TEAMS: [string, string, string, string, string, string | null][] = [
  */
 export class TeamSeeder extends BaseSeeder {
   async seed(): Promise<void> {
-    console.log("Seeding teams...");
+    log.info(t("log.SEED_TEAMS"));
 
     const sportId = await this.lookup.sportId("football");
 

@@ -1,6 +1,8 @@
 import { Role } from "@/prisma/generated/client";
 import { PasswordService } from "@/services";
 import { BaseSeeder } from "./BaseSeeder";
+import { t } from "@/messages";
+import { log } from "@/services/logger";
 
 const passwordService = new PasswordService();
 
@@ -83,7 +85,7 @@ const USERS: SeedUser[] = [
  */
 export class UserSeeder extends BaseSeeder {
   async seed(): Promise<void> {
-    console.log("Seeding users...");
+    log.info(t("log.SEED_USERS"));
 
     for (const user of USERS) {
       await this.createUser(user);

@@ -1,13 +1,15 @@
 import { MediaStatus, MediaType } from "@/prisma/generated/client";
 import { BaseSeeder } from "./BaseSeeder";
 import { hashtagLinks } from "./hashtags";
+import { t } from "@/messages";
+import { log } from "@/services/logger";
 
 /**
  * Kick seeder class: standard kicks, media, live-thread kicks, replies and quotes
  */
 export class KickSeeder extends BaseSeeder {
   async seed(): Promise<void> {
-    console.log("Seeding kicks...");
+    log.info(t("log.SEED_KICKS"));
 
     const liveMatch = await this.lookup.matchId("seed:match:ARS-CHE");
 

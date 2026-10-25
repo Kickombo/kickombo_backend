@@ -1,5 +1,7 @@
 import { MatchEventType, MatchStatus } from "@/prisma/generated/client";
 import { BaseSeeder } from "./BaseSeeder";
+import { t } from "@/messages";
+import { log } from "@/services/logger";
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
@@ -59,7 +61,7 @@ const MATCHES: SeedMatch[] = [
  */
 export class MatchSeeder extends BaseSeeder {
   async seed(): Promise<void> {
-    console.log("Seeding matches...");
+    log.info(t("log.SEED_MATCHES"));
 
     for (const match of MATCHES) {
       await this.createMatch(match);

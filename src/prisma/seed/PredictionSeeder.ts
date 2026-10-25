@@ -1,6 +1,8 @@
 import { KickType, PredictionOutcome } from "@/prisma/generated/client";
 import { BaseSeeder } from "./BaseSeeder";
 import { hashtagLinks } from "./hashtags";
+import { t } from "@/messages";
+import { log } from "@/services/logger";
 
 // [username, match, outcome, confidence]
 const PREDICTIONS: [string, string, PredictionOutcome, number][] = [
@@ -24,7 +26,7 @@ const PREDICTIONS: [string, string, PredictionOutcome, number][] = [
  */
 export class PredictionSeeder extends BaseSeeder {
   async seed(): Promise<void> {
-    console.log("Seeding predictions...");
+    log.info(t("log.SEED_PREDICTIONS"));
 
     for (const [username, match, outcome, confidence] of PREDICTIONS) {
       await this.createPrediction(username, match, outcome, confidence);

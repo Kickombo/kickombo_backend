@@ -1,4 +1,5 @@
 import { Validator, addCustomMessages } from "node-input-validator";
+import { ErrorCode } from "@/errors";
 
 const formatValidationError = (
   error: { [s: string]: unknown } | ArrayLike<unknown>
@@ -107,11 +108,11 @@ export default {
 
       if (!isValid) {
         error = formatValidationError(validation.errors);
-        return { error: true, message: "Validation Error", validation: error };
+        return { error: true, code: ErrorCode.VALIDATION_FAILED, validation: error };
       }
       return { error: false };
     } catch (error) {
-      return { error: true, message: "Validation Error", validation: error };
+      return { error: true, code: ErrorCode.VALIDATION_FAILED, validation: error };
     }
   },
   validateObject: async (validationObject = {}, body: any) => {
@@ -124,11 +125,11 @@ export default {
 
       if (!isValid) {
         error = formatValidationError(validation.errors);
-        return { error: true, message: "Validation Error", validation: error };
+        return { error: true, code: ErrorCode.VALIDATION_FAILED, validation: error };
       }
       return { error: false };
     } catch (error) {
-      return { error: true, message: "Validation Error", validation: error };
+      return { error: true, code: ErrorCode.VALIDATION_FAILED, validation: error };
     }
   },
 };

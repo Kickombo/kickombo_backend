@@ -1,4 +1,5 @@
 import { PrismaClient } from "@/prisma/generated/client";
+import { t } from "@/messages";
 
 /**
  * Resolves seeded rows by their natural keys so seeders can reference
@@ -57,7 +58,7 @@ export class SeedLookup {
 
   kickId(key: string): string {
     const id = this.cache.get(`kick:${key}`);
-    if (!id) throw new Error(`Seed kick "${key}" has not been created yet`);
+    if (!id) throw new Error(t("log.SEED_KICK_MISSING", { key }));
     return id;
   }
 

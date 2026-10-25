@@ -1,6 +1,8 @@
 import { MatchStatus } from "@/prisma/generated/client";
 import { PredictionSettlementService } from "@/services/prediction";
 import { BaseSeeder } from "./BaseSeeder";
+import { t } from "@/messages";
+import { log } from "@/services/logger";
 
 /**
  * Settlement seeder class: settles completed matches through the real
@@ -8,7 +10,7 @@ import { BaseSeeder } from "./BaseSeeder";
  */
 export class SettlementSeeder extends BaseSeeder {
   async seed(): Promise<void> {
-    console.log("Settling completed matches...");
+    log.info(t("log.SEED_SETTLEMENT"));
 
     const settlement = new PredictionSettlementService(this.prisma);
     const completed = await this.prisma.match.findMany({

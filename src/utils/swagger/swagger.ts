@@ -2,12 +2,13 @@ import { Express, Request, Response } from "express";
 import swaggerJsdoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
 import { log } from "@/services";
+import { t } from "@/messages";
 
 const options: swaggerJsdoc.Options = {
   definition: {
     openapi: "3.0.0",
     info: {
-      title: "REST API Docs",
+      title: t("info.API_DOCS_TITLE"),
       version: "1.0.0",
     },
     components: {
@@ -44,7 +45,7 @@ function swaggerDocs(app: Express, port: number) {
     res.send(swaggerSpec);
   });
 
-  log.info(`Docs available at http://localhost:${port}/api/docs`);
+  log.info(t("log.DOCS_AVAILABLE", { port }));
 }
 
 export default swaggerDocs;

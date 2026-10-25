@@ -9,6 +9,9 @@ import { ApolloServer } from "@apollo/server";
 import { swaggerDocs } from "@/utils/swagger";
 import { createContext } from "@/prisma/context";
 import { errorHandler, notFound } from "@/middlewares";
+import { ApiResponse, currentLocale, localeMiddleware } from "@/http";
+import { GraphQLErrorFormatter } from "@/graphql/GraphQLErrorFormatter";
+import { GraphQLError } from "graphql";
 import { expressMiddleware } from '@as-integrations/express5';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer'
 
@@ -21,6 +24,7 @@ const startServer = async () => {
   // 2
   const app = express();
 
+  app.use(localeMiddleware);
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
   app.use(cors({ origin: "*" }));
@@ -33,8 +37,8 @@ const startServer = async () => {
     next();
   });
 
-  app.get("/", async (_req: any, res: any) => {
-    return res.status(200).send("Welcome to Kickombo API!");
+  app.get("/", (req, res) => {
+    ApiResponse.ok(req, res, "info.API_WELCOME");
   });
 
   app.use("/api/users", UserRoutes);
@@ -45,8 +49,11 @@ const startServer = async () => {
   // 3
   const disposeSubscriptions = new SubscriptionServer().attach(httpServer, schema, GRAPHQL_PATH);
 
+  const errorFormatter = new GraphQLErrorFormatter();
   const apolloServer = new ApolloServer({
     schema,
+    formatError: (formatted, error) =>
+      error instanceof GraphQLError ? errorFormatter.format(error, currentLocale()) : formatted,
     plugins: [
       ApolloServerPluginDrainHttpServer({ httpServer }),
       // Close open subscriptions when the server shuts down
@@ -69,7 +76,7 @@ const startServer = async () => {
   app.use(
     GRAPHQL_PATH,
     expressMiddleware(apolloServer, {
-      context: async () => createContext(),
+      context: async ({ req }) => createContext(req.user, req.locale),
     })
   );
   // 6

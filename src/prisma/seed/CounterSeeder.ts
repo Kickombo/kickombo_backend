@@ -1,5 +1,7 @@
 import { PredictionOutcome } from "@/prisma/generated/client";
 import { BaseSeeder } from "./BaseSeeder";
+import { t } from "@/messages";
+import { log } from "@/services/logger";
 
 /**
  * Counter seeder class: recomputes the denormalised counters from the
@@ -8,7 +10,7 @@ import { BaseSeeder } from "./BaseSeeder";
  */
 export class CounterSeeder extends BaseSeeder {
   async seed(): Promise<void> {
-    console.log("Recomputing counters...");
+    log.info(t("log.SEED_COUNTERS"));
 
     await this.countUsers();
     await this.countKicks();

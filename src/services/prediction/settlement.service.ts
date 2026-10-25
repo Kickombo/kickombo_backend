@@ -1,4 +1,5 @@
 import { MatchStatus, NotificationType, PrismaClient } from "@/prisma/generated/client";
+import { AppError, ErrorCode } from "@/errors";
 import { PredictionScoringService } from "./scoring.service";
 
 /**
@@ -19,7 +20,7 @@ export class PredictionSettlementService {
     const match = await this.prisma.match.findUniqueOrThrow({ where: { id: matchId } });
     if (match.settled_at || match.status !== MatchStatus.COMPLETED) return false;
     if (match.home_score === null || match.away_score === null) {
-      throw new Error(`Match ${matchId} is completed but has no final score`);
+      throw new AppError(ErrorCode.MATCH_SCORE_MISSING, { details: { match_id: matchId } });
     }
 
     const result = this.scoring.resultOf(match.home_score, match.away_score);

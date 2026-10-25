@@ -31,7 +31,9 @@ export const generateExpirationTimestamp = ({
   ).getTime();
 };
 
-// Verify the code
+import { ErrorCode } from "@/errors";
+
+// Verify the code; `code` says why it failed
 export const verifyCode = (
   inputCode: string | number,
   generatedCode: string | number,
@@ -39,25 +41,10 @@ export const verifyCode = (
 ) => {
   const now = new Date().getTime();
   if (inputCode !== generatedCode) {
-    return { valid: false, message: "Invalid code" };
+    return { valid: false, code: ErrorCode.AUTH_CODE_INVALID };
   }
   if (now > expirationTimestamp) {
-    return { valid: false, message: "Code has expired" };
+    return { valid: false, code: ErrorCode.AUTH_CODE_EXPIRED };
   }
-  return { valid: true, message: "Code is valid" };
+  return { valid: true, code: null };
 };
-
-// // Example usage
-// const code = generateCode();
-// const expiration = generateExpirationTimestamp(15); // 15 minutes from now
-
-// console.log(`Generated Code: ${code}`);
-// console.log(`Expiration Time: ${new Date(expiration).toLocaleString()}`);
-
-// // Simulate user input
-// const userInput = code; // replace with actual user input
-
-// // Verify the code
-// const result = verifyCode(userInput, code, expiration);
-
-// console.log(result.message);

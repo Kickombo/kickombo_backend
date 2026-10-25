@@ -1,5 +1,7 @@
 import prisma from "@/prisma/client";
 import { PrismaClient } from "@/prisma/generated/client";
+import { t } from "@/messages";
+import { log } from "@/services/logger";
 import { AnalysisSeeder } from "./AnalysisSeeder";
 import { BaseSeeder } from "./BaseSeeder";
 import { CounterSeeder } from "./CounterSeeder";
@@ -39,15 +41,15 @@ class DatabaseSeeder {
   async seed(): Promise<void> {
     // Never seed over existing data (e.g. a hosted database by mistake)
     if ((await this.prisma.user.count()) > 0) {
-      console.log("Database already has users; run `npm run db:reset` to reseed. Nothing changed.");
+      log.info(t("log.SEED_SKIPPED"));
       return;
     }
 
-    console.log("Starting database seeding...");
+    log.info(t("log.SEED_STARTED"));
     for (const seeder of this.seeders) {
       await seeder.seed();
     }
-    console.log("Database seeding completed successfully!");
+    log.info(t("log.SEED_COMPLETED"));
   }
 }
 
@@ -55,7 +57,7 @@ async function main() {
   try {
     await new DatabaseSeeder(prisma).seed();
   } catch (error) {
-    console.error("Error seeding database:", error);
+    log.error({ err: error }, t("log.SEED_FAILED"));
     process.exitCode = 1;
   } finally {
     await prisma.$disconnect();

@@ -1,11 +1,13 @@
 import { BaseSeeder } from "./BaseSeeder";
+import { t } from "@/messages";
+import { log } from "@/services/logger";
 
 /**
  * Sport seeder class: football and its competitions
  */
 export class SportSeeder extends BaseSeeder {
   async seed(): Promise<void> {
-    console.log("Seeding sports and competitions...");
+    log.info(t("log.SEED_SPORTS"));
 
     const football = await this.prisma.sport.create({
       data: { slug: "football", name: "Football" },
