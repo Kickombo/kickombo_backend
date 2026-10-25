@@ -25,6 +25,13 @@ const admin = (req: Request, _res: Response, next: NextFunction) => {
   next();
 };
 
+// Report review and content moderation: moderators and admins
+const moderator = (req: Request, _res: Response, next: NextFunction) => {
+  if (!req.user) throw new AppError(ErrorCode.AUTH_TOKEN_MISSING);
+  if (req.user.role !== Role.ADMIN && req.user.role !== Role.MODERATOR) throw new AppError(ErrorCode.AUTH_FORBIDDEN);
+  next();
+};
+
 /**
  * @param roles - Roles that may access the route (array, or a string separated with '|')
  */
@@ -37,4 +44,4 @@ const userAccess = (roles: string | string[]) => {
   };
 };
 
-export { protect, admin, userAccess };
+export { protect, admin, moderator, userAccess };

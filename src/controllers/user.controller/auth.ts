@@ -4,8 +4,10 @@ import { prisma } from "@/prisma";
 import { AppError, ErrorCode } from "@/errors";
 import { ApiResponse } from "@/http";
 import { TokenService } from "@/services/token";
+import { MembershipService } from "@/services/user";
 
 const tokenService = new TokenService();
+const membership = new MembershipService();
 
 // Fields returned to clients; never the password hash
 const publicUser = {
@@ -14,7 +16,10 @@ const publicUser = {
   username: true,
   display_name: true,
   role: true,
-  is_verified: true,
+  tier: true,
+  premium_until: true,
+  verification: true,
+  email_verified: true,
   credibility_score: true,
   prediction_points: true,
   created_at: true,
@@ -40,7 +45,7 @@ export const register = async (req: Request, res: Response) => {
   });
 
   const token = await tokenService.generateAccessToken(user.id);
-  ApiResponse.ok(req, res, "success.USER_REGISTERED", { user, token }, {
+  ApiResponse.ok(req, res, "success.USER_REGISTERED", { user: membership.present(user), token }, {
     params: { name: user.display_name },
     status: 201,
   });
@@ -59,7 +64,7 @@ export const login = async (req: Request, res: Response) => {
 
   const { password: _password, ...userWithoutPassword } = user;
   const token = await tokenService.generateAccessToken(user.id);
-  ApiResponse.ok(req, res, "success.USER_LOGGED_IN", { user: userWithoutPassword, token }, {
+  ApiResponse.ok(req, res, "success.USER_LOGGED_IN", { user: membership.present(userWithoutPassword), token }, {
     params: { name: user.display_name },
   });
 };
@@ -73,5 +78,5 @@ export const getProfile = async (req: Request, res: Response) => {
   });
   if (!user) throw new AppError(ErrorCode.USER_NOT_FOUND);
 
-  ApiResponse.ok(req, res, "success.PROFILE_RETRIEVED", user);
+  ApiResponse.ok(req, res, "success.PROFILE_RETRIEVED", membership.present(user));
 };

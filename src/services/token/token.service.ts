@@ -34,6 +34,19 @@ export class TokenService {
     return this.findUser(result?.id);
   };
 
+  /**
+   * The user behind an "Authorization: Bearer <token>" value, or null when
+   * it is missing, malformed, expired or its user no longer exists.
+   */
+  userFromBearer = async (header?: unknown): Promise<AuthUser | null> => {
+    if (typeof header !== "string" || !header.startsWith("Bearer ")) return null;
+    try {
+      return await this.verifyAccessToken(header.slice("Bearer ".length));
+    } catch {
+      return null;
+    }
+  };
+
   private findUser = async (id: string): Promise<AuthUser | null> => {
     return prisma.user.findUnique({
       where: { id },

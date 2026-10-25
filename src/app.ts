@@ -12,10 +12,12 @@ import { errorHandler, notFound } from "@/middlewares";
 import { ApiResponse, currentLocale, localeMiddleware } from "@/http";
 import { GraphQLErrorFormatter } from "@/graphql/GraphQLErrorFormatter";
 import { GraphQLError } from "graphql";
+import { TokenService } from "@/services/token";
 import { expressMiddleware } from '@as-integrations/express5';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer'
 
 const GRAPHQL_PATH = "/api/graphql";
+const tokenService = new TokenService();
 
 const port = env.PORT || 5500;
 
@@ -76,7 +78,8 @@ const startServer = async () => {
   app.use(
     GRAPHQL_PATH,
     expressMiddleware(apolloServer, {
-      context: async ({ req }) => createContext(req.user, req.locale),
+      // Optional auth: a valid bearer token makes `me` and user-scoped fields work
+      context: async ({ req }) => createContext((await tokenService.userFromBearer(req.headers.authorization)) ?? undefined, req.locale),
     })
   );
   // 6

@@ -1,8 +1,41 @@
+# What a user may do; plans and badges are separate fields
+enum Role {
+  ADMIN
+  MODERATOR
+  USER
+}
+
+enum Tier {
+  REGULAR
+  PREMIUM
+}
+
+# Kind of verified account (the verified badge)
+enum Verification {
+  ANALYST
+  JOURNALIST
+  SCOUT
+  CLUB
+  PLAYER
+}
+
 type User {
   id: ID!
   username: String!
+  display_name: String!
   email: String!
+  role: Role!
+  tier: Tier!
+  premium_until: String
+  "Premium right now (tier PREMIUM and not expired): show the premium badge"
+  is_premium: Boolean!
+  verification: Verification
+  "Has a verification: show the verified badge"
+  is_verified: Boolean!
+  "Email confirmed. Says nothing about the verified or premium badges"
+  email_verified: Boolean!
   credibility_score: Float!
+  prediction_points: Int!
   created_at: String!
   updated_at: String!
 }

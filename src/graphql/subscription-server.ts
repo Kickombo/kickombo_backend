@@ -7,6 +7,7 @@ import { DEFAULT_LOCALE, Locale, messages, t } from "@/messages";
 import { createContext } from "@/prisma/context";
 import { TokenService } from "@/services/token";
 import { log } from "@/services/logger";
+import { ErrorCode } from "@/errors";
 import { GraphQLErrorFormatter } from "./GraphQLErrorFormatter";
 
 interface ConnectionExtra {
@@ -66,14 +67,8 @@ export class SubscriptionServer {
   }
 
   private async authenticate(params?: Record<string, unknown>): Promise<AuthUser | null> {
-    const header = typeof params?.authorization === "string" ? params.authorization : "";
-    if (!header.startsWith("Bearer ")) return null;
-
-    try {
-      return await this.tokenService.verifyAccessToken(header.slice("Bearer ".length));
-    } catch (error: any) {
-      log.info(t("log.SUBSCRIPTION_REFUSED", { reason: error.message }));
-      return null;
-    }
+    const user = await this.tokenService.userFromBearer(params?.authorization);
+    if (!user) log.info(t("log.SUBSCRIPTION_REFUSED", { reason: ErrorCode.AUTH_TOKEN_INVALID }));
+    return user;
   }
 }
