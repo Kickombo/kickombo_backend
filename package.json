@@ -18,7 +18,8 @@
     "build": "npx prisma generate && tsc && npm run tsc-alias && npm run copy-schema",
     "copy-schema": "npx copyfiles -u 1 src/schema/**/*.graphql build/",
     "commit:script": "node git-script add=. commit=\"Update\" push=\"git-origin pws\" checkout=master merge=pws push=\"git-origin master\"  checkout=typescript merge=pws push=\"origin typescript\" checkout=pws",
-    "commit": "git add . && git commit -m \"Update | test fixes\" && git pull && git push origin main"
+    "commit": "git add . && git commit -m \"Update | test fixes\" && git pull && git push origin main",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@apollo/server": "^5.0.0",
@@ -63,6 +64,7 @@
     "@types/ws": "^8.18.2",
     "@zerollup/ts-transform-paths": "^1.7.18",
     "copyfiles": "^2.4.1",
+    "eslint": "^9.39.5",
     "nodemon": "^3.1.10",
     "prisma": "7.10.1",
     "ts-loader": "^9.5.2",
@@ -70,6 +72,7 @@
     "tsc-alias": "^1.8.16",
     "ttypescript": "^1.5.15",
     "typescript": "^5.8.3",
+    "typescript-eslint": "^8.72.0",
     "webpack": "^5.99.8"
   }
 }
