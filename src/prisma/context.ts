@@ -1,17 +1,19 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "@/prisma/generated/client";
 import { PubSub } from "graphql-subscriptions";
 import prisma from "@/prisma/client";
 import pubsub from "@/prisma/pubsub";
+import { AuthUser } from "@/interfaces";
 
 export interface Context {
   prisma: PrismaClient;
   pubsub: PubSub;
-  // user?: User;
+  user?: AuthUser;
 }
 
-export const createContext = async (_req: any, _res: any): Promise<Context> => {
+export const createContext = async (user?: AuthUser): Promise<Context> => {
   return {
     prisma,
-    pubsub
+    pubsub,
+    user,
   };
 };

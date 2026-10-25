@@ -1,20 +1,18 @@
-import fs from "fs";
 import cors from "cors";
-import path from "path";
 import express from "express";
 import { env } from "./config";
 import { createServer } from "http";
 import { UserRoutes } from "@/routes";
-import { resolvers } from "@/resolvers";
+import { schema } from "@/graphql/schema";
+import { SubscriptionServer } from "@/graphql/subscription-server";
 import { ApolloServer } from "@apollo/server";
 import { swaggerDocs } from "@/utils/swagger";
-// import { createContext } from "@/prisma/context";
+import { createContext } from "@/prisma/context";
 import { errorHandler, notFound } from "@/middlewares";
 import { expressMiddleware } from '@as-integrations/express5';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer'
 
-const schemaPath = path.join(__dirname, "./schema/schema.graphql");
-const typeDefs = fs.readFileSync(schemaPath, "utf8");
+const GRAPHQL_PATH = "/api/graphql";
 
 const port = env.PORT || 5500;
 
@@ -36,7 +34,7 @@ const startServer = async () => {
   });
 
   app.get("/", async (_req: any, res: any) => {
-    return res.status(200).send("Welcome to SoccerVerse API!");
+    return res.status(200).send("Welcome to Kickombo API!");
   });
 
   app.use("/api/users", UserRoutes);
@@ -45,10 +43,23 @@ const startServer = async () => {
 
   const httpServer = createServer(app);
   // 3
+  const disposeSubscriptions = new SubscriptionServer().attach(httpServer, schema, GRAPHQL_PATH);
+
   const apolloServer = new ApolloServer({
-    typeDefs,
-    resolvers,
-    plugins: [ApolloServerPluginDrainHttpServer({ httpServer })],
+    schema,
+    plugins: [
+      ApolloServerPluginDrainHttpServer({ httpServer }),
+      // Close open subscriptions when the server shuts down
+      {
+        async serverWillStart() {
+          return {
+            async drainServer() {
+              await disposeSubscriptions();
+            },
+          };
+        },
+      },
+    ],
   });
 
   // 4
@@ -56,9 +67,9 @@ const startServer = async () => {
 
   // 5
   app.use(
-    "/api/graphql",
+    GRAPHQL_PATH,
     expressMiddleware(apolloServer, {
-      // context: createContext,
+      context: async () => createContext(),
     })
   );
   // 6

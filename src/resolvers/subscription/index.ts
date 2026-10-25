@@ -1,1 +1,5 @@
-export { default as Subscription } from "./Subscription";
+import { matchUpdated } from "./match";
+
+export const Subscription = {
+  matchUpdated,
+};
