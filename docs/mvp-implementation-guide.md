@@ -114,6 +114,12 @@ Each feature lists what it must do and when it counts as done.
 ### 5. Profiles
 
 - Display name, @username, bio, location, website, avatar, cover, favourite teams, follower and following counts.
+- Four independent attributes (see `docs/frontend_guide/0003_roles_tiers_and_badges.md`):
+  - `role` is permissions only: ADMIN, MODERATOR or USER
+  - `tier` is REGULAR or PREMIUM, with `premium_until`
+  - `verification` is the earned verified badge: analyst, journalist, scout, club or player
+  - `email_verified` means the email was confirmed, nothing more
+- Verified and Premium show different badges, distinct in colour and shape.
 - Credibility (0–100), accuracy (`predictions_correct / predictions_settled`) and leaderboard rank (by `prediction_points`).
 - Tabs: Kicks, Analysis, Predictions, Media.
 - **Done when:** the profile screen in the UI concept can be served entirely from the API.

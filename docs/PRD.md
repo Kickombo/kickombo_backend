@@ -165,7 +165,7 @@ The long-term goal is a **powerful visual analysis tool that real sports analyst
 ## 🔐 Security & Moderation
 
 - Auth via JWT + OAuth (Google, Twitter)
-- Role-based moderation (admin, verified, regular)
+- Role-based moderation (admin, moderator, user). Premium (paid) and Verified (earned badge) are separate from roles
 - Content flagging, trust score
 - Verified analysts, scout profiles
 - Flag system for spam/bad takes

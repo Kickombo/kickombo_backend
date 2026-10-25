@@ -23,6 +23,7 @@ _2026-10-25._ Scope and features: [mvp-implementation-guide.md](../mvp-implement
 | 15 | Neon database for hosting | Later (Possible creates the account) |
 | 16 | Real time: GraphQL subscriptions over WebSocket with token auth, first subscription `matchUpdated` (see [discovery 0003](../discovery/0003_realtime_graphql_subscriptions.md), [frontend_guide 0001](../frontend_guide/0001_realtime_subscriptions.md)) | Done, verified end to end locally |
 | 17 | Standard error codes (`src/errors`), locale-ready message vault (`src/messages`), one REST response shape, GraphQL errors with the same codes, ESLint rule against hard-coded text (see [frontend_guide 0002](../frontend_guide/0002_error_codes_and_responses.md)) | Done, verified locally |
+| 18 | Roles are permissions only (ADMIN, MODERATOR, USER); `tier` + `premium_until` for Premium; `verification` for the Verified badge; `is_verified` renamed `email_verified`. Hand-written migration keeps data (VERIFIED becomes an ANALYST badge) | Done, verified on old-format rows |
 
 ## Next
 
