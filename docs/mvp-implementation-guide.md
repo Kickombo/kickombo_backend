@@ -1,329 +1,215 @@
-# SoccerVerse MVP Implementation Guide
+# Kickombo MVP Implementation Guide
+
 
 ## Overview
 
-This document outlines the Minimum Viable Product (MVP) features for SoccerVerse as defined in the PRD, along with implementation guidance and current status.
+Kickombo is "Twitter for sports": fans, analysts and pundits post **Kicks** about matches, players and tactics, call results before kick-off, and share visual analysis. The MVP launches with **football only**, but the data model is sport-aware (`Sport` → `Competition` → `Team` / `Match`) so other sports can be added without a remodel.
 
-## MVP Features
+The MVP is the smallest product that is functional, engaging and testable with early users, and that can pass app store review.
 
-According to the PRD document, the MVP includes:
+The UI concept (mobile home, match hub, profile, web home) is the visual reference: https://claude.ai/artifact/AMRwuk8LiPuMRsFkRJrpt4
 
-```markdown
-### ✅ MVP Features:
+## MVP scope
 
-- User Registration/Login
-- Kicks (text + image + video + PDF support)
-- Rekicks (basic sharing of Kicks)
-- Match Listing (Upcoming & Completed)
-- Prediction Kicks (basic win/draw/lose prediction per match)
-- User Profiles (with favorite teams, credibility score)
-```
+### In
 
-## Implementation Status and Requirements
+1. Accounts: register, login, email verification, refresh tokens, password reset, account deletion
+2. Kicks: text, images, short video, hashtags, replies, quotes, match tagging
+3. Rekicks: plain shares
+4. Reactions: Like, Agree, Disagree, Hot take
+5. Follow, plus Following / For you / Live feeds
+6. Profiles: display name, bio, favourite teams, credibility, accuracy, leaderboard rank
+7. Matches: upcoming, live and completed lists, plus the Match Hub (scoreboard, events, live thread)
+8. Predictions: win/draw/lose per match with confidence, community split, settlement, credibility, leaderboard
+9. **Formation board**: the first, basic analysis tool (see "Analysis tools" below)
+10. Notifications: follow, reply, rekick, quote, reaction, mention, prediction settled
+11. Safety: report a kick or user, block, mute, rate limiting
 
-### 1. User Registration/Login
+### Out (post-MVP)
 
-**Requirements:**
-- User authentication system
-- Registration endpoints
-- Login endpoints
-- JWT token management
-- Email/phone verification
+| Postponed | Why / when |
+|---|---|
+| Full analysis tool (drawing, zones, heatmaps, video telestration) | Phase 4, see "Analysis tools" |
+| PDF kicks | Arrive with the full analysis tool (tactical reports). `MediaType.PDF` is already modelled |
+| Match Hub Stats / Lineups / H2H tabs | Need richer provider data; Head-to-Head tool is Phase 4 |
+| Phone / SMS verification | Email first; Twilio is per-message cost |
+| Editing kicks | Delete and repost for the MVP |
+| Messages, Spaces, Bookmarks, scheduled kicks | Later social features |
+| View counts, Trending, Who to follow | Need traffic to be meaningful |
 
-**Implementation Steps:**
-1. Complete Prisma User model
-2. Implement authentication controllers
-3. Create JWT middleware
-4. Set up email/SMS verification services
-5. Create REST endpoints for auth flow
+## API ownership
 
-**Current Status:** Basic structure in place, implementation needed
+Per [api-decision.md](api-decision.md), each feature has exactly one home: GraphQL or REST, never both.
 
-### 2. Kicks (Content Creation)
+| Feature | API |
+|---|---|
+| Register, login, verify, refresh token, password reset, account deletion | REST `/api/auth/*`, `/api/users/*` |
+| Media upload (presigned URL, confirm) | REST `/api/media/*` |
+| Report a kick or user | REST `/api/reports` |
+| Sports data provider sync (fixtures, live scores, events) | Internal job + REST admin trigger |
+| Feeds, kick read/create/delete, replies, quotes, rekicks, reactions | GraphQL |
+| Follow, block, mute, profiles, favourite teams | GraphQL |
+| Matches, Match Hub, predictions, leaderboard | GraphQL |
+| Formation board (create with the kick, read) | GraphQL |
+| Notifications list / mark read | GraphQL |
+| Live score, match events, live thread, new notifications | GraphQL subscriptions |
 
-**Requirements:**
-- Data models for Kicks (posts)
-- Endpoints to create, read, update, delete Kicks
-- Media handling for images, videos, PDFs
-- Storage solution for media files
+Kick creation flow: upload media through REST first, then call `createKick` with the returned media IDs.
 
-**Implementation Steps:**
-1. Define Kick model in Prisma schema
-2. Create REST endpoints for CRUD operations
-3. Implement media upload and storage
-4. Add GraphQL resolvers for Kick queries
+## Data model
 
-**Current Status:** Not implemented
+The Prisma schema is split by domain in [`src/prisma/schema/`](../src/prisma/schema). It is the source of truth; this guide does not repeat it.
 
-### 3. Rekicks (Content Sharing)
+| File | Models |
+|---|---|
+| `user.prisma` | User, Profile, Session, VerificationCode |
+| `sport.prisma` | Sport, Competition, Team, TeamUser (favourite teams) |
+| `match.prisma` | Match, MatchEvent |
+| `kick.prisma` | Kick, Media, Hashtag, KickHashtag |
+| `social.prisma` | Rekick, Reaction, Follow, Block, Mute, Notification |
+| `prediction.prisma` | Prediction |
+| `analysis.prisma` | AnalysisBoard |
+| `moderation.prisma` | Report |
 
-**Requirements:**
-- Data models for Rekicks (shares)
-- Relationship between Kicks and Rekicks
-- Endpoints to create and manage Rekicks
+Key modelling rules:
 
-**Implementation Steps:**
-1. Define Rekick model in Prisma schema
-2. Create relationship with Kick model
-3. Implement REST endpoints for Rekicks
-4. Add GraphQL resolvers for Rekick operations
+- `Kick.type` is `STANDARD`, `PREDICTION` (has a `Prediction`) or `ANALYSIS` (has an `AnalysisBoard`).
+- A reply is a Kick with `reply_to_id`. A quote is a Kick with `quoted_kick_id`. A rekick is a plain share (`Rekick`, one per user per kick).
+- Counters (`reply_count`, `rekick_count`, `followers_count`, the match's prediction tallies and so on) are denormalised for feed speed. They are updated in the same transaction as the row they count.
+- Kicks are soft-deleted (`deleted_at`) so reply threads keep their shape. Account deletion hard-deletes the user and cascades.
 
-**Current Status:** Not implemented
+## Features
 
-### 4. Match Listing (Upcoming & Completed)
+Each feature lists what it must do and when it counts as done.
 
-**Requirements:**
-- Data models for Matches
-- Integration with soccer data APIs
-- Endpoints to list matches by status
+### 1. Accounts and auth (REST)
 
-**Implementation Steps:**
-1. Define Match model in Prisma schema
-2. Implement external API integration service
-3. Create data sync mechanism
-4. Add REST endpoints for match listing
-5. Implement GraphQL resolvers for match queries
+- Register with email, username, display name and password; verify by email code.
+- Login returns a short-lived access JWT plus a refresh token (stored hashed in `Session`, one per device).
+- Password reset by email code; account deletion from settings.
+- **Done when:** a new user can register, verify, log in on two devices, refresh, log out one device, reset the password and delete the account; all of it is covered by tests.
 
-**Current Status:** Not implemented
+### 2. Kicks
 
-### 5. Prediction Kicks (Match Predictions)
+- Up to 4 images, or 1 video of at most 2:20, per kick. Media is uploaded through REST and attached on create.
+- Hashtags are parsed from the content and stored in `Hashtag` / `KickHashtag`. `@mentions` create `MENTION` notifications.
+- A kick can tag a match (`match_id`). Kicks tagged to a LIVE match form that match's live thread.
+- Replies and quotes as described above. The author can delete a kick (soft delete).
+- **Done when:** a user can post text, images or video, reply, quote and delete, and the kick shows correctly in every feed and thread.
 
-**Requirements:**
-- Data models for Predictions
-- Relationship between Users, Matches, and Predictions
-- Logic to calculate prediction accuracy
-- Endpoints to create and manage predictions
+### 3. Rekicks and reactions
 
-**Implementation Steps:**
-1. Define Prediction model in Prisma schema
-2. Create relationships with User and Match models
-3. Implement prediction accuracy calculation
-4. Add REST endpoints for predictions
-5. Create GraphQL resolvers for prediction operations
+- Rekick / undo rekick. React with Like, Agree, Disagree or Hot take; one reaction per user per kick, changeable.
+- **Done when:** counts stay correct under repeat and undo, and the author is notified.
 
-**Current Status:** Not implemented
+### 4. Follow and feeds
 
-### 6. User Profiles
+- Follow / unfollow users. Block hides both users from each other; mute hides the muted user from the muter's feeds.
+- **Following:** kicks and rekicks from followed users, newest first.
+- **For you (MVP):** Following, plus kicks tagged to matches of the user's favourite teams, newest first. Ranking comes later.
+- **Live:** kicks tagged to matches currently LIVE.
+- Cursor pagination on every feed.
+- **Done when:** each feed returns the right kicks with block and mute applied, and pages without gaps or duplicates.
 
-**Requirements:**
-- Extended user data models
-- Favorite teams relationship
-- Credibility score calculation
-- Profile management endpoints
+### 5. Profiles
 
-**Implementation Steps:**
-1. Extend User model with profile fields
-2. Define Team model and relationship
-3. Implement credibility score logic
-4. Create profile management endpoints
-5. Add GraphQL resolvers for profile queries
+- Display name, @username, bio, location, website, avatar, cover, favourite teams, follower and following counts.
+- Credibility (0–100), accuracy (`predictions_correct / predictions_settled`) and leaderboard rank (by `prediction_points`).
+- Tabs: Kicks, Analysis, Predictions, Media.
+- **Done when:** the profile screen in the UI concept can be served entirely from the API.
 
-**Current Status:** Basic user interface defined, implementation needed
+### 6. Matches and Match Hub
 
-## Prisma Schema Design
+- A provider sync job keeps competitions, teams, fixtures, live minute, scores and events up to date. The provider is still to be chosen; API-Football is the leading candidate, subject to checking NPFL coverage.
+- GraphQL lists upcoming, live and completed matches, filterable by competition and team.
+- Match Hub: scoreboard with events, the community prediction split and the live thread. GraphQL subscriptions push score, minute, events and new thread kicks (see `docs/discovery/0003_realtime_graphql_subscriptions.md`).
+- **Done when:** a live match updates on the client within seconds of the provider, without polling.
 
-Here's a suggested Prisma schema design for the MVP features:
+### 7. Predictions
 
-```prisma
-model User {
-  id              String       @id @default(uuid())
-  email           String       @unique
-  phone           String?      @unique
-  username        String       @unique
-  password        String
-  role            Role         @default(REGULAR)
-  isVerified      Boolean      @default(false)
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
-  profile         Profile?
-  kicks           Kick[]
-  rekicks         Rekick[]
-  predictions     Prediction[]
-  favoriteTeams   TeamUser[]
-  credibilityScore Float        @default(0)
-}
+- One prediction per user per match (`@@unique([user_id, match_id])`), with an optional confidence. It can be posted as a `PREDICTION` kick.
+- Predictions lock at `Match.start_time`, enforced on the server.
+- The community split comes from the match's tally counters.
+- Settlement (`PredictionSettlementService`) runs when a match is COMPLETED: it sets `is_correct` and `points`, recomputes each predictor's totals and credibility, sends `PREDICTION_SETTLED`, and sets `Match.settled_at` so it never runs twice.
+- Scoring rules (decided 2026-10-25), implemented once in `PredictionScoringService`:
 
-model Profile {
-  id          String   @id @default(uuid())
-  userId      String   @unique
-  user        User     @relation(fields: [userId], references: [id])
-  bio         String?
-  avatarUrl   String?
-  coverUrl    String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
+| Result | Points |
+|---|---|
+| Correct home or away win | +3 |
+| Correct draw | +4 |
+| Upset bonus: correct pick that had ≤ 25% of the community vote at kick-off | +2 extra |
+| Wrong | −2 |
 
-model Kick {
-  id          String    @id @default(uuid())
-  content     String
-  authorId    String
-  author      User      @relation(fields: [authorId], references: [id])
-  mediaUrls   String[]
-  hashtags    String[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  rekicks     Rekick[]
-  isPrediction Boolean  @default(false)
-  matchId     String?
-  match       Match?    @relation(fields: [matchId], references: [id])
-}
+  - `prediction_points` is the sum of a user's points, never below 0. The leaderboard ranks by it (weekly and season views).
+  - `credibility_score` (0–100) is smoothed accuracy: `100 × (correct + 2) / (settled + 5)`. New users start at 40; show "New" until 10 predictions are settled.
+  - Confidence is display-only in the MVP; it doesn't change points.
+- **Done when:** predictions after kick-off are rejected, settlement is idempotent, and the profile and leaderboard reflect it.
 
-model Rekick {
-  id          String   @id @default(uuid())
-  kickId      String
-  kick        Kick     @relation(fields: [kickId], references: [id])
-  userId      String
-  user        User     @relation(fields: [userId], references: [id])
-  comment     String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
+### 8. Formation board (basic analysis tool)
 
-model Match {
-  id          String       @id @default(uuid())
-  externalId  String?      @unique
-  homeTeamId  String
-  homeTeam    Team         @relation("HomeTeam", fields: [homeTeamId], references: [id])
-  awayTeamId  String
-  awayTeam    Team         @relation("AwayTeam", fields: [awayTeamId], references: [id])
-  startTime   DateTime
-  status      MatchStatus  @default(UPCOMING)
-  homeScore   Int?
-  awayScore   Int?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  predictions Prediction[]
-  kicks       Kick[]
-}
+See "Analysis tools" below for the vision. The MVP part:
 
-model Team {
-  id          String     @id @default(uuid())
-  name        String
-  logoUrl     String?
-  externalId  String?    @unique
-  homeMatches Match[]    @relation("HomeTeam")
-  awayMatches Match[]    @relation("AwayTeam")
-  fans        TeamUser[]
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-}
+- A fan picks a preset shape (4-4-2, 4-3-3, 4-2-3-1, 4-1-4-1, 3-5-2, 3-4-3, 5-3-2), can drag players to adjust it, can label each slot (player name, shirt number), optionally picks a team, and posts it as an `ANALYSIS` kick with text.
+- Stored as an `AnalysisBoard` (`kind = FORMATION`, `schema_version = 1`) with the formation label kept in its own column for search.
+- Rendered in the feed and on the profile's Analysis tab.
+- **Done when:** a fan can build, post and view a formation on mobile and web, and invalid boards are rejected by the server.
 
-model TeamUser {
-  teamId      String
-  team        Team      @relation(fields: [teamId], references: [id])
-  userId      String
-  user        User      @relation(fields: [userId], references: [id])
-  createdAt   DateTime  @default(now())
+Board `data`, version 1 (validated in the app by `kind` + `schema_version`):
 
-  @@id([teamId, userId])
-}
-
-model Prediction {
-  id          String            @id @default(uuid())
-  userId      String
-  user        User              @relation(fields: [userId], references: [id])
-  matchId     String
-  match       Match             @relation(fields: [matchId], references: [id])
-  outcome     PredictionOutcome
-  confidence  Float             @default(1.0)
-  isCorrect   Boolean?
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
-}
-
-enum Role {
-  ADMIN
-  VERIFIED
-  REGULAR
-}
-
-enum MatchStatus {
-  UPCOMING
-  LIVE
-  COMPLETED
-  CANCELLED
-}
-
-enum PredictionOutcome {
-  HOME_WIN
-  AWAY_WIN
-  DRAW
+```json
+{
+  "formation": "4-3-3",
+  "team_color": "#C8102E",
+  "slots": [
+    { "index": 0, "role": "GK", "x": 0.06, "y": 0.5, "label": "Raya", "shirt_number": 1 }
+  ]
 }
 ```
 
-## API Implementation Strategy
+- `x` runs from the team's own goal line (0) to the opponent's (1); `y` from the left touchline (0) to the right (1). Both are normalised so the board renders at any size.
+- Football: exactly 11 slots, one `GK`, and the formation's numbers sum to 10.
 
-### GraphQL Schema
+### 9. Notifications
 
-For the GraphQL implementation, start with this basic schema:
+- Created for follow, reply, rekick, quote, reaction, mention and prediction settled. Listed newest first with unread count, can be marked read, and new ones are pushed by subscription.
 
-```graphql
-type Query {
-  me: User
-  user(id: ID!): User
-  kick(id: ID!): Kick
-  kicks(limit: Int, offset: Int): [Kick!]!
-  match(id: ID!): Match
-  upcomingMatches(limit: Int): [Match!]!
-  completedMatches(limit: Int): [Match!]!
-}
+### 10. Safety
 
-type Mutation {
-  createKick(content: String!, mediaUrls: [String], hashtags: [String]): Kick!
-  rekick(kickId: ID!, comment: String): Rekick!
-  makePrediction(matchId: ID!, outcome: PredictionOutcome!, confidence: Float): Prediction!
-  updateProfile(bio: String, favoriteTeams: [ID!]): User!
-}
+- Report a kick or user (REST); an admin can action or dismiss. Block and mute as above.
+- Rate limits on auth, posting, reactions and follows.
 
-type Subscription {
-  matchUpdated(matchId: ID!): Match!
-}
-```
+## Analysis tools: vision
 
-### REST Endpoints
+Kickombo's long-term differentiator is a **powerful visual analysis tool that real sports analysts use to build and share their analysis**, not just a place for fans to post opinions. The MVP ships the smallest useful slice of it, the formation board, so fans can post their line-ups from day one.
 
-For the REST API implementation, start with these endpoints:
+The full tool (Phase 4 onward) is planned to include:
 
-```
-# Authentication
-POST /api/users/register
-POST /api/users/login
-POST /api/users/verify
-GET /api/users/me
+- Annotated pitch: draw runs, passing lanes, pressing traps and zones over a pitch
+- Phase-of-play boards: in- and out-of-possession shapes (for example 4-3-3 becoming 2-3-5)
+- Video telestration and timestamp tags (goals, fouls, press triggers)
+- Heatmaps and stat overlays from provider data
+- Templates and AI assistance to build an analysis quickly
+- PDF and slide reports
+- Verified analyst profiles
 
-# Kicks
-GET /api/kicks
-POST /api/kicks
-GET /api/kicks/:id
-PUT /api/kicks/:id
-DELETE /api/kicks/:id
+Design rule for the MVP: everything the formation board stores must be extendable into the full tool. That is why boards are an `AnalysisBoard` with a `kind` and a versioned JSON document, and not formation-specific tables. New tools add a new `BoardKind` and a new `data` version, not new schema.
 
-# Rekicks
-POST /api/rekicks
-DELETE /api/rekicks/:id
+## Current status
 
-# Matches
-GET /api/matches
-GET /api/matches/:id
-GET /api/matches/upcoming
-GET /api/matches/completed
+| Area | Status |
+|---|---|
+| Prisma schema | All MVP models defined; Prisma 7.10.1; initial migration `20261025120000_initial_setup` verified on a local database (2026-10-25) |
+| Auth | REST `register`, `login`, `profile` exist; verification controllers exist; refresh, reset and deletion missing |
+| GraphQL | Only `User` with `me` / `users`; everything else to build |
+| Seed script | Rewritten in `src/prisma/seed/`, one seeder per file; verified |
+| Everything else | Not started |
 
-# Predictions
-POST /api/predictions
-GET /api/predictions/user/:userId
-GET /api/predictions/match/:matchId
+## Next steps
 
-# Media
-POST /api/media/upload
-```
-
-## Next Steps
-
-1. Complete the Prisma schema with all required models
-2. Implement user authentication and verification flows
-3. Create REST endpoints for all MVP features
-4. Implement GraphQL resolvers for complex data requirements
-5. Set up media handling for Kicks
-6. Integrate with soccer data APIs for match information
-7. Implement prediction and credibility score logic
+1. Set up the Neon database (see docs/discovery/0002_database_choice_postgres_free_tier.md) and apply the migration.
+2. Finish auth (refresh tokens, password reset, account deletion) with tests.
+3. Kicks, media upload, rekicks, reactions, follow and feeds.
+4. Provider sync, matches and Match Hub subscriptions.
+5. Predictions and leaderboard (scoring and settlement services exist).
+6. Formation board.
+7. Notifications, reports, block/mute and rate limits.

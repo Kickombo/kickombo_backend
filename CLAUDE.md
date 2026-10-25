@@ -1,0 +1,27 @@
+# Kickombo backend
+
+Twitter for sports (football first). Node.js, Express 5, Apollo Server (GraphQL) plus REST, Prisma 7 on PostgreSQL.
+
+## Rules (must follow)
+
+- [docs/rules/0001_engineering_rules.md](docs/rules/0001_engineering_rules.md): object-oriented and SOLID, short single-responsibility files, never silently drop data, no AI attribution in commits or PRs, one API home per feature, pinned Prisma.
+- [docs/rules/0002_documentation_conventions.md](docs/rules/0002_documentation_conventions.md): where docs go, and `[NNNN]_[name].md` naming.
+
+## Key docs
+
+- Product: `docs/PRD.md`, `docs/roadmap.md`
+- MVP scope and API ownership: `docs/mvp-implementation-guide.md`
+- Plans: `docs/execution_plan/`; discoveries: `docs/discovery/`; frontend guides: `docs/frontend_guide/`
+
+## Commands
+
+- `npm run dev`: run the server
+- `npm run migrate`: create and apply a migration, then generate the client
+- `npm run generate`: regenerate the Prisma client (`src/prisma/generated/`)
+- `npm run seed` / `npm run db:reset`: seed / reset and reseed (local databases only)
+
+All Prisma commands need `DATABASE_URL` (see `.env.example`).
+
+## PACE
+
+Current: `task`

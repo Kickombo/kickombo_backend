@@ -1,12 +1,12 @@
-# API Architecture Decision: GraphQL vs REST for SoccerVerse
+# API Architecture Decision: GraphQL vs REST for Kickombo
 
 ## Decision Summary
 
-For the SoccerVerse project, we will implement a **hybrid approach** using both GraphQL and REST APIs, leveraging the strengths of each technology for different aspects of the application.
+For the Kickombo project, we will implement a **hybrid approach** using both GraphQL and REST APIs, leveraging the strengths of each technology for different aspects of the application.
 
 ## Rationale
 
-After analyzing the project requirements and evaluating both technologies, we determined that a hybrid approach would provide the best solution for SoccerVerse's unique needs.
+After analyzing the project requirements and evaluating both technologies, we determined that a hybrid approach would provide the best solution for Kickombo's unique needs.
 
 ## Implementation Strategy
 
@@ -106,6 +106,6 @@ After analyzing the project requirements and evaluating both technologies, we de
 
 ## Conclusion
 
-The hybrid approach allows us to leverage the strengths of both GraphQL and REST APIs, providing a flexible, performant, and developer-friendly architecture for SoccerVerse. This decision supports the complex data requirements of a social platform while maintaining simplicity for authentication and media handling.
+The hybrid approach allows us to leverage the strengths of both GraphQL and REST APIs, providing a flexible, performant, and developer-friendly architecture for Kickombo. This decision supports the complex data requirements of a social platform while maintaining simplicity for authentication and media handling.
 
 As the project evolves, we will continuously evaluate this approach and make adjustments as needed based on performance metrics, developer feedback, and changing requirements.

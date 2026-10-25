@@ -1,8 +1,8 @@
-# SoccerVerse Project Roadmap
+# Kickombo Project Roadmap
 
 ## Overview
 
-This roadmap outlines the development plan for SoccerVerse, a social media platform for soccer fans. The roadmap is divided into phases, with each phase building upon the previous one to deliver a complete product.
+This roadmap outlines the development plan for Kickombo, a social media platform for soccer fans. The roadmap is divided into phases, with each phase building upon the previous one to deliver a complete product.
 
 ## Phase 1: Foundation (Weeks 1-2)
 
@@ -71,6 +71,13 @@ This roadmap outlines the development plan for SoccerVerse, a social media platf
 - [ ] Set up credibility score calculation
 - [ ] Create leaderboards for predictions
 
+### Formation Board (basic analysis tool)
+
+- [ ] AnalysisBoard model (kind FORMATION, versioned JSON data)
+- [ ] Preset formations with draggable, labelled players
+- [ ] Post a formation as an ANALYSIS Kick
+- [ ] Render boards in the feed and on the profile's Analysis tab
+
 ## Phase 3: API Refinement (Weeks 6-7)
 
 ### GraphQL Implementation
@@ -100,6 +107,8 @@ This roadmap outlines the development plan for SoccerVerse, a social media platf
 ## Phase 4: Advanced Features (Weeks 8-10)
 
 ### Match Analysis Tools
+
+Goal: grow the MVP Formation Board into a powerful visual analysis tool that real sports analysts use to share their analysis. Each tool is a new `BoardKind` on the existing AnalysisBoard model.
 
 - [ ] Implement tactical diagram system
 - [ ] Create annotated pitch tools

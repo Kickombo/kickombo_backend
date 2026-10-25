@@ -1,6 +1,6 @@
 # 📄 Product Requirements Document (PRD) - V1
 
-## Product Name: SoccerVerse
+## Product Name: Kickombo
 
 ## ⚽️ Core Concept: "X for Soccer"
 
@@ -129,6 +129,13 @@ We'll focus on just enough to make the app functional, engaging, and testable wi
 - Match Listing (Upcoming & Completed)
 - Prediction Kicks (basic win/draw/lose prediction per match)
 - User Profiles (with favorite teams, credibility score)
+- Formation Board (basic analysis tool: fans post their formation as a Kick)
+
+The full MVP scope (follow, replies, reactions, feeds, notifications, safety) and what is postponed are in [mvp-implementation-guide.md](mvp-implementation-guide.md).
+
+## 🔭 Analysis Tool Vision (recorded 2026-10-25)
+
+The long-term goal is a **powerful visual analysis tool that real sports analysts use to build and share their analysis**. The MVP ships only its first slice, the Formation Board, so fans can post their formations from day one. The richer tool (annotated pitch, phase-of-play boards, video telestration, heatmaps, templates and AI assistance, PDF reports) is integrated afterwards on the same data model, so nothing posted in the MVP has to be migrated.
 
 ## 🔧 Tech Stack (Suggested)
 

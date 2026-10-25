@@ -1,16 +1,16 @@
-# API Architecture: GraphQL vs REST for SoccerVerse
+# API Architecture: GraphQL vs REST for Kickombo
 
 ## Overview
 
-This document outlines the comparison between GraphQL and REST API approaches for the SoccerVerse application, along with recommendations for implementation.
+This document outlines the comparison between GraphQL and REST API approaches for the Kickombo application, along with recommendations for implementation.
 
-## Comparing Both Approaches for SoccerVerse
+## Comparing Both Approaches for Kickombo
 
-SoccerVerse is currently set up to support both approaches:
+Kickombo is currently set up to support both approaches:
 - REST API through Express routes
 - GraphQL through Apollo Server
 
-### When GraphQL Would Be Better for SoccerVerse
+### When GraphQL Would Be Better for Kickombo
 
 1. **Complex Data Requirements**:
    - For features like user profiles that need to fetch user data, favorite teams, prediction history, and kicks all at once
@@ -27,7 +27,7 @@ SoccerVerse is currently set up to support both approaches:
 4. **Flexible Content Exploration**:
    - When users want to explore kicks, users, teams with varying data needs
 
-### When REST Would Be Better for SoccerVerse
+### When REST Would Be Better for Kickombo
 
 1. **Simple CRUD Operations**:
    - For straightforward user authentication flows
@@ -41,7 +41,7 @@ SoccerVerse is currently set up to support both approaches:
    - For frequently accessed, rarely changing data like team information
    - REST endpoints are easier to cache at the HTTP level
 
-## Recommendation for SoccerVerse
+## Recommendation for Kickombo
 
 Based on the PRD and project structure, a **hybrid approach** is recommended:
 
@@ -77,7 +77,7 @@ This hybrid approach leverages the strengths of both technologies while minimizi
 
 ## GraphQL Schema Design Considerations
 
-When designing the GraphQL schema for SoccerVerse, consider:
+When designing the GraphQL schema for Kickombo, consider:
 
 1. **Types for Core Entities**:
    ```graphql
