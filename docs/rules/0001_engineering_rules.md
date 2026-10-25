@@ -52,6 +52,12 @@ npm only. Commit `package-lock.json`; never add a `yarn.lock` or `pnpm-lock.yaml
 
 `.env` files are never committed. `.env.example` holds placeholders only, never real values.
 
-## 9. Documentation
+## 9. Repository hygiene
+
+- Never commit `.vscode/` or any editor task that runs on folder open (see [discovery 0004](../discovery/0004_security_incident_vscode_autorun_payload.md)).
+- Read `git status` before every commit; never commit blindly with `git add .`.
+- A file whose content doesn't match its extension is hostile until checked: don't open, run or "fix" it, report it.
+
+## 10. Documentation
 
 Plans, guides, discoveries and rules go in `docs/` following [0002_documentation_conventions.md](0002_documentation_conventions.md).
