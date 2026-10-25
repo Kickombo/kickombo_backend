@@ -4,7 +4,7 @@ Twitter for sports (football first). Node.js, Express 5, Apollo Server (GraphQL)
 
 ## Rules (must follow)
 
-- [docs/rules/0001_engineering_rules.md](docs/rules/0001_engineering_rules.md): object-oriented and SOLID, short single-responsibility files, never silently drop data, no AI attribution in commits or PRs, one API home per feature, pinned Prisma.
+- [docs/rules/0001_engineering_rules.md](docs/rules/0001_engineering_rules.md): object-oriented and SOLID, short single-responsibility files, never silently drop data, no AI attribution in commits or PRs, one API home per feature, pinned Prisma, no hard-coded text (message vault and error codes).
 - [docs/rules/0002_documentation_conventions.md](docs/rules/0002_documentation_conventions.md): where docs go, and `[NNNN]_[name].md` naming.
 
 ## Key docs
@@ -19,6 +19,7 @@ Twitter for sports (football first). Node.js, Express 5, Apollo Server (GraphQL)
 - `npm run migrate`: create and apply a migration, then generate the client
 - `npm run generate`: regenerate the Prisma client (`src/prisma/generated/`)
 - `npm run seed` / `npm run db:reset`: seed / reset and reseed (local databases only)
+- `npm run lint`: includes the message-vault rule (no hard-coded text)
 
 All Prisma commands need `DATABASE_URL` (see `.env.example`).
 

@@ -58,6 +58,14 @@ npm only. Commit `package-lock.json`; never add a `yarn.lock` or `pnpm-lock.yaml
 - Read `git status` before every commit; never commit blindly with `git add .`.
 - A file whose content doesn't match its extension is hostile until checked: don't open, run or "fix" it, report it.
 
-## 10. Documentation
+## 10. Messages and errors: no hard-coded text
+
+- Every message (success, update, error, info and log) lives in the message vault, `src/messages/locales/<locale>/`, and is read with `t("category.KEY", params)`. English (`en`) is the source; another locale must have exactly the same keys, or the type check fails.
+- Errors are thrown as `new AppError(ErrorCode.X)`. A new code needs an HTTP status in `src/errors/error-catalogue.ts` and a message in every locale; the compiler enforces both. Never rename an existing code, because clients switch on it.
+- REST responses go through `ApiResponse` (one shape: `success`, `code`, `message`, `data` or `details`); GraphQL errors carry the same code in `extensions.code`.
+- Responses use the caller's locale (`Accept-Language`); logs always use the default locale.
+- `npm run lint` rejects literal text in errors, logs and responses.
+
+## 11. Documentation
 
 Plans, guides, discoveries and rules go in `docs/` following [0002_documentation_conventions.md](0002_documentation_conventions.md).
