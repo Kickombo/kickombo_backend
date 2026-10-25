@@ -7,8 +7,12 @@ model User {
   username            String             @unique
   display_name        String             @map("display_name")
   password            String
-  role                Role               @default(REGULAR)
-  is_verified         Boolean            @default(false) @map("is_verified")
+  role                Role               @default(USER) // permissions only
+  tier                Tier               @default(REGULAR) // paid plan
+  premium_until       DateTime?          @map("premium_until") // null with PREMIUM = no end date
+  verification        Verification? // earned badge, granted by admins; null = not verified
+  verified_at         DateTime?          @map("verified_at")
+  email_verified      Boolean            @default(false) @map("email_verified") // email confirmed, nothing more
   credibility_score   Float              @default(40) @map("credibility_score") // 0-100 smoothed accuracy; 40 = no history
   prediction_points   Int                @default(0) @map("prediction_points") // leaderboard total, never below 0
   predictions_settled Int                @default(0) @map("predictions_settled")
@@ -39,6 +43,7 @@ model User {
   reports_reviewed    Report[]           @relation("ReportReviewer")
 
   @@index([prediction_points])
+  @@index([verification])
   @@index([credibility_score])
   @@map("users")
 }
@@ -87,10 +92,25 @@ model VerificationCode {
   @@map("verification_codes")
 }
 
+// What a user may do. Plans and badges are separate fields.
 enum Role {
   ADMIN
-  VERIFIED
+  MODERATOR // reviews reports, hides kicks
+  USER
+}
+
+enum Tier {
   REGULAR
+  PREMIUM
+}
+
+// The kind of verified account; shown as the verified badge
+enum Verification {
+  ANALYST
+  JOURNALIST
+  SCOUT
+  CLUB
+  PLAYER
 }
 
 enum VerificationType {

@@ -11,7 +11,7 @@ npm run db:reset  # drops everything, applies migrations, seeds
 
 The seed refuses to run when the database already has users, so it can never write over real data. Use `db:reset`, and only against a local database. Every command needs `DATABASE_URL` (see `.env.example`).
 
-Seed logins use `<username>@kickombo.com`. The passwords are in `seed/UserSeeder.ts`.
+Seed logins use `<username>@kickombo.com`. The users cover every combination: admin, moderator, verified only (tacticslab), premium only (adapredicts), both (terracetalk), neither and email unconfirmed (newfan). The passwords are in `seed/UserSeeder.ts`.
 
 ## Structure
 

@@ -1,4 +1,4 @@
-import { Role } from "@/prisma/generated/client";
+import { Role, Tier, Verification } from "@/prisma/generated/client";
 import { PasswordService } from "@/services";
 import { BaseSeeder } from "./BaseSeeder";
 import { t } from "@/messages";
@@ -11,7 +11,10 @@ interface SeedUser {
   display_name: string;
   password: string;
   role: Role;
-  is_verified: boolean;
+  email_verified: boolean;
+  tier?: Tier;
+  premium_days?: number; // premium_until = now + days
+  verification?: Verification;
   phone?: string;
   bio: string;
   location?: string;
@@ -24,17 +27,27 @@ const USERS: SeedUser[] = [
     display_name: "Kickombo Admin",
     password: "admin123",
     role: Role.ADMIN,
-    is_verified: true,
+    email_verified: true,
     phone: "+1234567890",
     bio: "Admin profile for Kickombo",
+    favorite_teams: [],
+  },
+  {
+    username: "moderator",
+    display_name: "Kickombo Moderator",
+    password: "moderator123",
+    role: Role.MODERATOR,
+    email_verified: true,
+    bio: "Keeps the conversation fair.",
     favorite_teams: [],
   },
   {
     username: "tacticslab",
     display_name: "Tactics Lab",
     password: "verified123",
-    role: Role.VERIFIED,
-    is_verified: true,
+    role: Role.USER,
+    email_verified: true,
+    verification: Verification.ANALYST, // verified only
     phone: "+1987654321",
     bio: "Tactical breakdowns, every matchday.",
     location: "London",
@@ -44,8 +57,10 @@ const USERS: SeedUser[] = [
     username: "adapredicts",
     display_name: "Ada Okafor",
     password: "user123",
-    role: Role.REGULAR,
-    is_verified: true,
+    role: Role.USER,
+    email_verified: true,
+    tier: Tier.PREMIUM, // premium only
+    premium_days: 30,
     bio: "I call results before kick-off. Enyimba till I die.",
     location: "Aba",
     favorite_teams: ["ENY", "LIV"],
@@ -54,8 +69,8 @@ const USERS: SeedUser[] = [
     username: "kunleonthewing",
     display_name: "Kunle Daramola",
     password: "user123",
-    role: Role.REGULAR,
-    is_verified: true,
+    role: Role.USER,
+    email_verified: true,
     bio: "Clips, press triggers and wing play.",
     location: "Lagos",
     favorite_teams: ["REM", "CHE"],
@@ -64,8 +79,10 @@ const USERS: SeedUser[] = [
     username: "terracetalk",
     display_name: "Terrace Talk",
     password: "user123",
-    role: Role.REGULAR,
-    is_verified: true,
+    role: Role.USER,
+    email_verified: true,
+    tier: Tier.PREMIUM, // premium and verified
+    verification: Verification.JOURNALIST,
     bio: "Hot takes from the stands.",
     favorite_teams: ["MUN"],
   },
@@ -73,8 +90,8 @@ const USERS: SeedUser[] = [
     username: "newfan",
     display_name: "New Fan",
     password: "user123",
-    role: Role.REGULAR,
-    is_verified: false,
+    role: Role.USER,
+    email_verified: false, // email not confirmed: neither verified nor premium
     bio: "Just got here.",
     favorite_teams: [],
   },
@@ -104,7 +121,11 @@ export class UserSeeder extends BaseSeeder {
         display_name: user.display_name,
         password: await passwordService.hashPassword(user.password),
         role: user.role,
-        is_verified: user.is_verified,
+        email_verified: user.email_verified,
+        tier: user.tier,
+        premium_until: user.premium_days ? new Date(Date.now() + user.premium_days * 86400000) : null,
+        verification: user.verification,
+        verified_at: user.verification ? new Date() : null,
         phone: user.phone,
         profile: {
           create: {
