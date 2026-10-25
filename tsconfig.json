@@ -21,6 +21,9 @@
       "src"
     ] /* List of root folders whose combined content represents the structure of the project at runtime. */
   },
+  "ts-node": {
+    "files": true
+  },
   // "include": ["src/**/*"],
   "include": ["src/**/*.ts", "schema/**/*.graphql"],
   "exclude": ["src/**/*.test*"]

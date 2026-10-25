@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { Env } from "@/interfaces";
 
 export const env: Env = {

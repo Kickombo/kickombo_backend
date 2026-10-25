@@ -1,4 +1,4 @@
-import { Role } from "@prisma/client";
+import { Role } from "@/prisma/generated/client";
 import { TokenService } from "@/services/token";
 import { Response, NextFunction, Request } from "express";
 import { ErrorCode } from "@/interfaces";
@@ -14,7 +14,8 @@ const protect = async (req: Request, res: Response, next: NextFunction) => {
       req.headers.authorization.startsWith("Bearer")
     ) {
       token = req.headers.authorization.split(" ")[1];
-      const user: any = await tokenService.verifyAccessToken(token);
+      const user = await tokenService.verifyAccessToken(token);
+      if (!user) throw new Error(ErrorCode.UNAUTHORIZED);
       req.user = user;
 
       next();
@@ -44,39 +45,7 @@ const admin = async (req: Request, res: Response, next: NextFunction) => {
     throw new Error("Not Authorized as an Admin");
   }
 
-  // const adminUser = await prisma.admin.findUnique({
-  //   where: { user_id: req.user.id },
-  //   include: { roles: true },
-  // });
-
-  if (!req?.user?.admin) {
-    res.status(403);
-    throw new Error("Admin record not found");
-  }
-
-  // req.admin = adminUser;
   next();
-};
-
-const checkPermission = (requiredPermission: string) => {
-  return (req: Request, res: Response, next: NextFunction) => {
-    if (!req.user?.admin) {
-      res.status(403);
-      throw new Error("Not Authorized as an Admin");
-    }
-
-    const hasPermission = req.user?.admin.roles.some(
-      (role: { permissions: string | string[] }) =>
-        role.permissions.includes(requiredPermission)
-    );
-
-    if (!hasPermission) {
-      res.status(403);
-      throw new Error("You don't have the required permission");
-    }
-
-    next();
-  };
 };
 
 /**
@@ -100,4 +69,4 @@ const userAccess = (roles: string | string[]) => {
   };
 };
 
-export { protect, admin, checkPermission, userAccess };
+export { protect, admin, userAccess };

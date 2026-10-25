@@ -6,7 +6,7 @@ import { env } from "@/config";
 
 export const register = async (req: Request, res: Response) => {
   try {
-    const { email, username, password } = req.body;
+    const { email, username, password, display_name } = req.body;
 
     // Check if user already exists
     const existingUser = await prisma.user.findFirst({
@@ -33,10 +33,10 @@ export const register = async (req: Request, res: Response) => {
       data: {
         email,
         username,
+        display_name: display_name || username,
         password: hashedPassword,
         role: "REGULAR",
         is_verified: false,
-        credibility_score: 0,
       },
       select: {
         id: true,
