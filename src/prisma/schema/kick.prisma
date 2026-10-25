@@ -1,0 +1,104 @@
+// Kicks (posts), their media and hashtags
+
+model Kick {
+  id             String         @id @default(uuid())
+  author_id      String         @map("author_id")
+  author         User           @relation("UserKicks", fields: [author_id], references: [id], onDelete: Cascade)
+  type           KickType       @default(STANDARD)
+  content        String         @default("") // may be empty when media or a board carries the kick
+  match_id       String?        @map("match_id") // tagged match; live thread when the match is LIVE
+  match          Match?         @relation("MatchKicks", fields: [match_id], references: [id], onDelete: SetNull)
+  reply_to_id    String?        @map("reply_to_id")
+  reply_to       Kick?          @relation("KickReplies", fields: [reply_to_id], references: [id], onDelete: SetNull)
+  replies        Kick[]         @relation("KickReplies")
+  quoted_kick_id String?        @map("quoted_kick_id") // a quote = a rekick with commentary
+  quoted_kick    Kick?          @relation("KickQuotes", fields: [quoted_kick_id], references: [id], onDelete: SetNull)
+  quotes         Kick[]         @relation("KickQuotes")
+  reply_count    Int            @default(0) @map("reply_count")
+  rekick_count   Int            @default(0) @map("rekick_count")
+  quote_count    Int            @default(0) @map("quote_count")
+  reaction_count Int            @default(0) @map("reaction_count")
+  deleted_at     DateTime?      @map("deleted_at") // soft delete keeps reply threads intact
+  created_at     DateTime       @default(now()) @map("created_at")
+  updated_at     DateTime       @updatedAt @map("updated_at")
+  media          Media[]        @relation("KickMedia")
+  hashtags       KickHashtag[]  @relation("KickHashtags")
+  rekicks        Rekick[]       @relation("KickRekicks")
+  reactions      Reaction[]     @relation("KickReactions")
+  prediction     Prediction?    @relation("KickPrediction")
+  analysis_board AnalysisBoard? @relation("KickBoard")
+  notifications  Notification[] @relation("KickNotifications")
+  reports        Report[]       @relation("ReportedKick")
+
+  @@index([author_id, created_at])
+  @@index([match_id, created_at])
+  @@index([reply_to_id, created_at])
+  @@index([created_at])
+  @@map("kicks")
+}
+
+// Uploaded through REST (presigned URL); attached to a kick when it is posted
+model Media {
+  id            String      @id @default(uuid())
+  uploader_id   String      @map("uploader_id")
+  uploader      User        @relation("UserMedia", fields: [uploader_id], references: [id], onDelete: Cascade)
+  kick_id       String?     @map("kick_id")
+  kick          Kick?       @relation("KickMedia", fields: [kick_id], references: [id], onDelete: Cascade)
+  type          MediaType
+  status        MediaStatus @default(PENDING)
+  storage_key   String      @unique @map("storage_key")
+  url           String
+  mime_type     String      @map("mime_type")
+  size_bytes    Int         @map("size_bytes")
+  width         Int?
+  height        Int?
+  duration_ms   Int?        @map("duration_ms") // video only; MVP cap is enforced in the upload service
+  thumbnail_url String?     @map("thumbnail_url")
+  position      Int         @default(0) // order within the kick
+  created_at    DateTime    @default(now()) @map("created_at")
+
+  @@index([kick_id, position])
+  @@index([uploader_id, status])
+  @@map("media")
+}
+
+model Hashtag {
+  id           String        @id @default(uuid())
+  tag          String        @unique // lower-case, without "#"
+  kick_count   Int           @default(0) @map("kick_count")
+  last_used_at DateTime      @default(now()) @map("last_used_at")
+  created_at   DateTime      @default(now()) @map("created_at")
+  kicks        KickHashtag[] @relation("HashtagKicks")
+
+  @@map("hashtags")
+}
+
+model KickHashtag {
+  kick_id    String   @map("kick_id")
+  kick       Kick     @relation("KickHashtags", fields: [kick_id], references: [id], onDelete: Cascade)
+  hashtag_id String   @map("hashtag_id")
+  hashtag    Hashtag  @relation("HashtagKicks", fields: [hashtag_id], references: [id], onDelete: Cascade)
+  created_at DateTime @default(now()) @map("created_at")
+
+  @@id([kick_id, hashtag_id])
+  @@index([hashtag_id, created_at]) // trending window queries
+  @@map("kick_hashtags")
+}
+
+enum KickType {
+  STANDARD
+  PREDICTION // has a Prediction
+  ANALYSIS // has an AnalysisBoard
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  PDF // modelled now, enabled after the MVP
+}
+
+enum MediaStatus {
+  PENDING
+  READY
+  FAILED
+}

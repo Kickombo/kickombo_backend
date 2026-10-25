@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/prisma/generated/client";
 import { hashPassword } from "@/services/password";
 import { exclude } from "@/utils/prisma";
 

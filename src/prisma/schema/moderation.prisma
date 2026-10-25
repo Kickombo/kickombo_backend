@@ -1,0 +1,35 @@
+// Reports on kicks and users (required for app store release)
+
+model Report {
+  id               String       @id @default(uuid())
+  reporter_id      String       @map("reporter_id")
+  reporter         User         @relation("ReportReporter", fields: [reporter_id], references: [id], onDelete: Cascade)
+  kick_id          String?      @map("kick_id")
+  kick             Kick?        @relation("ReportedKick", fields: [kick_id], references: [id], onDelete: SetNull)
+  reported_user_id String?      @map("reported_user_id")
+  reported_user    User?        @relation("ReportedUser", fields: [reported_user_id], references: [id], onDelete: SetNull)
+  reason           ReportReason
+  details          String?
+  status           ReportStatus @default(OPEN)
+  reviewed_by_id   String?      @map("reviewed_by_id")
+  reviewed_by      User?        @relation("ReportReviewer", fields: [reviewed_by_id], references: [id], onDelete: SetNull)
+  resolved_at      DateTime?    @map("resolved_at")
+  created_at       DateTime     @default(now()) @map("created_at")
+
+  @@index([status, created_at])
+  @@map("reports")
+}
+
+enum ReportReason {
+  SPAM
+  ABUSE
+  HATE
+  MISINFORMATION
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  ACTIONED
+  DISMISSED
+}

@@ -1,0 +1,101 @@
+// Rekicks, reactions, follows, blocks, mutes and notifications
+
+// A plain share; a share with commentary is a quote (Kick.quoted_kick_id)
+model Rekick {
+  id         String   @id @default(uuid())
+  kick_id    String   @map("kick_id")
+  kick       Kick     @relation("KickRekicks", fields: [kick_id], references: [id], onDelete: Cascade)
+  user_id    String   @map("user_id")
+  user       User     @relation("UserRekicks", fields: [user_id], references: [id], onDelete: Cascade)
+  created_at DateTime @default(now()) @map("created_at")
+
+  @@unique([user_id, kick_id])
+  @@index([kick_id])
+  @@index([user_id, created_at])
+  @@map("rekicks")
+}
+
+// One reaction per user per kick; changing it updates the row
+model Reaction {
+  kick_id    String       @map("kick_id")
+  kick       Kick         @relation("KickReactions", fields: [kick_id], references: [id], onDelete: Cascade)
+  user_id    String       @map("user_id")
+  user       User         @relation("UserReactions", fields: [user_id], references: [id], onDelete: Cascade)
+  type       ReactionType
+  created_at DateTime     @default(now()) @map("created_at")
+  updated_at DateTime     @updatedAt @map("updated_at")
+
+  @@id([kick_id, user_id])
+  @@index([kick_id, type])
+  @@map("reactions")
+}
+
+model Follow {
+  follower_id  String   @map("follower_id")
+  follower     User     @relation("Follower", fields: [follower_id], references: [id], onDelete: Cascade)
+  following_id String   @map("following_id")
+  following    User     @relation("Following", fields: [following_id], references: [id], onDelete: Cascade)
+  created_at   DateTime @default(now()) @map("created_at")
+
+  @@id([follower_id, following_id])
+  @@index([following_id])
+  @@map("follows")
+}
+
+model Block {
+  blocker_id String   @map("blocker_id")
+  blocker    User     @relation("Blocker", fields: [blocker_id], references: [id], onDelete: Cascade)
+  blocked_id String   @map("blocked_id")
+  blocked    User     @relation("Blocked", fields: [blocked_id], references: [id], onDelete: Cascade)
+  created_at DateTime @default(now()) @map("created_at")
+
+  @@id([blocker_id, blocked_id])
+  @@index([blocked_id])
+  @@map("blocks")
+}
+
+model Mute {
+  muter_id   String   @map("muter_id")
+  muter      User     @relation("Muter", fields: [muter_id], references: [id], onDelete: Cascade)
+  muted_id   String   @map("muted_id")
+  muted      User     @relation("Muted", fields: [muted_id], references: [id], onDelete: Cascade)
+  created_at DateTime @default(now()) @map("created_at")
+
+  @@id([muter_id, muted_id])
+  @@map("mutes")
+}
+
+model Notification {
+  id           String           @id @default(uuid())
+  recipient_id String           @map("recipient_id")
+  recipient    User             @relation("NotificationRecipient", fields: [recipient_id], references: [id], onDelete: Cascade)
+  actor_id     String?          @map("actor_id")
+  actor        User?            @relation("NotificationActor", fields: [actor_id], references: [id], onDelete: Cascade)
+  type         NotificationType
+  kick_id      String?          @map("kick_id")
+  kick         Kick?            @relation("KickNotifications", fields: [kick_id], references: [id], onDelete: Cascade)
+  match_id     String?          @map("match_id")
+  match        Match?           @relation("MatchNotifications", fields: [match_id], references: [id], onDelete: Cascade)
+  read_at      DateTime?        @map("read_at")
+  created_at   DateTime         @default(now()) @map("created_at")
+
+  @@index([recipient_id, created_at])
+  @@map("notifications")
+}
+
+enum ReactionType {
+  LIKE
+  AGREE
+  DISAGREE
+  HOT_TAKE
+}
+
+enum NotificationType {
+  FOLLOW
+  REPLY
+  REKICK
+  QUOTE
+  REACTION
+  MENTION
+  PREDICTION_SETTLED
+}

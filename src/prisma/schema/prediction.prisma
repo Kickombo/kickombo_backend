@@ -1,0 +1,29 @@
+// Match predictions and credibility scoring
+
+model Prediction {
+  id         String            @id @default(uuid())
+  user_id    String            @map("user_id")
+  user       User              @relation("UserPredictions", fields: [user_id], references: [id], onDelete: Cascade)
+  match_id   String            @map("match_id")
+  match      Match             @relation("MatchPredictions", fields: [match_id], references: [id], onDelete: Cascade)
+  kick_id    String?           @unique @map("kick_id") // the PREDICTION kick it was posted with, if any
+  kick       Kick?             @relation("KickPrediction", fields: [kick_id], references: [id], onDelete: SetNull)
+  outcome    PredictionOutcome
+  confidence Float             @default(1.0) // 0..1, shown on the prediction card
+  is_correct Boolean?          @map("is_correct") // null until the match is settled
+  points     Int? // credibility change applied at settlement
+  settled_at DateTime?         @map("settled_at")
+  created_at DateTime          @default(now()) @map("created_at")
+  updated_at DateTime          @updatedAt @map("updated_at")
+
+  @@unique([user_id, match_id])
+  @@index([match_id])
+  @@index([user_id, created_at])
+  @@map("predictions")
+}
+
+enum PredictionOutcome {
+  HOME_WIN
+  AWAY_WIN
+  DRAW
+}

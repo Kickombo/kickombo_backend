@@ -1,0 +1,28 @@
+// Visual analysis boards attached to ANALYSIS kicks.
+// MVP: FORMATION only. The board body is a versioned JSON document (validated
+// in the app per kind + schema_version) so the full analysis tool can add
+// drawings, zones and video frames without new tables.
+
+model AnalysisBoard {
+  id             String    @id @default(uuid())
+  kick_id        String    @unique @map("kick_id")
+  kick           Kick      @relation("KickBoard", fields: [kick_id], references: [id], onDelete: Cascade)
+  sport_id       String    @map("sport_id")
+  sport          Sport     @relation("SportBoards", fields: [sport_id], references: [id])
+  team_id        String?   @map("team_id") // whose shape this is, if any
+  team           Team?     @relation("TeamBoards", fields: [team_id], references: [id], onDelete: SetNull)
+  kind           BoardKind @default(FORMATION)
+  formation      String? // "4-3-3", searchable without reading data
+  schema_version Int       @default(1) @map("schema_version")
+  data           Json
+  created_at     DateTime  @default(now()) @map("created_at")
+  updated_at     DateTime  @updatedAt @map("updated_at")
+
+  @@index([sport_id, formation])
+  @@index([team_id])
+  @@map("analysis_boards")
+}
+
+enum BoardKind {
+  FORMATION
+}

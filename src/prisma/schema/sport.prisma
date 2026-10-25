@@ -1,0 +1,67 @@
+// Sports, competitions and teams. Football is the only sport seeded for the MVP.
+
+model Sport {
+  id              String          @id @default(uuid())
+  slug            String          @unique // "football"
+  name            String
+  created_at      DateTime        @default(now()) @map("created_at")
+  updated_at      DateTime        @updatedAt @map("updated_at")
+  competitions    Competition[]   @relation("SportCompetitions")
+  teams           Team[]          @relation("SportTeams")
+  analysis_boards AnalysisBoard[] @relation("SportBoards")
+
+  @@map("sports")
+}
+
+model Competition {
+  id          String   @id @default(uuid())
+  external_id String?  @unique @map("external_id")
+  sport_id    String   @map("sport_id")
+  sport       Sport    @relation("SportCompetitions", fields: [sport_id], references: [id])
+  name        String // "Premier League"
+  short_name  String?  @map("short_name") // "EPL"
+  country     String?
+  logo_url    String?  @map("logo_url")
+  created_at  DateTime @default(now()) @map("created_at")
+  updated_at  DateTime @updatedAt @map("updated_at")
+  matches     Match[]  @relation("CompetitionMatches")
+
+  @@index([sport_id])
+  @@map("competitions")
+}
+
+model Team {
+  id              String          @id @default(uuid())
+  external_id     String?         @unique @map("external_id")
+  sport_id        String          @map("sport_id")
+  sport           Sport           @relation("SportTeams", fields: [sport_id], references: [id])
+  name            String
+  short_code      String?         @map("short_code") // "ARS"
+  country         String?
+  primary_color   String?         @map("primary_color") // hex, for badges and boards
+  secondary_color String?         @map("secondary_color")
+  logo_url        String?         @map("logo_url")
+  created_at      DateTime        @default(now()) @map("created_at")
+  updated_at      DateTime        @updatedAt @map("updated_at")
+  home_matches    Match[]         @relation("HomeTeam")
+  away_matches    Match[]         @relation("AwayTeam")
+  match_events    MatchEvent[]    @relation("TeamMatchEvents")
+  fans            TeamUser[]      @relation("TeamFans")
+  analysis_boards AnalysisBoard[] @relation("TeamBoards")
+
+  @@index([sport_id])
+  @@map("teams")
+}
+
+// A user's favourite teams
+model TeamUser {
+  team_id    String   @map("team_id")
+  team       Team     @relation("TeamFans", fields: [team_id], references: [id], onDelete: Cascade)
+  user_id    String   @map("user_id")
+  user       User     @relation("UserFavoriteTeams", fields: [user_id], references: [id], onDelete: Cascade)
+  created_at DateTime @default(now()) @map("created_at")
+
+  @@id([team_id, user_id])
+  @@index([user_id])
+  @@map("team_users")
+}

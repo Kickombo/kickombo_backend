@@ -1,0 +1,14 @@
+// Kickombo Prisma schema, split by domain (multi-file schema).
+// Every *.prisma file in this folder is part of the schema.
+// Connection URL, migrations path and seed command live in prisma.config.ts.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated"
+  moduleFormat        = "cjs"
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
