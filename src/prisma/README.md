@@ -1,67 +1,33 @@
-# SoccerVerse Database Seeding
+# Kickombo Database Seeding
 
-This directory contains the seed script for populating the SoccerVerse database with initial data for development purposes.
+`src/prisma/seed/` populates a local database with development data. Football is the only sport: Premier League and NPFL competitions, 12 teams, 6 users, upcoming, live and completed matches with events, kicks (media, live thread, a reply, a quote), a formation board, predictions (completed matches settled with the real scoring rules), follows, rekicks, reactions and follow notifications.
 
-## Seed Data Overview
-
-The seed script creates the following data:
-
-1. **Users**:
-   - Admin user
-   - Verified user
-   - Regular users
-
-2. **Teams**:
-   - Premier League teams with logos
-
-3. **Matches**:
-   - Upcoming matches
-   - Live match
-   - Completed matches
-
-4. **Content**:
-   - Kicks (posts)
-   - Rekicks (reposts/comments)
-   - Predictions
-
-## Running the Seed Script
-
-To run the seed script and populate your database:
+## Running it
 
 ```bash
-# Make sure your database is running first
-npm run seed
-# or
-yarn seed
+npm run seed      # seeds an empty database
+npm run db:reset  # drops everything, applies migrations, seeds
 ```
 
-You can also reset your database and run the seed script in one command:
+The seed refuses to run when the database already has users, so it can never write over real data. Use `db:reset`, and only against a local database. Every command needs `DATABASE_URL` (see `.env.example`).
 
-```bash
-# This will drop all tables, run migrations, and seed the database
-npm run db:reset
-# or
-yarn db:reset
-```
+Seed logins use `<username>@kickombo.com`. The passwords are in `seed/UserSeeder.ts`.
 
-## Customizing Seed Data
+## Structure
 
-To modify the seed data, edit the `prisma/seed.ts` file. The seed script is organized into classes for each entity type:
+One seeder per file, each extending `BaseSeeder`, run in order by `seed/index.ts`:
 
-- `UserSeeder`: Creates users and profiles
-- `TeamSeeder`: Creates soccer teams
-- `MatchSeeder`: Creates matches between teams
-- `ContentSeeder`: Creates kicks and rekicks
-- `PredictionSeeder`: Creates match predictions
+| Seeder | Creates |
+|---|---|
+| `SportSeeder` | Football and its competitions |
+| `TeamSeeder` | Teams with short codes and colours |
+| `UserSeeder` | Users, profiles and favourite teams |
+| `MatchSeeder` | Matches and match events |
+| `KickSeeder` | Standard kicks, media, live-thread kicks, a reply and a quote |
+| `AnalysisSeeder` | An ANALYSIS kick with a formation board |
+| `PredictionSeeder` | Predictions and a PREDICTION kick |
+| `SocialSeeder` | Follows, rekicks, reactions and follow notifications |
+| `CounterSeeder` | Recomputes the denormalised counters (follows, kick counts, prediction tallies, hashtags) |
+| `SettlementSeeder` | Settles completed matches through `PredictionSettlementService`, so points and credibility follow the real rules |
 
-Each seeder class extends the `BaseSeeder` abstract class and implements the `seed()` method.
-
-## OOP Structure
-
-The seed script follows object-oriented programming principles:
-
-- Abstract base class with common functionality
-- Specialized seeder classes for each entity type
-- Main orchestrator class that runs all seeders in sequence
-
-This structure makes it easy to add new seeders or modify existing ones without affecting the rest of the code.
+`SeedLookup` is injected into every seeder and resolves rows by natural key (username, team short code, external id), so seeders don't pass ids to each other. To add data, add a seeder class and register it in `index.ts`.
