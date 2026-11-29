@@ -6,6 +6,7 @@ import { userRoutes } from "@/routes";
 import prisma from "@/prisma/client";
 import { log } from "@/services/logger";
 import { InMemoryEventBus } from "@/shared/events";
+import { RealtimeHub } from "@/shared/realtime";
 import { Mailer, MailerFactory } from "@/shared/mail";
 import { PrismaSettings, Settings, SettingsCatalogue } from "@/shared/settings";
 import { ACCOUNT_SETTINGS, createAccountsModule } from "@/modules/accounts";
@@ -25,7 +26,6 @@ import { createContext } from "@/prisma/context";
 import { errorHandler, notFound } from "@/middlewares";
 import { ApiResponse, currentLocale, localeMiddleware } from "@/http";
 import { GraphQLErrorFormatter } from "@/graphql/GraphQLErrorFormatter";
-import { GraphQLError } from "graphql";
 import { expressMiddleware } from '@as-integrations/express5';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer'
 
@@ -78,6 +78,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
 
   // Composition root: modules get their dependencies here and nowhere else
   const events = new InMemoryEventBus(log);
+  const hub = new RealtimeHub();
   const mailer = overrides.mailer ?? MailerFactory.create(env, log);
   const settings = overrides.settings ?? new PrismaSettings(prisma, log);
   // Every module's settings, for the admin portal to list
@@ -111,6 +112,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     media: media.attachments,
     people: accounts.directory,
     matches: new PrismaMatchLookup(prisma),
+    hub,
   });
 
   const social = createSocialModule({ prisma, events, people: accounts.directory });
@@ -119,6 +121,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     prisma,
     settings,
     events,
+    hub,
     log,
     provider: overrides.matchProvider ?? { kind: "demo" },
     adminGuards: [accounts.requireAuth, admin],

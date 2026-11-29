@@ -6,3 +6,4 @@ export { KickViews } from "./KickViews";
 export { GetThread } from "./GetThread";
 export type { Thread } from "./GetThread";
 export { Engage } from "./Engage";
+export { LiveThreadRelay, liveThreadTopic } from "./LiveThreadRelay";

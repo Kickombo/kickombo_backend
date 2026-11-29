@@ -3,8 +3,9 @@ import { Logger } from "pino";
 import { PrismaClient } from "@/prisma/generated/client";
 import { EventBus } from "@/shared/events";
 import { GraphQLModule } from "@/shared/graphql";
+import { RealtimeHub } from "@/shared/realtime";
 import { Settings } from "@/shared/settings";
-import { ReadMatches, SyncMatches, SyncScheduler } from "./application";
+import { LiveRelay, ReadMatches, SyncMatches, SyncScheduler } from "./application";
 import { matchResolvers, matchTypeDefs } from "./graphql";
 import { AdminSyncController, adminRoutes } from "./http";
 import { MatchProviderConfig, PrismaMatchReadRepository, PrismaMatchSyncRepository, createMatchProvider } from "./infrastructure";
@@ -13,6 +14,8 @@ export interface MatchesDependencies {
   prisma: PrismaClient;
   settings: Settings;
   events: EventBus;
+  /** Live updates for subscriptions in this process; the worker has none */
+  hub?: RealtimeHub;
   log: Pick<Logger, "info" | "error">;
   provider: MatchProviderConfig;
   /** Middleware for the admin trigger: signed in, then admin */
@@ -30,11 +33,14 @@ export interface MatchesModule {
 }
 
 export const createMatchesModule = (deps: MatchesDependencies): MatchesModule => {
-  const read = new ReadMatches(new PrismaMatchReadRepository(deps.prisma));
+  const reads = new PrismaMatchReadRepository(deps.prisma);
+  const read = new ReadMatches(reads);
+  const hub = deps.hub ?? new RealtimeHub();
+  if (deps.hub) new LiveRelay(reads, hub).listen(deps.events);
   const sync = new SyncMatches(createMatchProvider(deps.provider), new PrismaMatchSyncRepository(deps.prisma), deps.settings, deps.events);
 
   return {
-    graphql: { typeDefs: matchTypeDefs, resolvers: matchResolvers(read) },
+    graphql: { typeDefs: matchTypeDefs, resolvers: matchResolvers(read, hub) },
     adminRouter: adminRoutes(new AdminSyncController(sync), deps.adminGuards),
     scheduler: new SyncScheduler(sync, deps.settings, deps.log),
     sync,

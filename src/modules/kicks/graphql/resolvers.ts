@@ -1,6 +1,7 @@
 import { AppError, ErrorCode } from "@/errors";
 import { GraphQLContext } from "@/shared/graphql";
-import { CreateKick, CreateKickInput, DeleteKick, Engage, GetThread, KickViews } from "../application";
+import { RealtimeHub } from "@/shared/realtime";
+import { CreateKick, CreateKickInput, DeleteKick, Engage, GetThread, KickViews, liveThreadTopic } from "../application";
 import { ReactionCounts, ReactionType } from "../domain";
 
 export interface KickUseCases {
@@ -17,7 +18,7 @@ const signedIn = (context: GraphQLContext): string => {
 };
 
 /** GraphQL transport for kicks: reads arguments, calls a use case */
-export const kickResolvers = (useCases: KickUseCases) => {
+export const kickResolvers = (useCases: KickUseCases, hub: RealtimeHub) => {
   // Runs an engagement action, then returns the kick as the viewer now sees it
   const engaged = async (context: GraphQLContext, kickId: string, action: (userId: string) => Promise<void>) => {
     const userId = signedIn(context);
@@ -50,6 +51,12 @@ export const kickResolvers = (useCases: KickUseCases) => {
         engaged(context, args.kick_id, (userId) => useCases.engage.rekick(userId, args.kick_id)),
       undoRekick: (_: unknown, args: { kick_id: string }, context: GraphQLContext) =>
         engaged(context, args.kick_id, (userId) => useCases.engage.undoRekick(userId, args.kick_id)),
+    },
+    Subscription: {
+      liveThreadKick: {
+        subscribe: (_: unknown, { match_id }: { match_id: string }) => hub.iterator(liveThreadTopic(match_id)),
+        resolve: (kick: unknown) => kick,
+      },
     },
     ReactionCounts: {
       like: (r: ReactionCounts) => r.LIKE,

@@ -99,6 +99,11 @@ export const kickTypeDefs = /* GraphQL */ `
     thread(id: ID!, first: Int, after: String): Thread!
   }
 
+  extend type Subscription {
+    "New kicks tagged to this match, as they are posted: the Match Hub's live thread"
+    liveThreadKick(match_id: ID!): Kick!
+  }
+
   extend type Mutation {
     createKick(input: CreateKickInput!): Kick!
     deleteKick(id: ID!): Boolean!

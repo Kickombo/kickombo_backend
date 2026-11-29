@@ -50,10 +50,3 @@ type Mutation {
   createUser(username: String!, email: String!, password: String!): User!
   updateUser(id: ID!, username: String, email: String): User!
 }
-
-# Served over WebSocket (graphql-ws protocol) at /api/graphql; the access
-# token goes in the connection params as { authorization: "Bearer <token>" }
-type Subscription {
-  matchUpdated(match_id: ID!): Match!
-}
-

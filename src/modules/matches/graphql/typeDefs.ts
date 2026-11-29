@@ -81,4 +81,15 @@ export const matchTypeDefs = /* GraphQL */ `
     matches(status: MatchStatus!, competition_id: ID, team_id: ID, first: Int, after: String): MatchPage!
     match(id: ID!): Match
   }
+
+  """
+  Live updates over WebSocket (graphql-ws) at /api/graphql; the access token
+  goes in the connection params as { authorization: "Bearer <token>" }
+  """
+  type Subscription {
+    "The whole match whenever its score, minute or status changes"
+    matchUpdated(match_id: ID!): Match!
+    "Each new goal, card or substitution"
+    matchEventAdded(match_id: ID!): MatchEvent!
+  }
 `;
