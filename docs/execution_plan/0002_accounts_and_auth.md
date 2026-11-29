@@ -1,0 +1,38 @@
+# Accounts and Auth
+
+_2026-11-29._ Scope: feature 1 of [mvp-implementation-guide.md](../mvp-implementation-guide.md) ("Accounts and auth"). Structure: [rules 0003](../rules/0003_modules_and_decoupling.md).
+
+**Done when** (from the guide): a new user can register, verify, log in on two devices, refresh, log out one device, reset the password and delete the account; all of it is covered by tests.
+
+## Decisions
+
+| # | Decision | Status |
+|---|---|---|
+| D1 | Backend is a modular monolith: `src/modules/<feature>/`, modules talk only through `index.ts` and events, each owns its tables. Accounts is the first module; older code moves as each feature is touched | Decided 2026-11-29 by Possible |
+| D2 | Account deletion hard-deletes the user and cascades (as the guide says), including their kicks. Changing to anonymise later is one migration plus one `AccountDeleted` handler; already-deleted accounts can't be recovered | Decided 2026-11-29 by Possible |
+| D3 | Access token: JWT, 15 minutes, HS256 behind a `TokenSigner` port (RS256 later is one adapter) | Decided 2026-11-29 (PACE=phase, for review) |
+| D4 | Refresh token: opaque random value, 30 days, stored hashed in `Session`, rotated on every use; reuse of a rotated token revokes that session | Decided 2026-11-29 (PACE=phase, for review) |
+| D5 | Email and password-reset codes: 6 digits, stored hashed, 15 minutes, a new code voids older ones; a password reset revokes every session | Decided 2026-11-29 (PACE=phase, for review) |
+| D6 | Mail: `Mailer` port, nodemailer adapter; in development (no SMTP set) codes are written to the log | Decided 2026-11-29 (PACE=phase, for review) |
+| D7 | Tests: Vitest + supertest against a separate `kickombo_test` database in the local Postgres | Decided 2026-11-29 (PACE=phase, for review) |
+| D8 | Auth routes move to `/api/auth/*`; account deletion is `DELETE /api/users/me` with the password; the frontend `AuthApi` is updated in the same group | Decided 2026-11-29 (PACE=phase, for review) |
+
+## Tasks
+
+| # | Group | Task | Status |
+|---|---|---|---|
+| 1 | 1 | This plan, rules 0003 (modules and decoupling), PACE=phase | Done |
+| 2 | 1 | Shared event bus port and in-memory adapter | To do |
+| 3 | 1 | ESLint module-boundary rule (no deep imports into another module) | To do |
+| 4 | 1 | Test harness: Vitest, supertest, test database setup | To do |
+| 5 | 2 | Accounts module skeleton, ports and adapters (Prisma repos, bcrypt, JWT signer) | To do |
+| 6 | 2 | Register and login in the module, issuing access + refresh tokens, under `/api/auth` | To do |
+| 7 | 2 | Refresh (rotation, reuse detection), logout, list and revoke sessions | To do |
+| 8 | 2 | Frontend `AuthApi` follows the new paths and stores the refresh token | To do |
+| 9 | 3 | Mailer port, nodemailer and development log adapters | To do |
+| 10 | 3 | Email verification (send on register, verify, resend) | To do |
+| 11 | 3 | Password reset (forgot, reset, revoke sessions) | To do |
+| 12 | 4 | Account deletion (`DELETE /api/users/me`, `AccountDeleted` event) | To do |
+| 13 | 4 | End-to-end test of the guide's "done when" flow | To do |
+| 14 | 4 | Frontend guide 0004 (auth flows) | To do |
+| 15 | 4 | Frontend: refresh and reconnect when the socket closes with 4403 (frontend plan 0001, task 6) | To do |

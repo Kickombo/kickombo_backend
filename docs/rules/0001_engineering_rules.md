@@ -16,6 +16,8 @@ All code is written object-oriented and follows SOLID:
 
 Example in the codebase: `src/prisma/seed/`. There is one seeder class per file, they share a `BaseSeeder` contract, a `SeedLookup` is injected, and an orchestrator only runs them in order.
 
+Modules and their boundaries (so any feature can later become its own service) are in [0003_modules_and_decoupling.md](0003_modules_and_decoupling.md).
+
 ## 2. Short files, one responsibility each
 
 - Each file has one responsibility. Split a file before it grows long: a few hundred lines at most.
