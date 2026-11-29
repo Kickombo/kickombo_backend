@@ -2,6 +2,8 @@
 
 _2026-11-29._ Scope: feature 9 of [mvp-implementation-guide.md](../mvp-implementation-guide.md): "Created for follow, reply, rekick, quote, reaction, mention and prediction settled. Listed newest first with unread count, can be marked read, and new ones are pushed by subscription." Design: the concept's bell in the nav and phone tab bar (with its dot); there's no notifications board, so the list follows the feed's row style.
 
+A block made after a notification arrived doesn't remove it yet; the safety feature (block and mute) will.
+
 **Done when**: each of the seven actions creates one notification for the right person, the list and unread count are right, reading clears the count, and a new notification arrives live.
 
 ## How it's built
@@ -27,8 +29,8 @@ _2026-11-29._ Scope: feature 9 of [mvp-implementation-guide.md](../mvp-implement
 
 | # | Group | Task | Status |
 |---|---|---|---|
-| 1 | 1 Backend | `notifications` module: create one notification per action from the events, with N1, N3, N4 and N5; written once across processes | To do |
-| 2 | 1 | Reading: the list (All / Mentions) with the actor, kick and match, unread count, mark read, live `notificationAdded` | To do |
-| 3 | 1 | Frontend guide 0010 | To do |
+| 1 | 1 Backend | `notifications` module: create one notification per action from the events, with N1, N3, N4 and N5; written once across processes | Done, tested (all seven, newest first; repeats, mutes, blocks, own actions, deleted kicks; one row when two processes race) |
+| 2 | 1 | Reading: the list (All / Mentions) with the actor, kick and match, unread count, mark read, live `notificationAdded` | Done, tested (Mentions filter, unread count, mark read, live push to the recipient only over a real WebSocket) |
+| 3 | 1 | Frontend guide 0010 | Done |
 | 4 | 2 Frontend | Notifications page: rows per type, tabs, marks read on open | To do |
 | 5 | 2 | Unread count on the bell (web count, phone dot), live; Notifications on in the nav | To do |
