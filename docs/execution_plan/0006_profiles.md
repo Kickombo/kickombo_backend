@@ -8,12 +8,12 @@ _2026-11-29._ Scope: feature 5 of [mvp-implementation-guide.md](../mvp-implement
 
 | # | Decision | Recommendation | Status |
 |---|---|---|---|
-| R1 | Profile address | `/u/<username>` (e.g. `/u/adapredicts`); a bare `/<username>` would clash with app pages | Recommended, for review |
-| R2 | What can be edited now | Display name, bio, location, website, avatar, banner and favourite clubs. Changing username or email comes later (both need extra checks) | Recommended, for review |
-| R3 | Limits | Bio up to 160 characters, location 30, website must be an http(s) address, up to 3 favourite clubs. All settings | Recommended, for review |
-| R4 | Avatar and banner | Uploaded through the existing media upload, images only; the profile stores the file's address. A replaced picture's file stays until the clean-up job | Recommended, for review |
-| R5 | Blocked profiles | If either person blocked the other, the profile isn't shown (it looks like no such user), as with following | Recommended, for review |
-| R6 | Tiles | Credibility (or "New" below 10 settled), Accuracy (correct / settled, "—" with none), Leaderboard (season rank, "—" when unranked) | Recommended, for review |
+| R1 | Profile address | `/u/<username>` (e.g. `/u/adapredicts`); a bare `/<username>` would clash with app pages | Decided by Possible 2026-11-29 |
+| R2 | What can be edited now | Display name, bio, location, website, avatar, banner and favourite clubs. Changing username or email comes later (both need extra checks) | Decided by Possible 2026-11-29 |
+| R3 | Limits | Bio up to 160 characters, location 30, website must be an http(s) address, up to 3 favourite clubs. All settings | Decided by Possible 2026-11-29 |
+| R4 | Avatar and banner | Uploaded through the existing media upload, images only; the profile stores the file's address. A replaced picture's file stays until the clean-up job | Decided by Possible 2026-11-29 |
+| R5 | Blocked profiles | If either person blocked the other, the profile isn't shown (it looks like no such user), as with following | Decided by Possible 2026-11-29 |
+| R6 | Tiles | Credibility (or "New" below 10 settled), Accuracy (correct / settled, "—" with none), Leaderboard (season rank, "—" when unranked) | Decided by Possible 2026-11-29 |
 
 ## Groups and tasks
 
