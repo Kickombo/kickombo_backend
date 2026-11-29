@@ -19,7 +19,6 @@ import { createContext } from "@/prisma/context";
 import { errorHandler, notFound } from "@/middlewares";
 import { ApiResponse, currentLocale, localeMiddleware } from "@/http";
 import { GraphQLErrorFormatter } from "@/graphql/GraphQLErrorFormatter";
-import { GraphQLError } from "graphql";
 import { expressMiddleware } from '@as-integrations/express5';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer'
 
@@ -112,8 +111,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   const errorFormatter = new GraphQLErrorFormatter();
   const apolloServer = new ApolloServer({
     schema,
-    formatError: (formatted, error) =>
-      error instanceof GraphQLError ? errorFormatter.format(error, currentLocale()) : formatted,
+    formatError: (formatted, error) => errorFormatter.formatAny(formatted, error, currentLocale()),
     plugins: [
       ApolloServerPluginDrainHttpServer({ httpServer }),
       // Close open subscriptions when the server shuts down
