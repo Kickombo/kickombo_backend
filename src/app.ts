@@ -14,6 +14,7 @@ import { MEDIA_SETTINGS, MediaStorageConfig, createMediaModule } from "@/modules
 import { KICK_SETTINGS, createKicksModule } from "@/modules/kicks";
 import { PrismaMatchLookup } from "@/services/matches";
 import { createSocialModule } from "@/modules/social";
+import { createFeedsModule } from "@/modules/feeds";
 import { buildSchema } from "@/graphql/schema";
 import { SubscriptionServer } from "@/graphql/subscription-server";
 import { ApolloServer } from "@apollo/server";
@@ -108,9 +109,10 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   });
 
   const social = createSocialModule({ prisma, events, people: accounts.directory });
+  const feeds = createFeedsModule({ prisma, kicks, people: accounts.directory });
 
   // Each module adds its GraphQL types here
-  const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql]);
+  const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql, feeds.graphql]);
 
 
   app.use("/api/auth", accounts.authRouter);
