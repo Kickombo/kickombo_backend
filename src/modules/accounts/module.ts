@@ -1,32 +1,43 @@
 import { Router } from "express";
 import { PrismaClient } from "@/prisma/generated/client";
+import { messages } from "@/messages";
 import { EventBus } from "@/shared/events";
+import { Mailer } from "@/shared/mail";
 import {
   AccountsConfig,
   Authenticate,
   Authenticated,
   DEFAULT_ACCOUNTS_CONFIG,
+  CodeMail,
   ListSessions,
   LogIn,
+  OneTimeCodes,
   RefreshSession,
   RegisterAccount,
+  RequestPasswordReset,
+  ResetPassword,
+  SendEmailVerification,
   SessionIssuer,
   SignOutSession,
+  VerifyEmail,
 } from "./application";
 import {
   BcryptPasswordHasher,
+  CryptoCodeGenerator,
   CryptoRefreshTokenFactory,
   JwtAccessTokenSigner,
   PrismaAccountRepository,
+  PrismaCodeRepository,
   PrismaSessionRepository,
   SystemClock,
 } from "./infrastructure";
-import { AuthController, AuthGuard, authRoutes } from "./http";
+import { AuthController, AuthGuard, EmailController, PasswordController, authRoutes } from "./http";
 import { Clock } from "./ports";
 
 export interface AccountsDependencies {
   prisma: PrismaClient;
   events: EventBus;
+  mailer: Mailer;
   accessTokenSecret: string;
   config?: Partial<AccountsConfig>;
   clock?: Clock;
@@ -54,8 +65,16 @@ export const createAccountsModule = (deps: AccountsDependencies): AccountsModule
   const issuer = new SessionIssuer(sessions, signer, refreshTokens, clock, config);
   const authenticate = new Authenticate(signer, accounts, sessions, clock);
   const guard = new AuthGuard(authenticate);
+  const codes = new OneTimeCodes(new PrismaCodeRepository(deps.prisma), new CryptoCodeGenerator(), hasher, clock, config);
+  const codeMail = new CodeMail(deps.mailer);
+  const sendEmailVerification = new SendEmailVerification(accounts, codes, codeMail);
 
-  const controller = new AuthController({
+  // A new account gets its verification email; a failure is logged and never blocks sign-up
+  deps.events.subscribe("accounts.AccountRegistered", async ({ payload }) => {
+    await sendEmailVerification.execute(payload.user_id, messages.resolveLocale(payload.locale));
+  });
+
+  const auth = new AuthController({
     register: new RegisterAccount(accounts, hasher, issuer, deps.events),
     // A real bcrypt hash of a random string: unknown emails cost the same as wrong passwords
     logIn: new LogIn(accounts, hasher, issuer, "$2b$12$7zt9TGGsh.20chhqoyduSOqR5tti241c4Pm66UrnxXbxZWV3HhXim"),
@@ -64,8 +83,14 @@ export const createAccountsModule = (deps: AccountsDependencies): AccountsModule
     listSessions: new ListSessions(sessions, clock),
   });
 
+  const email = new EmailController(sendEmailVerification, new VerifyEmail(accounts, codes, deps.events));
+  const password = new PasswordController(
+    new RequestPasswordReset(accounts, codes, codeMail),
+    new ResetPassword(accounts, sessions, codes, hasher, clock, deps.events)
+  );
+
   return {
-    authRouter: authRoutes(controller, guard),
+    authRouter: authRoutes({ auth, email, password }, guard),
     requireAuth: guard.required,
     authenticateBearer: (header) => authenticate.fromBearer(header),
   };

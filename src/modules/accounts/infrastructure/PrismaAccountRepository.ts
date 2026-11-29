@@ -10,6 +10,18 @@ export class PrismaAccountRepository implements AccountRepository {
     return this.prisma.user.findUnique({ where: { id }, select: ACCOUNT_SELECT });
   }
 
+  findByEmail(email: string): Promise<Account | null> {
+    return this.prisma.user.findUnique({ where: { email }, select: ACCOUNT_SELECT });
+  }
+
+  async markEmailVerified(id: string): Promise<void> {
+    await this.prisma.user.update({ where: { id }, data: { email_verified: true } });
+  }
+
+  async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
+    await this.prisma.user.update({ where: { id }, data: { password: passwordHash } });
+  }
+
   async findByEmailWithPassword(email: string): Promise<AccountWithPassword | null> {
     const row = await this.prisma.user.findUnique({ where: { email }, select: { ...ACCOUNT_SELECT, password: true } });
     if (!row) return null;

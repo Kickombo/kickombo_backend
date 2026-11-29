@@ -82,9 +82,12 @@ model Session {
   @@map("sessions")
 }
 
+// One-time codes (email verification, password reset). `code` holds a hash,
+// never the code; `attempts` counts wrong guesses so a code dies after a few.
 model VerificationCode {
   id         String           @id @default(uuid())
   code       String
+  attempts   Int              @default(0)
   user_id    String           @map("user_id")
   user       User             @relation("UserVerificationCodes", fields: [user_id], references: [id], onDelete: Cascade)
   type       VerificationType

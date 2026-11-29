@@ -1,9 +1,9 @@
 import { Request, Response } from "express";
-import { AppError, ErrorCode } from "@/errors";
 import { ApiResponse } from "@/http";
 import { Membership } from "../domain";
-import { ListSessions, LogIn, RefreshSession, RegisterAccount, RequestContext, SignOutSession } from "../application";
+import { ListSessions, LogIn, RefreshSession, RegisterAccount, SignOutSession } from "../application";
 import { BodyReader } from "./BodyReader";
+import { requestContext, signedIn } from "./requestFacts";
 
 export interface AuthUseCases {
   register: RegisterAccount;
@@ -27,7 +27,7 @@ export class AuthController {
     };
     body.check();
 
-    const { account, tokens } = await this.useCases.register.execute(input, this.context(req));
+    const { account, tokens } = await this.useCases.register.execute(input, requestContext(req));
     ApiResponse.ok(req, res, "success.USER_REGISTERED", { user: Membership.present(account), ...tokens }, {
       params: { name: account.display_name },
       status: 201,
@@ -40,7 +40,7 @@ export class AuthController {
     const password = body.string("password");
     body.check();
 
-    const { account, tokens } = await this.useCases.logIn.execute(email, password, this.context(req));
+    const { account, tokens } = await this.useCases.logIn.execute(email, password, requestContext(req));
     ApiResponse.ok(req, res, "success.USER_LOGGED_IN", { user: Membership.present(account), ...tokens }, {
       params: { name: account.display_name },
     });
@@ -55,28 +55,19 @@ export class AuthController {
   };
 
   logOut = async (req: Request, res: Response) => {
-    const { userId, sessionId } = this.signedIn(req);
+    const { userId, sessionId } = signedIn(req);
     await this.useCases.signOut.execute(userId, sessionId);
     ApiResponse.ok(req, res, "success.LOGGED_OUT");
   };
 
   sessions = async (req: Request, res: Response) => {
-    const { userId, sessionId } = this.signedIn(req);
+    const { userId, sessionId } = signedIn(req);
     ApiResponse.ok(req, res, "success.SESSIONS_RETRIEVED", await this.useCases.listSessions.execute(userId, sessionId));
   };
 
   revokeSession = async (req: Request, res: Response) => {
-    const { userId } = this.signedIn(req);
+    const { userId } = signedIn(req);
     await this.useCases.signOut.execute(userId, String(req.params.id));
     ApiResponse.ok(req, res, "success.SESSION_REVOKED");
   };
-
-  private context(req: Request): RequestContext {
-    return { userAgent: req.get("user-agent") ?? null };
-  }
-
-  private signedIn(req: Request): { userId: string; sessionId: string } {
-    if (!req.user || !req.sessionId) throw new AppError(ErrorCode.AUTH_TOKEN_MISSING);
-    return { userId: req.user.id, sessionId: req.sessionId };
-  }
 }

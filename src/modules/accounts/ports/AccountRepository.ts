@@ -10,6 +10,9 @@ export interface CreateAccountData {
 /** Reads and writes the users table; only this module touches it */
 export interface AccountRepository {
   findById(id: string): Promise<Account | null>;
+  findByEmail(email: string): Promise<Account | null>;
+  markEmailVerified(id: string): Promise<void>;
+  updatePasswordHash(id: string, passwordHash: string): Promise<void>;
   findByEmailWithPassword(email: string): Promise<AccountWithPassword | null>;
   existsWithEmailOrUsername(email: string, username: string): Promise<boolean>;
   create(data: CreateAccountData): Promise<Account>;

@@ -1,14 +1,14 @@
 import { Express } from "express";
 import request from "supertest";
-import startServer from "@/app";
+import startServer, { ServerOverrides } from "@/app";
 import prisma from "@/prisma/client";
 
 /** The real app, wired exactly as in production, without listening on a port */
 export class TestServer {
   private constructor(readonly app: Express, private stop: () => Promise<void>) {}
 
-  static async start(): Promise<TestServer> {
-    const { app, apolloServer } = await startServer();
+  static async start(overrides: ServerOverrides = {}): Promise<TestServer> {
+    const { app, apolloServer } = await startServer(overrides);
     return new TestServer(app, () => apolloServer.stop());
   }
 

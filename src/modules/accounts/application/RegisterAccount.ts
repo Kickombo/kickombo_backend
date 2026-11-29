@@ -37,6 +37,7 @@ export class RegisterAccount {
       user_id: account.id,
       email: account.email,
       display_name: account.display_name,
+      locale: context.locale,
     });
     return { account, tokens };
   }

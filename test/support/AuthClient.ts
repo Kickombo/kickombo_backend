@@ -30,6 +30,26 @@ export class AuthClient {
     return response.body.data;
   }
 
+  verifyEmail(accessToken: string, code: string) {
+    return this.server.http().post("/api/auth/email/verify").set("Authorization", `Bearer ${accessToken}`).send({ code });
+  }
+
+  resendVerification(accessToken: string) {
+    return this.server.http().post("/api/auth/email/resend").set("Authorization", `Bearer ${accessToken}`);
+  }
+
+  forgotPassword(email = "ada@kickombo.test") {
+    return this.server.http().post("/api/auth/password/forgot").send({ email });
+  }
+
+  resetPassword(code: string, password = "new-password-1", email = "ada@kickombo.test") {
+    return this.server.http().post("/api/auth/password/reset").send({ email, code, password });
+  }
+
+  profile(accessToken: string) {
+    return this.server.http().get("/api/users/profile").set("Authorization", `Bearer ${accessToken}`);
+  }
+
   refresh(refreshToken: string) {
     return this.server.http().post("/api/auth/refresh").send({ refresh_token: refreshToken });
   }

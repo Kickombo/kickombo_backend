@@ -19,6 +19,9 @@ _2026-11-29._ Scope: feature 1 of [mvp-implementation-guide.md](../mvp-implement
 | D9 | Registration rules: email and username stored trimmed and lower-case (sign-in is case-insensitive); username 3 to 30 of `a-z 0-9 _`; password at least 8 characters; display name at most 50, defaulting to the username. Sign-in doesn't check length, so the seed's 7-character passwords still work | Decided 2026-11-29 (PACE=phase, for review) |
 | D10 | Signing a device out takes effect at once: every authenticated request also checks the session is still active (one extra indexed lookup) | Decided 2026-11-29 (PACE=phase, for review) |
 | D11 | `JWT_REFRESH_TOKEN_SECRET` is no longer read (refresh tokens are random and stored hashed); `JWT_ACCESS_TOKEN_SECRET` is now required at start-up. `/api/users/register` and `/api/users/login` are gone (now `/api/auth/*`); `/api/users/profile` stays | Decided 2026-11-29 (PACE=phase, for review) |
+| D12 | One-time codes: hashed with bcrypt, dead after 5 wrong guesses (migration `20261129130000_verification_code_attempts` adds `attempts`), at most one new code a minute per purpose (`RATE_LIMITED`); an old code after a resend counts as a wrong guess | Decided 2026-11-29 (PACE=phase, for review) |
+| D13 | Password reset never reveals whether an email has an account (same reply, silent when rate limited); a successful reset also marks the email verified, since the code proved it. The verification email is sent from an `AccountRegistered` event handler, so a mail failure never blocks sign-up | Decided 2026-11-29 (PACE=phase, for review) |
+| D14 | `MASTER_CODE` (a development bypass code in `.env.example`) is not implemented: in development the codes are in the server log, and a bypass code is a risk if it ever reaches production | Decided 2026-11-29 (PACE=phase, for review) |
 
 ## Tasks
 
@@ -33,8 +36,8 @@ _2026-11-29._ Scope: feature 1 of [mvp-implementation-guide.md](../mvp-implement
 | 7 | 2 | Refresh (rotation, reuse detection), logout, list and revoke sessions | Done, tested; verified live. Shares one commit with task 6 (same controller and composition root) |
 | 8 | 2 | Frontend `AuthApi` follows the new paths and stores the refresh token; one shared `TokenRefresher` renews access tokens for REST, Apollo and the socket; sign-out revokes the session on the server; register asks for 8+ characters | Done; frontend build passes; verified in the browser (sign in, tokens stored, sign out revokes the session) |
 | 9 | 3 | Mailer port in `src/shared/mail` (any module may send email), SMTP and log adapters chosen by `MailerFactory`; email text in the vault (`mail` category) | Done, tested |
-| 10 | 3 | Email verification (send on register, verify, resend) | To do |
-| 11 | 3 | Password reset (forgot, reset, revoke sessions) | To do |
+| 10 | 3 | Email verification (send on register, verify, resend) at `/api/auth/email/*` | Done, tested; verified live (code read from the dev log) |
+| 11 | 3 | Password reset (forgot, reset, revoke sessions) at `/api/auth/password/*` | Done, tested. Shares one commit with task 10 (same code service and routes) |
 | 12 | 4 | Account deletion (`DELETE /api/users/me`, `AccountDeleted` event) | To do |
 | 13 | 4 | End-to-end test of the guide's "done when" flow | To do |
 | 14 | 4 | Frontend guide 0004 (auth flows) | To do |

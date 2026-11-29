@@ -25,6 +25,10 @@ export class AccountRules {
     return username.trim().toLowerCase();
   }
 
+  static validatePassword(password: string): void {
+    if (password.length < PASSWORD_MIN) throw new AppError(ErrorCode.USER_INVALID_PASSWORD, { params: { min: PASSWORD_MIN } });
+  }
+
   static validate(input: NewAccountInput): Required<NewAccountInput> {
     const email = AccountRules.normaliseEmail(input.email);
     const username = AccountRules.normaliseUsername(input.username);
@@ -32,7 +36,7 @@ export class AccountRules {
 
     if (!EMAIL.test(email)) throw new AppError(ErrorCode.USER_INVALID_EMAIL);
     if (!USERNAME.test(username)) throw new AppError(ErrorCode.USER_INVALID_USERNAME);
-    if (input.password.length < PASSWORD_MIN) throw new AppError(ErrorCode.USER_INVALID_PASSWORD, { params: { min: PASSWORD_MIN } });
+    AccountRules.validatePassword(input.password);
     if (display_name.length > DISPLAY_NAME_MAX) throw new AppError(ErrorCode.USER_INVALID_DISPLAY_NAME, { params: { max: DISPLAY_NAME_MAX } });
 
     return { email, username, password: input.password, display_name };
