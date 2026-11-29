@@ -16,13 +16,13 @@ A block made after a notification arrived doesn't remove it yet; the safety feat
 
 | # | Decision | Recommendation | Status |
 |---|---|---|---|
-| N1 | What notifies | The seven: follow, reply, rekick, quote, reaction (all four; the row says which: liked, agreed with, disagreed with, called a hot take), mention, prediction settled (correct or not, with points). Never your own actions | Recommended, for review |
-| N2 | Grouping | One row per action for the MVP ("Ada liked your kick"); "Ada and 4 others" grouping later | Recommended, for review |
-| N3 | Repeats | The same person doing the same thing again (unlike then like, unfollow then follow) doesn't notify again. Undoing doesn't remove the notification | Recommended, for review |
-| N4 | Blocks and mutes | Nothing from people you blocked or muted, or who blocked you | Recommended, for review |
-| N5 | Deleted kicks | Notifications about a kick go when the kick is deleted | Recommended, for review |
-| N6 | Read and unread | Opening Notifications marks everything read; unread rows stay highlighted for that visit. The count shows on the web nav (up to "20+") and as the concept's dot on the phone tab bar | Recommended, for review |
-| N7 | Tabs | All and Mentions (mentions and replies), as on X | Recommended, for review |
+| N1 | What notifies | The seven: follow, reply, rekick, quote, reaction (all four; the row says which: liked, agreed with, disagreed with, called a hot take), mention, prediction settled (correct or not, with points). Never your own actions | Decided by Possible 2026-11-30 |
+| N2 | Grouping | One row per action for the MVP ("Ada liked your kick"); "Ada and 4 others" grouping later | Decided by Possible 2026-11-30 |
+| N3 | Repeats | The same person doing the same thing again (unlike then like, unfollow then follow) doesn't notify again. Undoing doesn't remove the notification | Decided by Possible 2026-11-30 |
+| N4 | Blocks and mutes | Nothing from people you blocked or muted, or who blocked you | Decided by Possible 2026-11-30 |
+| N5 | Deleted kicks | Notifications about a kick go when the kick is deleted | Decided by Possible 2026-11-30 |
+| N6 | Read and unread | Opening Notifications marks everything read; unread rows stay highlighted for that visit. The count shows on the web nav (up to "20+") and as the concept's dot on the phone tab bar | Decided by Possible 2026-11-30 |
+| N7 | Tabs | All and Mentions (mentions and replies), as on X | Decided by Possible 2026-11-30 |
 | N8 | Channels | In the app only for the MVP: no email or phone push | Decided by Possible 2026-11-30: in the app now; phone push wanted later, not now (see the MVP guide, "Brought forward") |
 
 ## Groups and tasks
