@@ -32,5 +32,5 @@ A block made after a notification arrived doesn't remove it yet; the safety feat
 | 1 | 1 Backend | `notifications` module: create one notification per action from the events, with N1, N3, N4 and N5; written once across processes | Done, tested (all seven, newest first; repeats, mutes, blocks, own actions, deleted kicks; one row when two processes race) |
 | 2 | 1 | Reading: the list (All / Mentions) with the actor, kick and match, unread count, mark read, live `notificationAdded` | Done, tested (Mentions filter, unread count, mark read, live push to the recipient only over a real WebSocket) |
 | 3 | 1 | Frontend guide 0010 | Done |
-| 4 | 2 Frontend | Notifications page: rows per type, tabs, marks read on open | To do |
-| 5 | 2 | Unread count on the bell (web count, phone dot), live; Notifications on in the nav | To do |
+| 4 | 2 Frontend | Notifications page: rows per type, tabs, marks read on open | Done; checked in the browser (all four of Ada's, new ones highlighted, count cleared on open, a mention arriving live in the Mentions tab) |
+| 5 | 2 | Unread count on the bell (web count, phone dot), live; Notifications on in the nav | Done; the web count went 3 to 4 live when someone reacted. The phone dot is in place but wasn't seen at phone width (the browser window wouldn't shrink) |
