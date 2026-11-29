@@ -8,6 +8,8 @@ export const log = {
   EVENT_HANDLER_FAILED: "Event handler failed: {name}",
   CONFIG_MISSING: "Missing required environment variable {name}; see .env.example",
   MAIL_LOGGED: "Email not sent (no SMTP configured) to {to}: {subject}",
+  SETTING_INVALID: "Setting {key} has an invalid value; using its default",
+  SETTING_DUPLICATE: "Two settings share the key {key}",
 
   SEED_SKIPPED: "Database already has users; run `npm run db:reset` to reseed. Nothing changed.",
   SEED_STARTED: "Starting database seeding...",
