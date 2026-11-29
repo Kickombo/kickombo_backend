@@ -7,7 +7,7 @@ Read [CLAUDE.md](CLAUDE.md) and [docs/rules/](docs/rules) before contributing.
 ## First time
 
 1. `npm install`
-2. `cp .env.example .env`, then set the two JWT secrets (`openssl rand -hex 32`). The database values already match `docker-compose.yml`.
+2. `cp .env.example .env`, then set `JWT_ACCESS_TOKEN_SECRET` (`openssl rand -hex 32`). The database values already match `docker-compose.yml`.
 3. Start Postgres: `npm run start:db` (needs Docker running; runs in the background, stop it with `docker compose down`). Without Docker, `npx prisma dev` starts a local Postgres; put the URL it prints into `DATABASE_URL`.
 4. `npm run setup`: applies every migration, generates the Prisma client and seeds development data.
 5. `npm run dev`. REST is at http://localhost:5500/api, GraphQL at http://localhost:5500/api/graphql (subscriptions over WebSocket on the same path), and Swagger at http://localhost:5500/api/docs.

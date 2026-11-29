@@ -16,6 +16,9 @@ _2026-11-29._ Scope: feature 1 of [mvp-implementation-guide.md](../mvp-implement
 | D6 | Mail: `Mailer` port, nodemailer adapter; in development (no SMTP set) codes are written to the log | Decided 2026-11-29 (PACE=phase, for review) |
 | D7 | Tests: Vitest + supertest against a separate `kickombo_test` database in the local Postgres | Decided 2026-11-29 (PACE=phase, for review) |
 | D8 | Auth routes move to `/api/auth/*`; account deletion is `DELETE /api/users/me` with the password; the frontend `AuthApi` is updated in the same group | Decided 2026-11-29 (PACE=phase, for review) |
+| D9 | Registration rules: email and username stored trimmed and lower-case (sign-in is case-insensitive); username 3 to 30 of `a-z 0-9 _`; password at least 8 characters; display name at most 50, defaulting to the username. Sign-in doesn't check length, so the seed's 7-character passwords still work | Decided 2026-11-29 (PACE=phase, for review) |
+| D10 | Signing a device out takes effect at once: every authenticated request also checks the session is still active (one extra indexed lookup) | Decided 2026-11-29 (PACE=phase, for review) |
+| D11 | `JWT_REFRESH_TOKEN_SECRET` is no longer read (refresh tokens are random and stored hashed); `JWT_ACCESS_TOKEN_SECRET` is now required at start-up. `/api/users/register` and `/api/users/login` are gone (now `/api/auth/*`); `/api/users/profile` stays | Decided 2026-11-29 (PACE=phase, for review) |
 
 ## Tasks
 
@@ -25,9 +28,9 @@ _2026-11-29._ Scope: feature 1 of [mvp-implementation-guide.md](../mvp-implement
 | 2 | 1 | Shared event bus port and in-memory adapter (`src/shared/events`) | Done |
 | 3 | 1 | ESLint module-boundary rule `kickombo/module-boundaries` (no deep imports into another module; no frameworks in domain, application or ports) | Done |
 | 4 | 1 | Test harness: Vitest, supertest, `kickombo_test` created and migrated per run, `DatabaseCleaner`; tests for the event bus and the boundary rule | Done, 15 tests pass |
-| 5 | 2 | Accounts module skeleton, ports and adapters (Prisma repos, bcrypt, JWT signer) | To do |
-| 6 | 2 | Register and login in the module, issuing access + refresh tokens, under `/api/auth` | To do |
-| 7 | 2 | Refresh (rotation, reuse detection), logout, list and revoke sessions | To do |
+| 5 | 2 | Accounts module skeleton, ports and adapters (Prisma repos, bcrypt, JWT signer); migration `20261129120000_session_token_rotation` adds `previous_token_hash` and `last_used_at` to `sessions` | Done |
+| 6 | 2 | Register and login in the module, issuing access + refresh tokens, under `/api/auth`; app, GraphQL and WebSocket auth use the module; old `TokenService` and `MembershipService` removed | Done, tested; verified live with a seeded user |
+| 7 | 2 | Refresh (rotation, reuse detection), logout, list and revoke sessions | Done, tested; verified live. Shares one commit with task 6 (same controller and composition root) |
 | 8 | 2 | Frontend `AuthApi` follows the new paths and stores the refresh token | To do |
 | 9 | 3 | Mailer port, nodemailer and development log adapters | To do |
 | 10 | 3 | Email verification (send on register, verify, resend) | To do |

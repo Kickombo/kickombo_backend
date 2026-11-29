@@ -6,6 +6,7 @@ export const log = {
   GRAPHQL_FAILED: "GraphQL operation failed: {operation}",
   SUBSCRIPTION_REFUSED: "Subscription connection refused: {reason}",
   EVENT_HANDLER_FAILED: "Event handler failed: {name}",
+  CONFIG_MISSING: "Missing required environment variable {name}; see .env.example",
 
   SEED_SKIPPED: "Database already has users; run `npm run db:reset` to reseed. Nothing changed.",
   SEED_STARTED: "Starting database seeding...",
