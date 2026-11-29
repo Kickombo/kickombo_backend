@@ -1,0 +1,34 @@
+# Notifications
+
+_2026-11-29._ Scope: feature 9 of [mvp-implementation-guide.md](../mvp-implementation-guide.md): "Created for follow, reply, rekick, quote, reaction, mention and prediction settled. Listed newest first with unread count, can be marked read, and new ones are pushed by subscription." Design: the concept's bell in the nav and phone tab bar (with its dot); there's no notifications board, so the list follows the feed's row style.
+
+**Done when**: each of the seven actions creates one notification for the right person, the list and unread count are right, reading clears the count, and a new notification arrives live.
+
+## How it's built
+
+- A `notifications` module owns the `notifications` table. It listens to events the other modules already publish (`social.UserFollowed`, `kicks.KickReplied`, `KickQuoted`, `KickRekicked`, `KickReacted`, `UserMentioned`, `KickDeleted`, `predictions.PredictionSettled`); no other module knows it exists.
+- Every process receives every event (Postgres bus), so each notification stores its event's id, unique: two API servers write it once. Each process then pushes it to the people connected to it.
+- A migration adds `event_id` (unique) and `reaction` (which reaction, for the wording) to `notifications`.
+
+## Decisions (Possible's call; recommended option used until answered)
+
+| # | Decision | Recommendation | Status |
+|---|---|---|---|
+| N1 | What notifies | The seven: follow, reply, rekick, quote, reaction (all four; the row says which: liked, agreed with, disagreed with, called a hot take), mention, prediction settled (correct or not, with points). Never your own actions | Recommended, for review |
+| N2 | Grouping | One row per action for the MVP ("Ada liked your kick"); "Ada and 4 others" grouping later | Recommended, for review |
+| N3 | Repeats | The same person doing the same thing again (unlike then like, unfollow then follow) doesn't notify again. Undoing doesn't remove the notification | Recommended, for review |
+| N4 | Blocks and mutes | Nothing from people you blocked or muted, or who blocked you | Recommended, for review |
+| N5 | Deleted kicks | Notifications about a kick go when the kick is deleted | Recommended, for review |
+| N6 | Read and unread | Opening Notifications marks everything read; unread rows stay highlighted for that visit. The count shows on the web nav (up to "20+") and as the concept's dot on the phone tab bar | Recommended, for review |
+| N7 | Tabs | All and Mentions (mentions and replies), as on X | Recommended, for review |
+| N8 | Channels | In the app only for the MVP: no email or phone push | Recommended, for review |
+
+## Groups and tasks
+
+| # | Group | Task | Status |
+|---|---|---|---|
+| 1 | 1 Backend | `notifications` module: create one notification per action from the events, with N1, N3, N4 and N5; written once across processes | To do |
+| 2 | 1 | Reading: the list (All / Mentions) with the actor, kick and match, unread count, mark read, live `notificationAdded` | To do |
+| 3 | 1 | Frontend guide 0010 | To do |
+| 4 | 2 Frontend | Notifications page: rows per type, tabs, marks read on open | To do |
+| 5 | 2 | Unread count on the bell (web count, phone dot), live; Notifications on in the nav | To do |
