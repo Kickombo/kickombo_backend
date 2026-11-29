@@ -38,6 +38,14 @@ describe("prediction kicks", () => {
     expect(after).toEqual({ deleted: true, prediction: null });
   });
 
+  it("a pick can be shared without any text of its own", async () => {
+    const match = await SocialGraph.match();
+    const r = await server.gql(`mutation($m: ID!) { predict(match_id: $m, outcome: DRAW, share: true) { kick_id } }`, { m: match.id }, users.cyd.token);
+    expect(r.errors).toBeUndefined();
+    const kick = (await server.gql(`query($k: ID!) { kick(id: $k) { type content prediction { outcome } } }`, { k: r.data.predict.kick_id })).data.kick;
+    expect(kick).toEqual({ type: "PREDICTION", content: "", prediction: { outcome: "DRAW" } });
+  });
+
   it("a person's predictions, newest first, with their matches", async () => {
     const [m1, m2] = [await SocialGraph.match(), await SocialGraph.match()];
     await server.gql(`mutation($m: ID!) { predict(match_id: $m, outcome: HOME_WIN) { id } }`, { m: m1.id }, users.bob.token);

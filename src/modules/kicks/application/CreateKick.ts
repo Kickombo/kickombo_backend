@@ -30,7 +30,8 @@ export class CreateKick {
     const content = (input.content ?? "").trim();
     const mediaIds = input.media_ids ?? [];
     const maxLength = await this.settings.get(KickSettings.maxLength);
-    if (!content && !mediaIds.length) throw new AppError(ErrorCode.KICK_EMPTY);
+    // A PREDICTION kick's content is the pick itself, so its own text is optional
+    if (!content && !mediaIds.length && type !== "PREDICTION") throw new AppError(ErrorCode.KICK_EMPTY);
     if ([...content].length > maxLength) throw new AppError(ErrorCode.KICK_TOO_LONG, { params: { max: maxLength } });
 
     const parent = input.reply_to_id ? await this.liveKick(input.reply_to_id) : null;
