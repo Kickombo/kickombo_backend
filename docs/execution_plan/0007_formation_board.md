@@ -8,13 +8,13 @@ _2026-11-29._ Scope: feature 8 of [mvp-implementation-guide.md](../mvp-implement
 
 | # | Decision | Recommendation | Status |
 |---|---|---|---|
-| F1 | Shapes | The seven presets (4-4-2, 4-3-3, 4-2-3-1, 4-1-4-1, 3-5-2, 3-4-3, 5-3-2), kept in settings so more can be added from the admin portal. Dragging players doesn't rename the shape | Recommended, for review |
-| F2 | Text | Optional: the board alone is a post (like a shared prediction). Hashtags and mentions work as in any kick | Recommended, for review |
-| F3 | Player labels | Each player can have a name (up to 20 characters) and a shirt number (1-99), both optional; two players can't share a number | Recommended, for review |
-| F4 | Team | Optional. When picked, the dots take the club's colour and the club shows under the board; without one, white dots as in the concept. The keeper is always amber | Recommended, for review |
-| F5 | Caption | An optional short caption on the pitch (up to 40 characters), as in the concept's "In possession · 2-3-5" | Recommended, for review |
-| F6 | After posting | A board can't be edited (no kick editing in the MVP): delete and repost. A board can be tagged to a match; replies and quotes stay text and media | Recommended, for review |
-| F7 | Player positions | Detailed positions as analysts write them (GK, LB, CB, RB, LWB, RWB, DM, CM, LM, RM, AM, LW, RW, ST, CF); each preset starts with sensible ones (4-3-3: LB CB CB RB, CM CM CM, LW ST RW). Met while building: the seeded Arsenal board already used them | Recommended, for review |
+| F1 | Shapes | The seven presets (4-4-2, 4-3-3, 4-2-3-1, 4-1-4-1, 3-5-2, 3-4-3, 5-3-2), kept in settings so more can be added from the admin portal. Dragging players doesn't rename the shape | Decided by Possible 2026-11-29 |
+| F2 | Text | Optional: the board alone is a post (like a shared prediction). Hashtags and mentions work as in any kick | Decided by Possible 2026-11-29 |
+| F3 | Player labels | Each player can have a name (up to 20 characters) and a shirt number (1-99), both optional; two players can't share a number | Decided by Possible 2026-11-29 |
+| F4 | Team | Optional. When picked, the dots take the club's colour and the club shows under the board; without one, white dots as in the concept. The keeper is always amber | Decided by Possible 2026-11-29 |
+| F5 | Caption | An optional short caption on the pitch (up to 40 characters), as in the concept's "In possession · 2-3-5" | Decided by Possible 2026-11-29 |
+| F6 | After posting | A board can't be edited (no kick editing in the MVP): delete and repost. A board can be tagged to a match; replies and quotes stay text and media | Decided by Possible 2026-11-29 |
+| F7 | Player positions | Detailed positions as analysts write them (GK, LB, CB, RB, LWB, RWB, DM, CM, LM, RM, AM, LW, RW, ST, CF); each preset starts with sensible ones (4-3-3: LB CB CB RB, CM CM CM, LW ST RW). Met while building: the seeded Arsenal board already used them | Decided by Possible 2026-11-29 |
 
 ## Groups and tasks
 
