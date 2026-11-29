@@ -35,6 +35,10 @@ export class PrismaMatchReadRepository implements MatchReadRepository {
     return this.prisma.matchEvent.findMany({ where: { match_id: matchId }, orderBy: [{ minute: "asc" }, { created_at: "asc" }], select: EVENT_SELECT });
   }
 
+  async sportIdBySlug(slug: string) {
+    return (await this.prisma.sport.findUnique({ where: { slug }, select: { id: true } }))?.id ?? null;
+  }
+
   teams(ids: string[]) {
     if (!ids.length) return Promise.resolve([]);
     return this.prisma.team.findMany({ where: { id: { in: ids } }, select: TEAM_SELECT });

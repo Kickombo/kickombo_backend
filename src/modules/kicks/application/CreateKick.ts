@@ -25,13 +25,13 @@ export class CreateKick {
     private now: () => Date = () => new Date()
   ) {}
 
-  /** `type` is set by other features (a PREDICTION kick comes from the predictions feature), never by the client */
+  /** `type` is set by other features (PREDICTION from predictions, ANALYSIS from analysis), never by the client */
   async execute(authorId: string, input: CreateKickInput, type: KickType = "STANDARD"): Promise<Kick> {
     const content = (input.content ?? "").trim();
     const mediaIds = input.media_ids ?? [];
     const maxLength = await this.settings.get(KickSettings.maxLength);
-    // A PREDICTION kick's content is the pick itself, so its own text is optional
-    if (!content && !mediaIds.length && type !== "PREDICTION") throw new AppError(ErrorCode.KICK_EMPTY);
+    // A PREDICTION or ANALYSIS kick carries the pick or the board, so its own text is optional
+    if (!content && !mediaIds.length && type === "STANDARD") throw new AppError(ErrorCode.KICK_EMPTY);
     if ([...content].length > maxLength) throw new AppError(ErrorCode.KICK_TOO_LONG, { params: { max: maxLength } });
 
     const parent = input.reply_to_id ? await this.liveKick(input.reply_to_id) : null;

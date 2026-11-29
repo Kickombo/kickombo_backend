@@ -16,5 +16,6 @@ export interface MatchReadRepository {
   eventById(id: string): Promise<MatchEventView | null>;
   teams(ids: string[]): Promise<TeamView[]>;
   searchTeams(query: string, take: number): Promise<TeamView[]>;
+  sportIdBySlug(slug: string): Promise<string | null>;
   clock(id: string): Promise<{ id: string; status: MatchStatus; start_time: Date } | null>;
 }

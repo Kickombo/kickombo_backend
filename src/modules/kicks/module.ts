@@ -27,6 +27,8 @@ export interface KicksModule {
   views(ids: string[], viewerId?: string): Promise<KickView[]>;
   /** For the predictions feature: post a PREDICTION kick; returns its id */
   postPrediction(authorId: string, input: CreateKickInput): Promise<string>;
+  /** For the analysis feature: post an ANALYSIS kick (its board is stored by that feature); returns its id */
+  postAnalysis(authorId: string, input: CreateKickInput): Promise<string>;
   /** For other features: the author removes a kick (soft delete) */
   remove(authorId: string, kickId: string): Promise<void>;
 }
@@ -52,6 +54,7 @@ export const createKicksModule = (deps: KicksDependencies): KicksModule => {
     graphql: { typeDefs: kickTypeDefs, resolvers },
     views: (ids, viewerId) => views.byIds(ids, viewerId),
     postPrediction: async (authorId, input) => (await create.execute(authorId, input, "PREDICTION")).id,
+    postAnalysis: async (authorId, input) => (await create.execute(authorId, input, "ANALYSIS")).id,
     remove: (authorId, kickId) => remove.execute(authorId, kickId),
   };
 };

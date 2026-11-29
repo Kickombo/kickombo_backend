@@ -18,6 +18,7 @@ import { PrismaMatchLookup } from "@/services/matches";
 import { createSocialModule } from "@/modules/social";
 import { createFeedsModule } from "@/modules/feeds";
 import { PREDICTION_SETTINGS, createPredictionsModule } from "@/modules/predictions";
+import { ANALYSIS_SETTINGS, createAnalysisModule } from "@/modules/analysis";
 import { MATCH_SETTINGS, MatchProviderConfig, createMatchesModule } from "@/modules/matches";
 import { admin } from "@/middlewares";
 import { buildSchema } from "@/graphql/schema";
@@ -92,6 +93,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   catalogue.register(KICK_SETTINGS);
   catalogue.register(MATCH_SETTINGS);
   catalogue.register(PREDICTION_SETTINGS);
+  catalogue.register(ANALYSIS_SETTINGS);
   const accounts = createAccountsModule({
     prisma,
     events,
@@ -139,9 +141,10 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   });
   if (env.MATCH_SYNC_IN_PROCESS) matches.scheduler.start();
   const predictions = createPredictionsModule({ prisma, settings, events, matches: matches.clocks, kicks, people: accounts.directory });
+  const analysis = createAnalysisModule({ prisma, settings, kicks, teams: matches.teams, sports: matches.sports });
 
   // Each module adds its GraphQL types here
-  const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql, feeds.graphql, matches.graphql, predictions.graphql]);
+  const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql, feeds.graphql, matches.graphql, predictions.graphql, analysis.graphql]);
 
 
   app.use("/api/auth", accounts.authRouter);

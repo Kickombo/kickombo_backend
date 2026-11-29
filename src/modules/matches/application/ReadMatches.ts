@@ -16,6 +16,10 @@ export class ReadMatches {
     return (await this.matches.findByIds([id]))[0] ?? null;
   }
 
+  sportId(slug: string) {
+    return this.matches.sportIdBySlug(slug);
+  }
+
   teams(ids: string[]) {
     return this.matches.teams([...new Set(ids)]);
   }
