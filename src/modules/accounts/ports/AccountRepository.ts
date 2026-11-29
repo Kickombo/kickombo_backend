@@ -1,0 +1,16 @@
+import { Account, AccountWithPassword } from "../domain";
+
+export interface CreateAccountData {
+  email: string;
+  username: string;
+  display_name: string;
+  password_hash: string;
+}
+
+/** Reads and writes the users table; only this module touches it */
+export interface AccountRepository {
+  findById(id: string): Promise<Account | null>;
+  findByEmailWithPassword(email: string): Promise<AccountWithPassword | null>;
+  existsWithEmailOrUsername(email: string, username: string): Promise<boolean>;
+  create(data: CreateAccountData): Promise<Account>;
+}
