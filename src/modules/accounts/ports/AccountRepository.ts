@@ -14,6 +14,7 @@ export interface AccountRepository {
   markEmailVerified(id: string): Promise<void>;
   updatePasswordHash(id: string, passwordHash: string): Promise<void>;
   findByEmailWithPassword(email: string): Promise<AccountWithPassword | null>;
+  findPasswordHash(id: string): Promise<string | null>;
   existsWithEmailOrUsername(email: string, username: string): Promise<boolean>;
   create(data: CreateAccountData): Promise<Account>;
 }

@@ -8,6 +8,7 @@ import { log } from "@/services/logger";
 import { InMemoryEventBus } from "@/shared/events";
 import { Mailer, MailerFactory } from "@/shared/mail";
 import { createAccountsModule } from "@/modules/accounts";
+import { PrismaAccountEraser } from "@/services/erasure";
 import { schema } from "@/graphql/schema";
 import { SubscriptionServer } from "@/graphql/subscription-server";
 import { ApolloServer } from "@apollo/server";
@@ -53,10 +54,17 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   // Composition root: modules get their dependencies here and nowhere else
   const events = new InMemoryEventBus(log);
   const mailer = overrides.mailer ?? MailerFactory.create(env, log);
-  const accounts = createAccountsModule({ prisma, events, mailer, accessTokenSecret: env.JWT_ACCESS_TOKEN_SECRET });
+  const accounts = createAccountsModule({
+    prisma,
+    events,
+    mailer,
+    eraser: new PrismaAccountEraser(prisma),
+    accessTokenSecret: env.JWT_ACCESS_TOKEN_SECRET,
+  });
   const userFromBearer = async (header: unknown) => (await accounts.authenticateBearer(header))?.account;
 
   app.use("/api/auth", accounts.authRouter);
+  app.use("/api/users", accounts.accountRouter);
   app.use("/api/users", userRoutes(accounts.requireAuth));
 
   swaggerDocs(app, Number(port));

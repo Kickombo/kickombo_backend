@@ -4,6 +4,7 @@ declare module "@/shared/events" {
     "accounts.AccountRegistered": { user_id: string; email: string; display_name: string; locale: string };
     "accounts.EmailVerified": { user_id: string };
     "accounts.PasswordReset": { user_id: string };
+    "accounts.AccountDeleted": { user_id: string };
   }
 }
 

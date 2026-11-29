@@ -18,3 +18,4 @@ export { SendEmailVerification } from "./SendEmailVerification";
 export { VerifyEmail } from "./VerifyEmail";
 export { RequestPasswordReset } from "./RequestPasswordReset";
 export { ResetPassword } from "./ResetPassword";
+export { DeleteAccount } from "./DeleteAccount";

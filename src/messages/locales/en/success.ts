@@ -9,4 +9,5 @@ export const success = {
   VERIFICATION_SENT: "We sent a code to your email.",
   EMAIL_VERIFIED: "Your email is confirmed.",
   PASSWORD_RESET: "Your password is changed. Sign in again on every device.",
+  ACCOUNT_DELETED: "Your account and everything in it are deleted.",
 };

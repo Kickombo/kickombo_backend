@@ -9,6 +9,7 @@ import {
   Authenticated,
   DEFAULT_ACCOUNTS_CONFIG,
   CodeMail,
+  DeleteAccount,
   ListSessions,
   LogIn,
   OneTimeCodes,
@@ -31,13 +32,14 @@ import {
   PrismaSessionRepository,
   SystemClock,
 } from "./infrastructure";
-import { AuthController, AuthGuard, EmailController, PasswordController, authRoutes } from "./http";
-import { Clock } from "./ports";
+import { AccountController, AuthController, AuthGuard, EmailController, PasswordController, accountRoutes, authRoutes } from "./http";
+import { AccountEraser, Clock } from "./ports";
 
 export interface AccountsDependencies {
   prisma: PrismaClient;
   events: EventBus;
   mailer: Mailer;
+  eraser: AccountEraser;
   accessTokenSecret: string;
   config?: Partial<AccountsConfig>;
   clock?: Clock;
@@ -47,6 +49,8 @@ export interface AccountsDependencies {
 export interface AccountsModule {
   /** Mount at /api/auth */
   authRouter: Router;
+  /** Mount at /api/users (the signed-in user's own account) */
+  accountRouter: Router;
   /** Express middleware for routes that need a signed-in user */
   requireAuth: AuthGuard["required"];
   /** The account behind an "Authorization: Bearer <token>" value (HTTP or WebSocket), or null */
@@ -91,6 +95,7 @@ export const createAccountsModule = (deps: AccountsDependencies): AccountsModule
 
   return {
     authRouter: authRoutes({ auth, email, password }, guard),
+    accountRouter: accountRoutes(new AccountController(new DeleteAccount(accounts, hasher, deps.eraser, deps.events)), guard),
     requireAuth: guard.required,
     authenticateBearer: (header) => authenticate.fromBearer(header),
   };

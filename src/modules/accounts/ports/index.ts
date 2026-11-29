@@ -6,3 +6,4 @@ export type { RefreshTokenFactory } from "./RefreshTokenFactory";
 export type { Clock } from "./Clock";
 export type { CodeRepository, CreateCodeData } from "./CodeRepository";
 export type { CodeGenerator } from "./CodeGenerator";
+export type { AccountEraser } from "./AccountEraser";
