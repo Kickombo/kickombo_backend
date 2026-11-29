@@ -18,6 +18,8 @@ export const env: Env = {
   BCRYPT_COST: Number(process.env.BCRYPT_COST) || 12,
   // Run the match sync inside the API (development); otherwise run `npm run worker:matches`
   MATCH_SYNC_IN_PROCESS: process.env.MATCH_SYNC_IN_PROCESS === "true",
+  // Events cross processes (API and worker) through Postgres; tests use one process
+  EVENT_BUS: process.env.EVENT_BUS === "memory" ? "memory" : "postgres",
   PUBLIC_API_URL: process.env.PUBLIC_API_URL || `http://localhost:${process.env.PORT || 5500}`,
   MEDIA_STORAGE: process.env.MEDIA_STORAGE === "s3" ? "s3" : "local",
   MEDIA_LOCAL_DIR: process.env.MEDIA_LOCAL_DIR || "uploads",

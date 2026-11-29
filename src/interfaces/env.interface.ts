@@ -11,6 +11,7 @@ export interface Env {
   JWT_ACCESS_TOKEN_SECRET: string;
   BCRYPT_COST: number;
   MATCH_SYNC_IN_PROCESS: boolean;
+  EVENT_BUS: "postgres" | "memory";
   PUBLIC_API_URL: string;
   MEDIA_STORAGE: "local" | "s3";
   MEDIA_LOCAL_DIR: string;

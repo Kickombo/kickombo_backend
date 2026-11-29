@@ -1,4 +1,6 @@
 import { Express } from "express";
+import { AddressInfo } from "net";
+import { Server } from "http";
 import request from "supertest";
 import startServer, { ServerOverrides } from "@/app";
 import prisma from "@/prisma/client";
@@ -11,12 +13,19 @@ export class TestServer {
     readonly app: Express,
     readonly events: EventBus,
     readonly matches: MatchesModule,
+    private httpServer: Server,
     private stop: () => Promise<void>
   ) {}
 
   static async start(overrides: ServerOverrides = {}): Promise<TestServer> {
-    const { app, apolloServer, events, matches } = await startServer(overrides);
-    return new TestServer(app, events, matches, () => apolloServer.stop());
+    const { app, apolloServer, events, matches, httpServer } = await startServer(overrides);
+    return new TestServer(app, events, matches, httpServer, () => apolloServer.stop());
+  }
+
+  /** Listens on a free port, for WebSocket tests; returns the GraphQL WebSocket URL */
+  async listen(): Promise<string> {
+    await new Promise<void>((resolve) => this.httpServer.listen(0, resolve));
+    return `ws://localhost:${(this.httpServer.address() as AddressInfo).port}/api/graphql`;
   }
 
   http() {
@@ -32,6 +41,7 @@ export class TestServer {
 
   async close(): Promise<void> {
     await this.stop();
+    if (this.httpServer.listening) await new Promise((resolve) => this.httpServer.close(resolve));
     await prisma.$disconnect();
   }
 }

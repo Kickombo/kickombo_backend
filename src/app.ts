@@ -5,7 +5,7 @@ import { createServer } from "http";
 import { userRoutes } from "@/routes";
 import prisma from "@/prisma/client";
 import { log } from "@/services/logger";
-import { InMemoryEventBus } from "@/shared/events";
+import { EventBusFactory } from "@/shared/events";
 import { RealtimeHub } from "@/shared/realtime";
 import { Mailer, MailerFactory } from "@/shared/mail";
 import { PrismaSettings, Settings, SettingsCatalogue } from "@/shared/settings";
@@ -77,7 +77,8 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   });
 
   // Composition root: modules get their dependencies here and nowhere else
-  const events = new InMemoryEventBus(log);
+  const eventBus = await EventBusFactory.create(env.EVENT_BUS, env.DATABASE_URL ?? "", log);
+  const events = eventBus.bus;
   const hub = new RealtimeHub();
   const mailer = overrides.mailer ?? MailerFactory.create(env, log);
   const settings = overrides.settings ?? new PrismaSettings(prisma, log);
@@ -184,6 +185,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     settings,
     catalogue,
     events,
+    eventBus,
     matches,
     apolloServer,
     httpServer,
