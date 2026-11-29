@@ -14,13 +14,14 @@ _2026-11-29._ Scope: feature 8 of [mvp-implementation-guide.md](../mvp-implement
 | F4 | Team | Optional. When picked, the dots take the club's colour and the club shows under the board; without one, white dots as in the concept. The keeper is always amber | Recommended, for review |
 | F5 | Caption | An optional short caption on the pitch (up to 40 characters), as in the concept's "In possession · 2-3-5" | Recommended, for review |
 | F6 | After posting | A board can't be edited (no kick editing in the MVP): delete and repost. A board can be tagged to a match; replies and quotes stay text and media | Recommended, for review |
+| F7 | Player positions | Detailed positions as analysts write them (GK, LB, CB, RB, LWB, RWB, DM, CM, LM, RM, AM, LW, RW, ST, CF); each preset starts with sensible ones (4-3-3: LB CB CB RB, CM CM CM, LW ST RW). Met while building: the seeded Arsenal board already used them | Recommended, for review |
 
 ## Groups and tasks
 
 | # | Group | Task | Status |
 |---|---|---|---|
-| 1 | 1 Backend | `analysis` module: the formation board (version 1) and its rules, presets in settings; `postFormation` posts an ANALYSIS kick with its board, rejecting invalid boards | To do |
-| 2 | 1 | Reading: `Kick.board` on every kick (batched), `formationPresets` with each shape's starting positions so web and mobile draw the same | To do |
-| 3 | 1 | Frontend guide 0009 | To do |
+| 1 | 1 Backend | `analysis` module: the formation board (version 1) and its rules, presets in settings; `postFormation` posts an ANALYSIS kick with its board, rejecting invalid boards | Done, tested (every rule, nothing saved on a refusal, presets from settings skip shapes that don't add up) |
+| 2 | 1 | Reading: `Kick.board` on every kick (batched), `formationPresets` with each shape's starting positions so web and mobile draw the same | Done, tested; checked the seeded Arsenal board through the API |
+| 3 | 1 | Frontend guide 0009 | Done |
 | 4 | 2 Frontend | The board on analysis kicks (feed, thread, profile Analysis tab), per the concept | To do |
 | 5 | 2 | Building one: the composer's Formation board tool, shape picker, drag players, label a player, pick a team, caption, post | To do |
