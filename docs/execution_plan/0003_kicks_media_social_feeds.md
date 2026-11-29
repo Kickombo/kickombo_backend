@@ -25,8 +25,8 @@ _2026-11-29._ Scope: features 2 to 4 of [mvp-implementation-guide.md](../mvp-imp
 | # | Group | Task | Status |
 |---|---|---|---|
 | 1 | 1 Foundation | This plan | Done |
-| 2 | 1 | GraphQL split by module: each module contributes its own type definitions and resolvers; the legacy schema stays as one more part | To do |
-| 3 | 1 | Shared cursor pagination (opaque cursor over `created_at` + `id`, no gaps or duplicates) | To do |
+| 2 | 1 | GraphQL split by module: each module contributes its own type definitions and resolvers; the legacy schema stays as one more part | Done (`src/shared/graphql`, `buildSchema` in `src/graphql/schema.ts`) |
+| 3 | 1 | Shared cursor pagination (opaque cursor over `created_at` + `id`, no gaps or duplicates) | Done (`src/shared/pagination`), tested across tied timestamps |
 | 4 | 2 Media | `media` module: storage port, local-disk and S3-compatible adapters, `POST /api/media/uploads` (presigned target), `POST /api/media/:id/confirm`, limits (K3) | To do |
 | 5 | 3 Kicks | `kicks` module: create (text, media, match tag, hashtags, mentions), reply, quote, soft delete, with counters kept in the same transaction | To do |
 | 6 | 3 | Read a kick and its thread (GraphQL), deleted placeholder (K6) | To do |

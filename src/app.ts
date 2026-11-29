@@ -9,7 +9,7 @@ import { InMemoryEventBus } from "@/shared/events";
 import { Mailer, MailerFactory } from "@/shared/mail";
 import { createAccountsModule } from "@/modules/accounts";
 import { PrismaAccountEraser } from "@/services/erasure";
-import { schema } from "@/graphql/schema";
+import { buildSchema } from "@/graphql/schema";
 import { SubscriptionServer } from "@/graphql/subscription-server";
 import { ApolloServer } from "@apollo/server";
 import { swaggerDocs } from "@/utils/swagger";
@@ -62,6 +62,9 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     accessTokenSecret: env.JWT_ACCESS_TOKEN_SECRET,
   });
   const userFromBearer = async (header: unknown) => (await accounts.authenticateBearer(header))?.account;
+
+  // Each module adds its GraphQL types here as it gains them
+  const schema = buildSchema([]);
 
   app.use("/api/auth", accounts.authRouter);
   app.use("/api/users", accounts.accountRouter);
