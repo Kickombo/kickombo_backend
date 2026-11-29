@@ -23,7 +23,7 @@ A block made after a notification arrived doesn't remove it yet; the safety feat
 | N5 | Deleted kicks | Notifications about a kick go when the kick is deleted | Recommended, for review |
 | N6 | Read and unread | Opening Notifications marks everything read; unread rows stay highlighted for that visit. The count shows on the web nav (up to "20+") and as the concept's dot on the phone tab bar | Recommended, for review |
 | N7 | Tabs | All and Mentions (mentions and replies), as on X | Recommended, for review |
-| N8 | Channels | In the app only for the MVP: no email or phone push | Recommended, for review |
+| N8 | Channels | In the app only for the MVP: no email or phone push | Decided by Possible 2026-11-30: in the app now; phone push wanted later, not now (see the MVP guide, "Brought forward") |
 
 ## Groups and tasks
 
