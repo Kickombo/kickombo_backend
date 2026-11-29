@@ -1,5 +1,6 @@
 import prisma from "@/prisma/client";
 import { env } from "@/config";
+import { matchProviderFromEnv } from "@/config/matchProvider";
 import { createMatchesModule } from "@/modules/matches";
 import { log } from "@/services/logger";
 import { EventBusFactory } from "@/shared/events";
@@ -13,7 +14,7 @@ import { PrismaSettings } from "@/shared/settings";
 const main = async () => {
   const settings = new PrismaSettings(prisma, log);
   const eventBus = await EventBusFactory.create(env.EVENT_BUS, env.DATABASE_URL ?? "", log);
-  const matches = createMatchesModule({ prisma, settings, events: eventBus.bus, log, provider: { kind: "demo" }, adminGuards: [] });
+  const matches = createMatchesModule({ prisma, settings, events: eventBus.bus, log, provider: matchProviderFromEnv(), adminGuards: [] });
   matches.scheduler.start();
 
   const stop = async () => {

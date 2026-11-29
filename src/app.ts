@@ -1,6 +1,7 @@
 import cors from "cors";
 import express from "express";
 import { env } from "./config";
+import { matchProviderFromEnv } from "@/config/matchProvider";
 import { createServer } from "http";
 import { userRoutes } from "@/routes";
 import prisma from "@/prisma/client";
@@ -124,7 +125,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     events,
     hub,
     log,
-    provider: overrides.matchProvider ?? { kind: "demo" },
+    provider: overrides.matchProvider ?? matchProviderFromEnv(),
     adminGuards: [accounts.requireAuth, admin],
   });
   if (env.MATCH_SYNC_IN_PROCESS) matches.scheduler.start();

@@ -12,6 +12,9 @@ export interface Env {
   BCRYPT_COST: number;
   MATCH_SYNC_IN_PROCESS: boolean;
   EVENT_BUS: "postgres" | "memory";
+  MATCH_PROVIDER: "demo" | "api-football";
+  API_FOOTBALL_KEY: string;
+  API_FOOTBALL_BASE_URL: string;
   PUBLIC_API_URL: string;
   MEDIA_STORAGE: "local" | "s3";
   MEDIA_LOCAL_DIR: string;
