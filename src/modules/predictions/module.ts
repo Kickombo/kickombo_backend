@@ -2,16 +2,18 @@ import { PrismaClient } from "@/prisma/generated/client";
 import { EventBus, InMemoryEventBus } from "@/shared/events";
 import { GraphQLModule } from "@/shared/graphql";
 import { FixedSettings, Settings } from "@/shared/settings";
-import { Predict, Settle } from "./application";
+import { Predict, ReadPredictions, Settle } from "./application";
 import { predictionResolvers, predictionTypeDefs } from "./graphql";
 import { PrismaPredictionRepository } from "./infrastructure";
-import { MatchClocks } from "./ports";
+import { MatchClocks, MatchReader, People, PredictionKicks } from "./ports";
 
 export interface PredictionsDependencies {
   prisma: PrismaClient;
   settings: Settings;
   events: EventBus;
-  matches: MatchClocks;
+  matches: MatchClocks & MatchReader;
+  kicks: PredictionKicks;
+  people: People;
 }
 
 /** What the rest of the app gets from the predictions module */
@@ -27,7 +29,15 @@ export const createPredictionsModule = (deps: PredictionsDependencies): Predicti
   settle.listen();
 
   return {
-    graphql: { typeDefs: predictionTypeDefs, resolvers: predictionResolvers(new Predict(repository, deps.matches, deps.events)) },
+    graphql: {
+      typeDefs: predictionTypeDefs,
+      resolvers: predictionResolvers(
+        new Predict(repository, deps.matches, deps.kicks, deps.events),
+        new ReadPredictions(repository, deps.settings),
+        deps.matches,
+        deps.people
+      ),
+    },
     settle: (matchId) => settle.match(matchId),
   };
 };

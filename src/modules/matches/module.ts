@@ -8,6 +8,7 @@ import { Settings } from "@/shared/settings";
 import { LiveRelay, ReadMatches, SyncMatches, SyncScheduler } from "./application";
 import { matchResolvers, matchTypeDefs } from "./graphql";
 import { AdminSyncController, adminRoutes } from "./http";
+import { MatchView } from "./domain";
 import { MatchProviderConfig, PrismaMatchReadRepository, PrismaMatchSyncRepository, createMatchProvider } from "./infrastructure";
 
 export interface MatchesDependencies {
@@ -31,7 +32,10 @@ export interface MatchesModule {
   scheduler: SyncScheduler;
   sync: SyncMatches;
   /** When a match kicks off and its status, for predictions */
-  clocks: { clock(matchId: string): Promise<{ id: string; status: string; start_time: Date } | null> };
+  clocks: {
+    clock(matchId: string): Promise<{ id: string; status: string; start_time: Date } | null>;
+    byIds(ids: string[]): Promise<MatchView[]>;
+  };
 }
 
 export const createMatchesModule = (deps: MatchesDependencies): MatchesModule => {
@@ -46,6 +50,6 @@ export const createMatchesModule = (deps: MatchesDependencies): MatchesModule =>
     adminRouter: adminRoutes(new AdminSyncController(sync), deps.adminGuards),
     scheduler: new SyncScheduler(sync, deps.settings, deps.log),
     sync,
-    clocks: { clock: (matchId) => reads.clock(matchId) },
+    clocks: { clock: (matchId) => reads.clock(matchId), byIds: (ids) => reads.findByIds(ids) },
   };
 };

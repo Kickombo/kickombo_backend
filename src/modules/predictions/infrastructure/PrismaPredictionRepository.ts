@@ -1,5 +1,6 @@
 import { Prisma, PrismaClient } from "@/prisma/generated/client";
-import { Outcome, PredictionView, Scoring, ScoringRules } from "../domain";
+import { CursorPosition, keysetAfter } from "@/shared/pagination";
+import { LeaderboardRow, Outcome, PredictionView, Scoring, ScoringRules } from "../domain";
 import { PredictionChange, PredictionRepository } from "../ports";
 
 // The match's split counters (they sit on `matches` but belong to this module, decision K1)
@@ -9,7 +10,7 @@ const COUNTER: Record<Outcome, "home_win_count" | "draw_count" | "away_win_count
   AWAY_WIN: "away_win_count",
 };
 
-type Row = { id: string; match_id: string; user_id: string; outcome: Outcome; confidence: number; is_correct: boolean | null; points: number | null; settled_at: Date | null; created_at: Date };
+type Row = { id: string; match_id: string; user_id: string; kick_id: string | null; outcome: Outcome; confidence: number; is_correct: boolean | null; points: number | null; settled_at: Date | null; created_at: Date };
 const view = (r: Row): PredictionView => ({ ...r, settled_at: r.settled_at?.toISOString() ?? null, created_at: r.created_at.toISOString() });
 const isUniqueViolation = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
 
@@ -54,6 +55,52 @@ export class PrismaPredictionRepository implements PredictionRepository {
   async find(userId: string, matchId: string): Promise<PredictionView | null> {
     const row = await this.prisma.prediction.findUnique({ where: { user_id_match_id: { user_id: userId, match_id: matchId } } });
     return row && view(row);
+  }
+
+  async linkKick(predictionId: string, kickId: string): Promise<void> {
+    await this.prisma.prediction.update({ where: { id: predictionId }, data: { kick_id: kickId } });
+  }
+
+  async byKickIds(kickIds: string[]): Promise<Map<string, PredictionView>> {
+    if (!kickIds.length) return new Map();
+    const rows = await this.prisma.prediction.findMany({ where: { kick_id: { in: kickIds } } });
+    return new Map(rows.map((r) => [r.kick_id!, view(r)]));
+  }
+
+  async forUser(userId: string, after: CursorPosition | null, take: number): Promise<PredictionView[]> {
+    const rows = await this.prisma.prediction.findMany({
+      where: { user_id: userId, ...keysetAfter(after) },
+      orderBy: [{ created_at: "desc" }, { id: "desc" }],
+      take,
+    });
+    return rows.map(view);
+  }
+
+  leaderboard(since: Date | null, offset: number, take: number): Promise<LeaderboardRow[]> {
+    return this.prisma.$queryRaw<LeaderboardRow[]>`SELECT rank::int, user_id, points::int, correct::int, settled::int FROM (${this.ranked(since)}) r
+      ORDER BY rank, user_id LIMIT ${take} OFFSET ${offset}`;
+  }
+
+  async rankOf(userId: string, since: Date | null): Promise<LeaderboardRow | null> {
+    const [row] = await this.prisma.$queryRaw<LeaderboardRow[]>`SELECT rank::int, user_id, points::int, correct::int, settled::int FROM (${this.ranked(since)}) r
+      WHERE user_id = ${userId}`;
+    return row ?? null;
+  }
+
+  /**
+   * Everyone ranked, ties sharing a rank (1, 2, 2, 4). Reads users.email_verified
+   * from the accounts feature: the one cross-feature read here, like a report.
+   */
+  private ranked(since: Date | null) {
+    if (!since) {
+      return Prisma.sql`SELECT u.id AS user_id, u.prediction_points AS points, u.predictions_correct AS correct, u.predictions_settled AS settled,
+        RANK() OVER (ORDER BY u.prediction_points DESC) AS rank
+        FROM users u WHERE u.email_verified AND u.predictions_settled > 0`;
+    }
+    return Prisma.sql`SELECT w.user_id, w.points, w.correct, w.settled, RANK() OVER (ORDER BY w.points DESC) AS rank FROM (
+        SELECT p.user_id, GREATEST(SUM(p.points), 0) AS points, COUNT(*) FILTER (WHERE p.is_correct) AS correct, COUNT(*) AS settled
+        FROM predictions p JOIN users u ON u.id = p.user_id
+        WHERE p.settled_at >= ${since} AND u.email_verified GROUP BY p.user_id) w`;
   }
 
   async settle(matchId: string, rules: ScoringRules): Promise<{ settled: boolean; user_ids: string[] }> {

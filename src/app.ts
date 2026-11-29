@@ -131,7 +131,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     adminGuards: [accounts.requireAuth, admin],
   });
   if (env.MATCH_SYNC_IN_PROCESS) matches.scheduler.start();
-  const predictions = createPredictionsModule({ prisma, settings, events, matches: matches.clocks });
+  const predictions = createPredictionsModule({ prisma, settings, events, matches: matches.clocks, kicks, people: accounts.directory });
 
   // Each module adds its GraphQL types here
   const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql, feeds.graphql, matches.graphql, predictions.graphql]);
