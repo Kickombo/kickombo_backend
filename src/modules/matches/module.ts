@@ -30,6 +30,8 @@ export interface MatchesModule {
   /** Runs the sync on a timer; the worker starts it, or the API in development */
   scheduler: SyncScheduler;
   sync: SyncMatches;
+  /** When a match kicks off and its status, for predictions */
+  clocks: { clock(matchId: string): Promise<{ id: string; status: string; start_time: Date } | null> };
 }
 
 export const createMatchesModule = (deps: MatchesDependencies): MatchesModule => {
@@ -44,5 +46,6 @@ export const createMatchesModule = (deps: MatchesDependencies): MatchesModule =>
     adminRouter: adminRoutes(new AdminSyncController(sync), deps.adminGuards),
     scheduler: new SyncScheduler(sync, deps.settings, deps.log),
     sync,
+    clocks: { clock: (matchId) => reads.clock(matchId) },
   };
 };

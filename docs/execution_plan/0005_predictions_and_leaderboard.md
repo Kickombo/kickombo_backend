@@ -19,8 +19,8 @@ _2026-11-29._ Scope: feature 7 of [mvp-implementation-guide.md](../mvp-implement
 
 | # | Group | Task | Status |
 |---|---|---|---|
-| 1 | 1 Predict and settle | `predictions` module: predict, change and withdraw before kick-off (server-enforced lock), the match's split kept in step; scoring values in settings | To do |
-| 2 | 1 | Settlement inside the module, run automatically when a match completes (`matches.MatchCompleted`), idempotent; old services retired | To do |
+| 1 | 1 Predict and settle | `predictions` module: predict, change and withdraw before kick-off (server-enforced lock), the match's split kept in step; scoring values in settings | Done, tested (lock, double-taps, split, settings change the points) |
+| 2 | 1 | Settlement inside the module, run automatically when a match completes (`matches.MatchCompleted`), idempotent; old services retired | Done, tested end to end through the sync; the seed settles through the module (checked on the test database) |
 | 3 | 2 Read side | Prediction kicks (P2): the kick card carries the prediction; your pick on a match; a person's predictions (profile tab) | To do |
 | 4 | 2 | Leaderboard: this week and season, cursor paging, your own rank (P3, P4) | To do |
 | 5 | 2 | Frontend guide 0007 | To do |

@@ -34,6 +34,10 @@ export class PrismaMatchReadRepository implements MatchReadRepository {
     return this.prisma.matchEvent.findMany({ where: { match_id: matchId }, orderBy: [{ minute: "asc" }, { created_at: "asc" }], select: EVENT_SELECT });
   }
 
+  clock(id: string) {
+    return this.prisma.match.findUnique({ where: { id }, select: { id: true, status: true, start_time: true } });
+  }
+
   eventById(id: string): Promise<MatchEventView | null> {
     return this.prisma.matchEvent.findUnique({ where: { id }, select: EVENT_SELECT });
   }

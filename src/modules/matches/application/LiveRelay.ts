@@ -17,6 +17,11 @@ export class LiveRelay {
       const [match] = await this.matches.findByIds([payload.match_id]);
       if (match) await this.hub.publish(matchTopic(match.id), match);
     });
+    // The fans' split moved: same refresh as a score change
+    events.subscribe("predictions.SplitChanged", async ({ payload }) => {
+      const [match] = await this.matches.findByIds([payload.match_id]);
+      if (match) await this.hub.publish(matchTopic(match.id), match);
+    });
     events.subscribe("matches.MatchEventAdded", async ({ payload }) => {
       const event = await this.matches.eventById(payload.event_id);
       if (event) await this.hub.publish(matchEventsTopic(payload.match_id), event);
