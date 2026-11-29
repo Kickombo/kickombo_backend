@@ -17,6 +17,8 @@ export interface SocialModule {
   graphql: GraphQLModule;
   /** For profiles: whether either person blocked the other */
   visibility: { hidden(viewerId: string, userId: string): Promise<boolean> };
+  /** For notifications: blocked either way, or the recipient muted the actor (decision N4) */
+  silence: { silenced(recipientId: string, actorId: string): Promise<boolean> };
 }
 
 export const createSocialModule = (deps: SocialDependencies): SocialModule => {
@@ -27,5 +29,9 @@ export const createSocialModule = (deps: SocialDependencies): SocialModule => {
       resolvers: socialResolvers(new FollowUsers(follows, deps.people, deps.events), new ListFollows(follows, deps.people), follows),
     },
     visibility: { hidden: (viewerId, userId) => follows.blockedEitherWay(viewerId, userId) },
+    silence: {
+      silenced: async (recipientId, actorId) =>
+        (await follows.blockedEitherWay(recipientId, actorId)) || (await follows.mutes(recipientId, actorId)),
+    },
   };
 };
