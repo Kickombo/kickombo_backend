@@ -4,6 +4,7 @@ import { MatchEventView, MatchView } from "../domain";
 import { MatchFilter, MatchReadRepository } from "../ports";
 import { MATCH_SELECT, toMatchView } from "./matchSelect";
 
+const TEAM_SELECT = { id: true, name: true, short_code: true, primary_color: true, logo_url: true } as const;
 const EVENT_SELECT = { id: true, type: true, minute: true, team_id: true, player_name: true, detail: true } as const;
 
 export class PrismaMatchReadRepository implements MatchReadRepository {
@@ -32,6 +33,20 @@ export class PrismaMatchReadRepository implements MatchReadRepository {
 
   events(matchId: string): Promise<MatchEventView[]> {
     return this.prisma.matchEvent.findMany({ where: { match_id: matchId }, orderBy: [{ minute: "asc" }, { created_at: "asc" }], select: EVENT_SELECT });
+  }
+
+  teams(ids: string[]) {
+    if (!ids.length) return Promise.resolve([]);
+    return this.prisma.team.findMany({ where: { id: { in: ids } }, select: TEAM_SELECT });
+  }
+
+  searchTeams(query: string, take: number) {
+    return this.prisma.team.findMany({
+      where: query ? { OR: [{ name: { contains: query, mode: "insensitive" } }, { short_code: { equals: query.toUpperCase() } }] } : {},
+      orderBy: { name: "asc" },
+      take,
+      select: TEAM_SELECT,
+    });
   }
 
   clock(id: string) {

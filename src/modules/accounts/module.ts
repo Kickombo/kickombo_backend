@@ -8,6 +8,8 @@ import { Settings } from "@/shared/settings";
 import {
   AccountDirectory,
   Authenticate,
+  EditProfile,
+  ReadProfile,
   Authenticated,
   CodeMail,
   DeleteAccount,
@@ -30,18 +32,21 @@ import {
   JwtAccessTokenSigner,
   PrismaAccountRepository,
   PrismaCodeRepository,
+  PrismaProfileRepository,
   PrismaSessionRepository,
   SystemClock,
 } from "./infrastructure";
 import { AccountController, AuthController, AuthGuard, EmailController, PasswordController, accountRoutes, authRoutes } from "./http";
-import { AccountEraser, Clock } from "./ports";
-import { accountTypeDefs } from "./graphql";
+import { AccountEraser, Clock, ProfileImages, ProfileVisibility, TeamCatalog } from "./ports";
+import { accountResolvers, accountTypeDefs } from "./graphql";
 
 export interface AccountsDependencies {
   prisma: PrismaClient;
   events: EventBus;
   mailer: Mailer;
   eraser: AccountEraser;
+  /** Profiles: provided by social, media and matches (read at call time, so wiring order doesn't matter) */
+  profiles: { visibility: ProfileVisibility; images: ProfileImages; teams: TeamCatalog };
   accessTokenSecret: string;
   passwordHashCost?: number;
   settings: Settings;
@@ -105,6 +110,13 @@ export const createAccountsModule = (deps: AccountsDependencies): AccountsModule
     requireAuth: guard.required,
     authenticateBearer: (header) => authenticate.fromBearer(header),
     directory: new AccountDirectory(accounts),
-    graphql: { typeDefs: accountTypeDefs, resolvers: {} },
+    graphql: {
+      typeDefs: accountTypeDefs,
+      resolvers: accountResolvers(
+        new ReadProfile(new PrismaProfileRepository(deps.prisma), deps.profiles.visibility),
+        new EditProfile(new PrismaProfileRepository(deps.prisma), deps.profiles.images, deps.profiles.teams, deps.settings),
+        deps.profiles.teams
+      ),
+    },
   };
 };

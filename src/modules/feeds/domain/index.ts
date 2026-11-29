@@ -1,1 +1,1 @@
-export type { FeedEntry, FeedKind } from "./FeedEntry";
+export type { FeedEntry, FeedKind, ProfileTab } from "./FeedEntry";

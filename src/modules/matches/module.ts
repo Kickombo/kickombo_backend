@@ -36,6 +36,8 @@ export interface MatchesModule {
     clock(matchId: string): Promise<{ id: string; status: string; start_time: Date } | null>;
     byIds(ids: string[]): Promise<MatchView[]>;
   };
+  /** Club details, for favourite clubs */
+  teams: { byIds(ids: string[]): Promise<{ id: string }[]> };
 }
 
 export const createMatchesModule = (deps: MatchesDependencies): MatchesModule => {
@@ -50,6 +52,7 @@ export const createMatchesModule = (deps: MatchesDependencies): MatchesModule =>
     adminRouter: adminRoutes(new AdminSyncController(sync), deps.adminGuards),
     scheduler: new SyncScheduler(sync, deps.settings, deps.log),
     sync,
+    teams: { byIds: (ids) => read.teams(ids) },
     clocks: { clock: (matchId) => reads.clock(matchId), byIds: (ids) => reads.findByIds(ids) },
   };
 };

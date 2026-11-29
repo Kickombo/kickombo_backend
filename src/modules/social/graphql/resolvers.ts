@@ -1,6 +1,7 @@
 import { AppError, ErrorCode } from "@/errors";
 import { GraphQLContext } from "@/shared/graphql";
 import { FollowUsers, ListFollows } from "../application";
+import { FollowRepository } from "../ports";
 
 type ListArgs = { user_id: string; first?: number; after?: string };
 
@@ -10,7 +11,13 @@ const signedIn = (context: GraphQLContext): string => {
 };
 
 /** GraphQL transport for follows */
-export const socialResolvers = (follows: FollowUsers, lists: ListFollows<{ id: string }>) => ({
+export const socialResolvers = (follows: FollowUsers, lists: ListFollows<{ id: string }>, repository: FollowRepository) => ({
+  Profile: {
+    followers_count: async (profile: { id: string }) => (await repository.counts(profile.id)).followers,
+    following_count: async (profile: { id: string }) => (await repository.counts(profile.id)).following,
+    followed_by_viewer: async (profile: { id: string }, _: unknown, context: GraphQLContext) =>
+      context.user && context.user.id !== profile.id ? (await repository.followedBy(context.user.id, [profile.id])).has(profile.id) : null,
+  },
   Query: {
     followers: (_: unknown, args: ListArgs, context: GraphQLContext) =>
       lists.execute(args.user_id, "followers", args, context.user?.id),

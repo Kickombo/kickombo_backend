@@ -7,3 +7,5 @@ export type { Clock } from "./Clock";
 export type { CodeRepository, CreateCodeData } from "./CodeRepository";
 export type { CodeGenerator } from "./CodeGenerator";
 export type { AccountEraser } from "./AccountEraser";
+export type { ProfileRepository } from "./ProfileRepository";
+export type { ProfileVisibility, ProfileImages, TeamCatalog } from "./ProfileCollaborators";

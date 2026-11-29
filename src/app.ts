@@ -10,7 +10,7 @@ import { EventBusFactory } from "@/shared/events";
 import { RealtimeHub } from "@/shared/realtime";
 import { Mailer, MailerFactory } from "@/shared/mail";
 import { PrismaSettings, Settings, SettingsCatalogue } from "@/shared/settings";
-import { ACCOUNT_SETTINGS, createAccountsModule } from "@/modules/accounts";
+import { ACCOUNT_SETTINGS, PROFILE_SETTINGS, createAccountsModule } from "@/modules/accounts";
 import { PrismaAccountEraser } from "@/services/erasure";
 import { MEDIA_SETTINGS, MediaStorageConfig, createMediaModule } from "@/modules/media";
 import { KICK_SETTINGS, createKicksModule } from "@/modules/kicks";
@@ -87,6 +87,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   // Every module's settings, for the admin portal to list
   const catalogue = new SettingsCatalogue();
   catalogue.register(ACCOUNT_SETTINGS);
+  catalogue.register(PROFILE_SETTINGS);
   catalogue.register(MEDIA_SETTINGS);
   catalogue.register(KICK_SETTINGS);
   catalogue.register(MATCH_SETTINGS);
@@ -97,6 +98,12 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     mailer,
     settings,
     eraser: new PrismaAccountEraser(prisma),
+    // Read when called: social, media and matches are created further down
+    profiles: {
+      visibility: { hidden: (viewerId, userId) => social.visibility.hidden(viewerId, userId) },
+      images: { imageUrl: (userId, mediaId) => media.profileImages.imageUrl(userId, mediaId) },
+      teams: { byIds: (ids) => matches.teams.byIds(ids) },
+    },
     accessTokenSecret: env.JWT_ACCESS_TOKEN_SECRET,
     passwordHashCost: env.BCRYPT_COST,
   });

@@ -19,3 +19,6 @@ export { RequestPasswordReset } from "./RequestPasswordReset";
 export { ResetPassword } from "./ResetPassword";
 export { DeleteAccount } from "./DeleteAccount";
 export { AccountDirectory } from "./AccountDirectory";
+export { ProfileSettings, PROFILE_SETTINGS } from "./profileSettings";
+export { ReadProfile } from "./ReadProfile";
+export { EditProfile } from "./EditProfile";

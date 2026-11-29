@@ -7,4 +7,4 @@ export type { AccountEraser } from "./ports";
 export type { Authenticated } from "./application";
 export type { Account, AccountSummary, Role, Tier, Verification } from "./domain";
 export { Membership } from "./domain";
-export { ACCOUNT_SETTINGS } from "./application";
+export { ACCOUNT_SETTINGS, PROFILE_SETTINGS } from "./application";

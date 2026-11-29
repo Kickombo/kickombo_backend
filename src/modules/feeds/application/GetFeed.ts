@@ -1,5 +1,5 @@
 import { Page, PageRequest, Pager } from "@/shared/pagination";
-import { FeedEntry, FeedKind } from "../domain";
+import { FeedEntry, FeedKind, ProfileTab } from "../domain";
 import { FeedQuery, KickRenderer, People } from "../ports";
 
 export interface FeedItem<K, P> {
@@ -24,9 +24,9 @@ export class GetFeed<K extends { id: string }, P extends { id: string }> {
     return this.build(pager, await this.query.matchThread(matchId, viewerId, pager.after, pager.fetchSize), viewerId);
   }
 
-  async userKicks(userId: string, viewerId: string | null, page: PageRequest): Promise<Page<FeedItem<K, P>>> {
+  async userKicks(userId: string, viewerId: string | null, page: PageRequest, tab: ProfileTab = "KICKS"): Promise<Page<FeedItem<K, P>>> {
     const pager = new Pager(page);
-    return this.build(pager, await this.query.userKicks(userId, viewerId, pager.after, pager.fetchSize), viewerId);
+    return this.build(pager, await this.query.userKicks(userId, viewerId, pager.after, pager.fetchSize, tab), viewerId);
   }
 
   private async build(pager: Pager, entries: FeedEntry[], viewerId: string | null): Promise<Page<FeedItem<K, P>>> {

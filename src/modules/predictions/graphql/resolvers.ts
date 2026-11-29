@@ -24,6 +24,9 @@ export const predictionResolvers = (predict: Predict, read: ReadPredictions, mat
       my_prediction: (match: { id: string }, _: unknown, context: GraphQLContext) =>
         context.user ? predict.mine(context.user.id, match.id) : null,
     },
+    Profile: {
+      prediction_stats: (profile: { id: string }) => read.profileStats(profile.id),
+    },
     Kick: {
       prediction: (kick: { id: string; type: string; deleted: boolean }) =>
         kick.type === "PREDICTION" && !kick.deleted ? kickPredictions.load(kick.id) : null,

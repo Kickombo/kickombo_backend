@@ -14,6 +14,7 @@ export interface FollowRepository {
   blockedEitherWay(a: string, b: string): Promise<boolean>;
   /** People following `userId` (followers) or followed by them (following), newest first */
   list(userId: string, direction: "followers" | "following", after: CursorPosition | null, take: number): Promise<FollowEntry[]>;
+  counts(userId: string): Promise<{ followers: number; following: number }>;
   /** Which of `userIds` the viewer follows */
   followedBy(viewerId: string, userIds: string[]): Promise<Set<string>>;
 }
