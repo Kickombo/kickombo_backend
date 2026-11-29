@@ -24,5 +24,5 @@ _2026-11-29._ Scope: feature 7 of [mvp-implementation-guide.md](../mvp-implement
 | 3 | 2 Read side | Prediction kicks (P2): the kick card carries the prediction; your pick on a match; a person's predictions (profile tab) | Done, tested; lookups batched per request (`BatchLoader`) |
 | 4 | 2 | Leaderboard: this week and season, cursor paging, your own rank (P3, P4) | Done, tested (confirmed emails only, shared ranks, week boundary across time zones). It reads `users.email_verified` from accounts: a read-only cross-feature query, like feeds |
 | 5 | 2 | Frontend guide 0007 | Done; `UserSummary` gained `predictions_settled` so apps can show "New" |
-| 6 | 3 Frontend | Make your pick on the Match Hub split bar; prediction card in kicks (concept) | To do |
-| 7 | 3 | "Predict & climb" rail card with your credibility; leaderboard page; Predictions in the nav | To do |
+| 6 | 3 Frontend | Make your pick on the Match Hub split bar; prediction card in kicks (concept) | Done; checked in the browser (pick, change, share, take back). Found and fixed on the way: a shared pick without text was refused (KICK_EMPTY), and the app showed GraphQL errors as a generic message |
+| 7 | 3 | "Predict & climb" rail card with your credibility; leaderboard page; Predictions in the nav | Done; checked in the browser |
