@@ -1,7 +1,7 @@
 import { AppError, ErrorCode } from "@/errors";
 import { EventBus } from "@/shared/events";
 import { Settings } from "@/shared/settings";
-import { ContentParser, Kick } from "../domain";
+import { ContentParser, Kick, KickType } from "../domain";
 import { KickMedia, KickRepository, MatchLookup, People } from "../ports";
 import { KickSettings } from "./kickSettings";
 
@@ -25,7 +25,8 @@ export class CreateKick {
     private now: () => Date = () => new Date()
   ) {}
 
-  async execute(authorId: string, input: CreateKickInput): Promise<Kick> {
+  /** `type` is set by other features (a PREDICTION kick comes from the predictions feature), never by the client */
+  async execute(authorId: string, input: CreateKickInput, type: KickType = "STANDARD"): Promise<Kick> {
     const content = (input.content ?? "").trim();
     const mediaIds = input.media_ids ?? [];
     const maxLength = await this.settings.get(KickSettings.maxLength);
@@ -39,6 +40,7 @@ export class CreateKick {
 
     const kick = await this.kicks.create({
       author_id: authorId,
+      type,
       content,
       match_id: input.match_id ?? null,
       reply_to_id: parent?.id ?? null,

@@ -5,6 +5,7 @@ import { RealtimeHub } from "@/shared/realtime";
 import { Settings } from "@/shared/settings";
 import { CreateKick, DeleteKick, Engage, GetThread, KickViews, LiveThreadRelay } from "./application";
 import { KickView } from "./domain";
+import type { CreateKickInput } from "./application";
 import { kickResolvers, kickTypeDefs } from "./graphql";
 import { PrismaEngagementRepository, PrismaKickRepository } from "./infrastructure";
 import { KickMedia, MatchLookup, People } from "./ports";
@@ -24,6 +25,10 @@ export interface KicksModule {
   graphql: GraphQLModule;
   /** Kicks as clients see them, in the order given; the feeds module renders through this */
   views(ids: string[], viewerId?: string): Promise<KickView[]>;
+  /** For the predictions feature: post a PREDICTION kick; returns its id */
+  postPrediction(authorId: string, input: CreateKickInput): Promise<string>;
+  /** For other features: the author removes a kick (soft delete) */
+  remove(authorId: string, kickId: string): Promise<void>;
 }
 
 export const createKicksModule = (deps: KicksDependencies): KicksModule => {
@@ -33,9 +38,11 @@ export const createKicksModule = (deps: KicksDependencies): KicksModule => {
 
   new LiveThreadRelay(views, deps.hub).listen(deps.events);
 
+  const create = new CreateKick(kicks, deps.media, deps.matches, deps.people, deps.settings, deps.events);
+  const remove = new DeleteKick(kicks, deps.events);
   const resolvers = kickResolvers({
-    create: new CreateKick(kicks, deps.media, deps.matches, deps.people, deps.settings, deps.events),
-    remove: new DeleteKick(kicks, deps.events),
+    create,
+    remove,
     views,
     thread: new GetThread(kicks, views, deps.settings),
     engage: new Engage(kicks, engagement, deps.events, deps.settings),
@@ -44,5 +51,7 @@ export const createKicksModule = (deps: KicksDependencies): KicksModule => {
   return {
     graphql: { typeDefs: kickTypeDefs, resolvers },
     views: (ids, viewerId) => views.byIds(ids, viewerId),
+    postPrediction: async (authorId, input) => (await create.execute(authorId, input, "PREDICTION")).id,
+    remove: (authorId, kickId) => remove.execute(authorId, kickId),
   };
 };

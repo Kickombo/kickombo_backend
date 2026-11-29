@@ -16,6 +16,7 @@ export class PrismaKickRepository implements KickRepository {
       const kick = await tx.kick.create({
         data: {
           author_id: data.author_id,
+          type: data.type,
           content: data.content,
           match_id: data.match_id,
           reply_to_id: data.reply_to_id,

@@ -5,3 +5,4 @@ export { createKicksModule } from "./module";
 export type { KicksDependencies, KicksModule } from "./module";
 export type { KickView, ReactionType } from "./domain";
 export { KICK_SETTINGS } from "./application";
+export type { CreateKickInput } from "./application";

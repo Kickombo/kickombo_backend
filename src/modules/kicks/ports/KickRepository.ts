@@ -1,8 +1,9 @@
 import { CursorPosition } from "@/shared/pagination";
-import { Kick, ReactionCounts } from "../domain";
+import { Kick, KickType, ReactionCounts } from "../domain";
 
 export interface NewKick {
   author_id: string;
+  type: KickType;
   content: string;
   match_id: string | null;
   reply_to_id: string | null;
