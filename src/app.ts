@@ -15,7 +15,8 @@ import { KICK_SETTINGS, createKicksModule } from "@/modules/kicks";
 import { PrismaMatchLookup } from "@/services/matches";
 import { createSocialModule } from "@/modules/social";
 import { createFeedsModule } from "@/modules/feeds";
-import { createMatchesModule } from "@/modules/matches";
+import { MATCH_SETTINGS, MatchProviderConfig, createMatchesModule } from "@/modules/matches";
+import { admin } from "@/middlewares";
 import { buildSchema } from "@/graphql/schema";
 import { SubscriptionServer } from "@/graphql/subscription-server";
 import { ApolloServer } from "@apollo/server";
@@ -36,6 +37,7 @@ export interface ServerOverrides {
   mailer?: Mailer; // tests capture email instead of sending it
   settings?: Settings; // tests pin settings
   mediaStorage?: MediaStorageConfig; // tests use a temporary folder
+  matchProvider?: MatchProviderConfig; // tests use a fake provider
 }
 
 // Development keeps files on disk; hosting uses an S3-compatible store (R2)
@@ -83,6 +85,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   catalogue.register(ACCOUNT_SETTINGS);
   catalogue.register(MEDIA_SETTINGS);
   catalogue.register(KICK_SETTINGS);
+  catalogue.register(MATCH_SETTINGS);
   const accounts = createAccountsModule({
     prisma,
     events,
@@ -112,7 +115,15 @@ const startServer = async (overrides: ServerOverrides = {}) => {
 
   const social = createSocialModule({ prisma, events, people: accounts.directory });
   const feeds = createFeedsModule({ prisma, kicks, people: accounts.directory });
-  const matches = createMatchesModule({ prisma });
+  const matches = createMatchesModule({
+    prisma,
+    settings,
+    events,
+    log,
+    provider: overrides.matchProvider ?? { kind: "demo" },
+    adminGuards: [accounts.requireAuth, admin],
+  });
+  if (env.MATCH_SYNC_IN_PROCESS) matches.scheduler.start();
 
   // Each module adds its GraphQL types here
   const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql, feeds.graphql, matches.graphql]);
@@ -121,6 +132,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   app.use("/api/auth", accounts.authRouter);
   app.use("/api/media", media.apiRouter);
   if (media.fileRouter) app.use("/media-files", media.fileRouter);
+  app.use("/api/admin/matches", matches.adminRouter);
   app.use("/api/users", accounts.accountRouter);
   app.use("/api/users", userRoutes(accounts.requireAuth));
 
@@ -169,6 +181,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     settings,
     catalogue,
     events,
+    matches,
     apolloServer,
     httpServer,
     port,

@@ -13,4 +13,5 @@ export const success = {
   UPLOAD_READY: "Send the file to the upload link.",
   UPLOAD_RECEIVED: "File received.",
   UPLOAD_CONFIRMED: "Your file is ready to post.",
+  MATCH_SYNC_DONE: "Match sync finished.",
 };

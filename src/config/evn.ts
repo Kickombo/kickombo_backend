@@ -16,6 +16,8 @@ export const env: Env = {
   JWT_ACCESS_TOKEN_SECRET: required("JWT_ACCESS_TOKEN_SECRET"),
   // Password hashing work factor; 12 in production, lower only in tests
   BCRYPT_COST: Number(process.env.BCRYPT_COST) || 12,
+  // Run the match sync inside the API (development); otherwise run `npm run worker:matches`
+  MATCH_SYNC_IN_PROCESS: process.env.MATCH_SYNC_IN_PROCESS === "true",
   PUBLIC_API_URL: process.env.PUBLIC_API_URL || `http://localhost:${process.env.PORT || 5500}`,
   MEDIA_STORAGE: process.env.MEDIA_STORAGE === "s3" ? "s3" : "local",
   MEDIA_LOCAL_DIR: process.env.MEDIA_LOCAL_DIR || "uploads",
