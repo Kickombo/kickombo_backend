@@ -20,7 +20,7 @@ _2026-11-29._ Scope: community hot takes and quote/share (decisions K12, K13 in 
 | # | Group | Task | Status |
 |---|---|---|---|
 | 1 | 1 Hot takes, quote, share | Backend: heat level on kicks (settings, minimum share, no hot-taking your own kick, event on crossing a level) | Done, tested |
-| 2 | 1 | Frontend: HOT TAKE label with 1-3 flames; Rekick button opens Rekick / Quote; quote composer; Share uses the phone's share sheet | To do |
+| 2 | 1 | Frontend: HOT TAKE label with 1-3 flames; Rekick button opens Rekick / Quote; quote composer; Share uses the phone's share sheet | Done; label, menu, quoting and the author's disabled Hot take checked in the browser. Share not clicked there (it opens the system share dialog) |
 | 3 | 2 Matches | `matches` module: competitions, teams, matches and events read side; GraphQL lists (upcoming, live, completed; by competition and team) and `match(id)` with events and the community split | To do |
 | 4 | 2 | Provider port, fake provider, sync use cases (fixtures, live updates, events), worker entry point and admin trigger | To do |
 | 5 | 2 | Real time: score, minute, events and new live-thread kicks pushed over subscriptions | To do |
