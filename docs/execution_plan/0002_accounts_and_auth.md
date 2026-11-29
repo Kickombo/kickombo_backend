@@ -44,4 +44,4 @@ _2026-11-29._ Scope: feature 1 of [mvp-implementation-guide.md](../mvp-implement
 | 13 | 4 | End-to-end test of the guide's "done when" flow (`test/modules/accounts/done-when.test.ts`) | Done, passes |
 | 14 | 4 | Frontend guide 0004 (auth flows); guide 0002 lists the new error codes | Done |
 | 15 | 4 | Frontend: refresh and reconnect when the socket closes with 4403 (frontend plan 0001, task 6) | Done; checked against the live backend (one 4403, one refresh, reconnected). No page subscribes yet, so not yet seen in the UI |
-| 16 | 4 | Frontend: verify-email screen (with resend) and forgot / reset password screens | To do |
+| 16 | 4 | Frontend: verify-email screen (with resend) and forgot / reset password screens; sign-up now goes to verify-email; "Forgot password?" on sign-in. Also fixed (found on the way, pre-existing): reloading the dashboard while signed in sent you to /login | Done; verified in the browser (sign up, confirm code, resend limits, reset, reload) |
