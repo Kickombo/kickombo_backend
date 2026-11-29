@@ -27,14 +27,14 @@ export interface KicksModule {
 export const createKicksModule = (deps: KicksDependencies): KicksModule => {
   const kicks = new PrismaKickRepository(deps.prisma);
   const engagement = new PrismaEngagementRepository(deps.prisma);
-  const views = new KickViews(kicks, engagement, deps.media, deps.people);
+  const views = new KickViews(kicks, engagement, deps.media, deps.people, deps.settings);
 
   const resolvers = kickResolvers({
     create: new CreateKick(kicks, deps.media, deps.matches, deps.people, deps.settings, deps.events),
     remove: new DeleteKick(kicks, deps.events),
     views,
     thread: new GetThread(kicks, views, deps.settings),
-    engage: new Engage(kicks, engagement, deps.events),
+    engage: new Engage(kicks, engagement, deps.events, deps.settings),
   });
 
   return {

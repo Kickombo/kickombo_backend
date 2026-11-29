@@ -8,6 +8,7 @@ declare module "@/shared/events" {
     "kicks.KickDeleted": { kick_id: string; author_id: string };
     "kicks.KickReacted": { kick_id: string; author_id: string; user_id: string; type: string };
     "kicks.KickRekicked": { kick_id: string; author_id: string; user_id: string };
+    "kicks.KickHeatRose": { kick_id: string; author_id: string; level: number };
   }
 }
 

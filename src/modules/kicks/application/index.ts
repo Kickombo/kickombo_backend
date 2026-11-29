@@ -1,4 +1,4 @@
-export { KickSettings, KICK_SETTINGS } from "./kickSettings";
+export { KickSettings, KICK_SETTINGS, heatRules } from "./kickSettings";
 export { CreateKick } from "./CreateKick";
 export type { CreateKickInput } from "./CreateKick";
 export { DeleteKick } from "./DeleteKick";
