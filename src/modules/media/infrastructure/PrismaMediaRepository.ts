@@ -41,6 +41,12 @@ export class PrismaMediaRepository implements MediaRepository {
     return (await this.prisma.media.findMany({ where: { id: { in: ids } } })).map(toMedia);
   }
 
+  async findByKickIds(kickIds: string[]): Promise<Media[]> {
+    if (!kickIds.length) return [];
+    const rows = await this.prisma.media.findMany({ where: { kick_id: { in: kickIds }, status: "READY" }, orderBy: { position: "asc" } });
+    return rows.map(toMedia);
+  }
+
   async setStatus(id: string, status: "READY" | "FAILED"): Promise<void> {
     await this.prisma.media.update({ where: { id }, data: { status } });
   }

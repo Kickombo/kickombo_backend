@@ -33,6 +33,15 @@ export class AttachMedia {
     return files as Media[];
   }
 
+  /** Each kick's files, ready to show */
+  async forKicks(kickIds: string[]): Promise<Map<string, Media[]>> {
+    const byKick = new Map<string, Media[]>();
+    for (const file of await this.media.findByKickIds(kickIds)) {
+      byKick.set(file.kick_id!, [...(byKick.get(file.kick_id!) ?? []), file]);
+    }
+    return byKick;
+  }
+
   async attach(kickId: string, ids: string[]): Promise<void> {
     if (ids.length && !(await this.media.attach(kickId, ids))) throw new AppError(ErrorCode.MEDIA_ALREADY_USED);
   }

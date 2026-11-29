@@ -23,7 +23,7 @@ export interface MediaModule {
   /** Mount at /media-files (local storage only) */
   fileRouter: Router | null;
   /** For the kicks module: check and attach a kick's files */
-  attachments: Pick<AttachMedia, "check" | "attach">;
+  attachments: Pick<AttachMedia, "check" | "attach" | "forKicks">;
 }
 
 export const createMediaModule = (deps: MediaDependencies): MediaModule => {
@@ -42,6 +42,10 @@ export const createMediaModule = (deps: MediaDependencies): MediaModule => {
   return {
     apiRouter: mediaRoutes(controller, deps.requireAuth, local),
     fileRouter: deps.storage.kind === "local" ? localFileRoutes(deps.storage.baseDir) : null,
-    attachments: { check: (u, ids) => attachments.check(u, ids), attach: (k, ids) => attachments.attach(k, ids) },
+    attachments: {
+      check: (u, ids) => attachments.check(u, ids),
+      attach: (k, ids) => attachments.attach(k, ids),
+      forKicks: (ids) => attachments.forKicks(ids),
+    },
   };
 };

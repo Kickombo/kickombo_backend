@@ -17,6 +17,8 @@ export interface MediaRepository {
   create(data: CreateMediaData): Promise<Media>;
   findById(id: string): Promise<Media | null>;
   findManyByIds(ids: string[]): Promise<Media[]>;
+  /** Ready files on these kicks, in their order */
+  findByKickIds(kickIds: string[]): Promise<Media[]>;
   setStatus(id: string, status: "READY" | "FAILED"): Promise<void>;
   /** Attaches in the given order; false if any was taken meanwhile */
   attach(kickId: string, ids: string[]): Promise<boolean>;

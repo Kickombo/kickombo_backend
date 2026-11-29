@@ -28,6 +28,10 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   [ErrorCode.USER_INVALID_USERNAME]: 400,
   [ErrorCode.USER_INVALID_DISPLAY_NAME]: 400,
 
+  [ErrorCode.KICK_NOT_FOUND]: 404,
+  [ErrorCode.KICK_EMPTY]: 400,
+  [ErrorCode.KICK_TOO_LONG]: 400,
+
   [ErrorCode.MEDIA_NOT_FOUND]: 404,
   [ErrorCode.MEDIA_TYPE_NOT_ALLOWED]: 400,
   [ErrorCode.MEDIA_TOO_LARGE]: 400,

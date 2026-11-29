@@ -13,6 +13,7 @@ const repo = (files: Media[]): MediaRepository => ({
   create: async () => files[0],
   findById: async (id) => files.find((f) => f.id === id) ?? null,
   findManyByIds: async (ids) => files.filter((f) => ids.includes(f.id)),
+  findByKickIds: async () => [],
   setStatus: async () => undefined,
   attach: async () => true,
 });

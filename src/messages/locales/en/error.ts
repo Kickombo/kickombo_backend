@@ -28,6 +28,10 @@ export const error: Record<ErrorCode, string> = {
   [ErrorCode.USER_INVALID_USERNAME]: "Usernames are 3 to 30 letters, numbers or underscores.",
   [ErrorCode.USER_INVALID_DISPLAY_NAME]: "Display names can be at most {max} characters.",
 
+  [ErrorCode.KICK_NOT_FOUND]: "That kick doesn't exist or was deleted.",
+  [ErrorCode.KICK_EMPTY]: "Write something or add a photo or video.",
+  [ErrorCode.KICK_TOO_LONG]: "Kicks can be up to {max} characters.",
+
   [ErrorCode.MEDIA_NOT_FOUND]: "That upload doesn't exist.",
   [ErrorCode.MEDIA_TYPE_NOT_ALLOWED]: "That file type isn't supported. Use one of: {types}.",
   [ErrorCode.MEDIA_TOO_LARGE]: "That file is too big. The limit is {max_mb} MB.",

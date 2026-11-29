@@ -11,6 +11,8 @@ import { PrismaSettings, Settings, SettingsCatalogue } from "@/shared/settings";
 import { ACCOUNT_SETTINGS, createAccountsModule } from "@/modules/accounts";
 import { PrismaAccountEraser } from "@/services/erasure";
 import { MEDIA_SETTINGS, MediaStorageConfig, createMediaModule } from "@/modules/media";
+import { KICK_SETTINGS, createKicksModule } from "@/modules/kicks";
+import { PrismaMatchLookup } from "@/services/matches";
 import { buildSchema } from "@/graphql/schema";
 import { SubscriptionServer } from "@/graphql/subscription-server";
 import { ApolloServer } from "@apollo/server";
@@ -19,6 +21,7 @@ import { createContext } from "@/prisma/context";
 import { errorHandler, notFound } from "@/middlewares";
 import { ApiResponse, currentLocale, localeMiddleware } from "@/http";
 import { GraphQLErrorFormatter } from "@/graphql/GraphQLErrorFormatter";
+import { GraphQLError } from "graphql";
 import { expressMiddleware } from '@as-integrations/express5';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer'
 
@@ -76,6 +79,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   const catalogue = new SettingsCatalogue();
   catalogue.register(ACCOUNT_SETTINGS);
   catalogue.register(MEDIA_SETTINGS);
+  catalogue.register(KICK_SETTINGS);
   const accounts = createAccountsModule({
     prisma,
     events,
@@ -86,15 +90,25 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   });
   const userFromBearer = async (header: unknown) => (await accounts.authenticateBearer(header))?.account;
 
-  // Each module adds its GraphQL types here as it gains them
-  const schema = buildSchema([]);
-
   const media = createMediaModule({
     prisma,
     settings,
     storage: overrides.mediaStorage ?? mediaStorageFromEnv(),
     requireAuth: accounts.requireAuth,
   });
+
+  const kicks = createKicksModule({
+    prisma,
+    events,
+    settings,
+    media: media.attachments,
+    people: accounts.directory,
+    matches: new PrismaMatchLookup(prisma),
+  });
+
+  // Each module adds its GraphQL types here
+  const schema = buildSchema([kicks.graphql]);
+
 
   app.use("/api/auth", accounts.authRouter);
   app.use("/api/media", media.apiRouter);
@@ -146,6 +160,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     app,
     settings,
     catalogue,
+    events,
     apolloServer,
     httpServer,
     port,
