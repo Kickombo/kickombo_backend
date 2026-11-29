@@ -3,6 +3,7 @@ import { PrismaClient } from "@/prisma/generated/client";
 import { messages } from "@/messages";
 import { EventBus } from "@/shared/events";
 import { Mailer } from "@/shared/mail";
+import { GraphQLModule } from "@/shared/graphql";
 import { Settings } from "@/shared/settings";
 import {
   AccountDirectory,
@@ -34,6 +35,7 @@ import {
 } from "./infrastructure";
 import { AccountController, AuthController, AuthGuard, EmailController, PasswordController, accountRoutes, authRoutes } from "./http";
 import { AccountEraser, Clock } from "./ports";
+import { accountTypeDefs } from "./graphql";
 
 export interface AccountsDependencies {
   prisma: PrismaClient;
@@ -55,6 +57,8 @@ export interface AccountsModule {
   requireAuth: AuthGuard["required"];
   /** The account behind an "Authorization: Bearer <token>" value (HTTP or WebSocket), or null */
   authenticateBearer(header: unknown): Promise<Authenticated | null>;
+  /** Shared GraphQL types (UserSummary) */
+  graphql: GraphQLModule;
   /** People lookups for other modules */
   directory: Pick<AccountDirectory, "summaries" | "idsByUsernames">;
 }
@@ -100,5 +104,6 @@ export const createAccountsModule = (deps: AccountsDependencies): AccountsModule
     requireAuth: guard.required,
     authenticateBearer: (header) => authenticate.fromBearer(header),
     directory: new AccountDirectory(accounts),
+    graphql: { typeDefs: accountTypeDefs, resolvers: {} },
   };
 };

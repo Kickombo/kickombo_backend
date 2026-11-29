@@ -10,18 +10,6 @@ export const kickTypeDefs = /* GraphQL */ `
     VIDEO
   }
 
-  "Who wrote a kick, with what the kick card shows next to the name"
-  type KickAuthor {
-    id: ID!
-    username: String!
-    display_name: String!
-    avatar_url: String
-    verification: Verification
-    is_verified: Boolean!
-    is_premium: Boolean!
-    credibility_score: Float!
-  }
-
   type KickMedia {
     id: ID!
     kind: MediaKind!
@@ -68,7 +56,7 @@ export const kickTypeDefs = /* GraphQL */ `
     id: ID!
     type: KickType!
     deleted: Boolean!
-    author: KickAuthor
+    author: UserSummary
     content: String
     hashtags: [String!]!
     media: [KickMedia!]!

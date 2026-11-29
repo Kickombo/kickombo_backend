@@ -1,5 +1,5 @@
 import { PrismaClient } from "@/prisma/generated/client";
-import { CursorPosition } from "@/shared/pagination";
+import { CursorPosition, keysetAfter } from "@/shared/pagination";
 import { Kick, REACTION_TYPES, ReactionCounts, emptyReactionCounts } from "../domain";
 import { KickRepository, NewKick } from "../ports";
 
@@ -7,10 +7,6 @@ const KICK_SELECT = {
   id: true, author_id: true, type: true, content: true, match_id: true, reply_to_id: true, quoted_kick_id: true,
   reply_count: true, rekick_count: true, quote_count: true, reaction_count: true, deleted_at: true, created_at: true,
 } as const;
-
-/** Newest first, after a cursor: (time, id) strictly smaller */
-export const afterCursor = (after: CursorPosition | null, field = "created_at") =>
-  after ? { OR: [{ [field]: { lt: after.at } }, { [field]: after.at, id: { lt: after.id } }] } : {};
 
 export class PrismaKickRepository implements KickRepository {
   constructor(private prisma: PrismaClient) {}
@@ -69,7 +65,7 @@ export class PrismaKickRepository implements KickRepository {
 
   replies(kickId: string, after: CursorPosition | null, take: number): Promise<Kick[]> {
     return this.prisma.kick.findMany({
-      where: { reply_to_id: kickId, ...afterCursor(after) },
+      where: { reply_to_id: kickId, ...keysetAfter(after) },
       orderBy: [{ created_at: "desc" }, { id: "desc" }],
       take,
       select: KICK_SELECT,

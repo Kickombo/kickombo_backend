@@ -107,7 +107,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   });
 
   // Each module adds its GraphQL types here
-  const schema = buildSchema([kicks.graphql]);
+  const schema = buildSchema([accounts.graphql, kicks.graphql]);
 
 
   app.use("/api/auth", accounts.authRouter);

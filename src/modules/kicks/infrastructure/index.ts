@@ -1,2 +1,2 @@
-export { PrismaKickRepository, afterCursor } from "./PrismaKickRepository";
+export { PrismaKickRepository } from "./PrismaKickRepository";
 export { PrismaEngagementRepository } from "./PrismaEngagementRepository";
