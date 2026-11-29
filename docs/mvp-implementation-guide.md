@@ -35,7 +35,7 @@ The UI concept (mobile home, match hub, profile, web home) is the visual referen
 | Phone / SMS verification | Email first; Twilio is per-message cost |
 | Editing kicks | Delete and repost for the MVP |
 | Messages, Spaces, Bookmarks, scheduled kicks | Later social features |
-| View counts, Trending, Who to follow | Need traffic to be meaningful |
+| Trending, Who to follow | Need traffic to be meaningful |
 
 ## API ownership
 
@@ -219,3 +219,5 @@ Design rule for the MVP: everything the formation board stores must be extendabl
 5. Predictions and leaderboard (scoring and settlement services exist).
 6. Formation board.
 7. Notifications, reports, block/mute and rate limits.
+
+**Brought forward (Possible, 2026-11-29):** view counts on kicks (the concept's analytics icon), counted once per person per kick per day and batched. Not scheduled yet; to be slotted in soon. Bookmarks stay a later social feature.
