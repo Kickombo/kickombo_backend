@@ -9,6 +9,7 @@ export interface Env {
     | undefined;
   DATABASE_URL: string | undefined;
   JWT_ACCESS_TOKEN_SECRET: string;
+  BCRYPT_COST: number;
   PUBLIC_API_URL: string;
   MEDIA_STORAGE: "local" | "s3";
   MEDIA_LOCAL_DIR: string;

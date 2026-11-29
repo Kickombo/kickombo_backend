@@ -10,5 +10,7 @@ export default defineConfig({
     // Test files share one database, so they run one at a time
     fileParallelism: false,
     testTimeout: 15000,
+    // Set-up hooks register users over HTTP; give slow machines room
+    hookTimeout: 30000,
   },
 });

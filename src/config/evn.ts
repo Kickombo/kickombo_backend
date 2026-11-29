@@ -14,6 +14,8 @@ export const env: Env = {
   NODE_ENV: process.env.NODE_ENV || "development",
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_ACCESS_TOKEN_SECRET: required("JWT_ACCESS_TOKEN_SECRET"),
+  // Password hashing work factor; 12 in production, lower only in tests
+  BCRYPT_COST: Number(process.env.BCRYPT_COST) || 12,
   PUBLIC_API_URL: process.env.PUBLIC_API_URL || `http://localhost:${process.env.PORT || 5500}`,
   MEDIA_STORAGE: process.env.MEDIA_STORAGE === "s3" ? "s3" : "local",
   MEDIA_LOCAL_DIR: process.env.MEDIA_LOCAL_DIR || "uploads",

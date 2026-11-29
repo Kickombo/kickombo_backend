@@ -89,6 +89,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     settings,
     eraser: new PrismaAccountEraser(prisma),
     accessTokenSecret: env.JWT_ACCESS_TOKEN_SECRET,
+    passwordHashCost: env.BCRYPT_COST,
   });
   const userFromBearer = async (header: unknown) => (await accounts.authenticateBearer(header))?.account;
 
