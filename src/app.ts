@@ -13,6 +13,7 @@ import { PrismaAccountEraser } from "@/services/erasure";
 import { MEDIA_SETTINGS, MediaStorageConfig, createMediaModule } from "@/modules/media";
 import { KICK_SETTINGS, createKicksModule } from "@/modules/kicks";
 import { PrismaMatchLookup } from "@/services/matches";
+import { createSocialModule } from "@/modules/social";
 import { buildSchema } from "@/graphql/schema";
 import { SubscriptionServer } from "@/graphql/subscription-server";
 import { ApolloServer } from "@apollo/server";
@@ -106,8 +107,10 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     matches: new PrismaMatchLookup(prisma),
   });
 
+  const social = createSocialModule({ prisma, events, people: accounts.directory });
+
   // Each module adds its GraphQL types here
-  const schema = buildSchema([accounts.graphql, kicks.graphql]);
+  const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql]);
 
 
   app.use("/api/auth", accounts.authRouter);

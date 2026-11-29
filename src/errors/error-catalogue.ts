@@ -32,6 +32,8 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   [ErrorCode.KICK_EMPTY]: 400,
   [ErrorCode.KICK_TOO_LONG]: 400,
 
+  [ErrorCode.SOCIAL_CANNOT_FOLLOW_SELF]: 400,
+
   [ErrorCode.MEDIA_NOT_FOUND]: 404,
   [ErrorCode.MEDIA_TYPE_NOT_ALLOWED]: 400,
   [ErrorCode.MEDIA_TOO_LARGE]: 400,

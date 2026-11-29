@@ -32,6 +32,8 @@ export const error: Record<ErrorCode, string> = {
   [ErrorCode.KICK_EMPTY]: "Write something or add a photo or video.",
   [ErrorCode.KICK_TOO_LONG]: "Kicks can be up to {max} characters.",
 
+  [ErrorCode.SOCIAL_CANNOT_FOLLOW_SELF]: "You can't follow yourself.",
+
   [ErrorCode.MEDIA_NOT_FOUND]: "That upload doesn't exist.",
   [ErrorCode.MEDIA_TYPE_NOT_ALLOWED]: "That file type isn't supported. Use one of: {types}.",
   [ErrorCode.MEDIA_TOO_LARGE]: "That file is too big. The limit is {max_mb} MB.",
