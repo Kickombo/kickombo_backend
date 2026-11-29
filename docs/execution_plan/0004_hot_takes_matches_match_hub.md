@@ -1,0 +1,30 @@
+# Hot Takes, Matches and the Match Hub
+
+_2026-11-29._ Scope: community hot takes and quote/share (decisions K12, K13 in [0003](0003_kicks_media_social_feeds.md)), then feature 6 of [mvp-implementation-guide.md](../mvp-implementation-guide.md): matches, the data provider sync and the Match Hub. Predictions (feature 7) are the next phase; the Match Hub shows the community split read-only until then. Design: the concept's Mobile live Match Hub board, and the web right rail's "Live now" card.
+
+**Done when** (from the guide): a live match updates on the client within seconds of the provider, without polling. Plus: a kick becomes a hot take when the community says so, and can be quoted and shared from the app.
+
+## Decisions (Possible's call; recommended option used until answered)
+
+| # | Decision | Recommendation | Status |
+|---|---|---|---|
+| M1 | Sports data provider | API-Football (api-sports.io), behind a `MatchDataProvider` port so it can be swapped. **Unconfirmed:** whether it covers the NPFL with live scores and events; to check on their coverage page before paying. Possible creates the account and key when we wire it up live. Until then, development and tests use a built-in fake provider | Recommended, for review |
+| M2 | Competitions to sync | A setting holding the provider's league ids. Start with Premier League, LaLiga, Champions League and NPFL | Recommended, for review |
+| M3 | Live refresh rate | Poll live matches every 15 s and fixtures every 6 h (both settings). 15 s live needs a paid plan: the free tier (about 100 requests a day) can't cover a live match | Recommended, for review; cost is Possible's call |
+| M4 | Where the sync runs | Its own worker entry point (`npm run worker:matches`), separate from the API, so it scales and moves out on its own; in development it can also run inside the API process. An admin REST trigger runs one sync on demand | Recommended, for review |
+| M5 | Hot-take defaults | Heat levels at 10 / 50 / 200 hot takes, and hot takes must be at least 20 % of the kick's reactions. All settings | Recommended, for review |
+| M6 | Live thread | New kicks tagged to a live match are pushed to the Match Hub over the existing subscription channel, newest first; no polling | Recommended, for review |
+
+## Groups and tasks
+
+| # | Group | Task | Status |
+|---|---|---|---|
+| 1 | 1 Hot takes, quote, share | Backend: heat level on kicks (settings, minimum share, no hot-taking your own kick, event on crossing a level) | To do |
+| 2 | 1 | Frontend: HOT TAKE label with 1-3 flames; Rekick button opens Rekick / Quote; quote composer; Share uses the phone's share sheet | To do |
+| 3 | 2 Matches | `matches` module: competitions, teams, matches and events read side; GraphQL lists (upcoming, live, completed; by competition and team) and `match(id)` with events and the community split | To do |
+| 4 | 2 | Provider port, fake provider, sync use cases (fixtures, live updates, events), worker entry point and admin trigger | To do |
+| 5 | 2 | Real time: score, minute, events and new live-thread kicks pushed over subscriptions | To do |
+| 6 | 3 Provider | API-Football adapter, tested against recorded responses; live run once Possible has a key | To do |
+| 7 | 4 Frontend | Match Hub page per the concept: scoreboard with scorers, Thread / Stats / Lineups / H2H tabs (the last three "Soon"), community split bar, live thread with composer | To do |
+| 8 | 4 | "Live now" card in the web right rail, live score strip on phones, Match Hub enabled in the nav | To do |
+| 9 | 4 | Frontend guide 0006 (matches, Match Hub, real time) | To do |
