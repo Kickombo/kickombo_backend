@@ -23,6 +23,6 @@ _2026-11-29._ Scope: feature 5 of [mvp-implementation-guide.md](../mvp-implement
 | 2 | 1 | Edit profile, avatar and banner from uploads, favourite clubs (with a club search); limits in settings | Done, tested |
 | 3 | 1 | Profile tabs: a person's kicks filtered to Analysis or Media (Kicks and Predictions exist) | Done, tested |
 | 4 | 1 | Frontend guide 0008 | Done |
-| 5 | 2 Frontend | Profile page `/u/<username>` per the board, with the four tabs; Follow / Edit profile button; followers and following lists | To do |
-| 6 | 2 | Edit profile dialog: fields, avatar and banner upload, club picker | To do |
-| 7 | 2 | Names and avatars link to profiles everywhere; Profile on in the nav; your own avatar everywhere (fixes the composer showing initials) | To do |
+| 5 | 2 Frontend | Profile page `/u/<username>` per the board, with the four tabs; Follow / Edit profile button; followers and following lists | Done; checked in the browser (own and others' profiles, all four tabs, following list, phone width) |
+| 6 | 2 | Edit profile dialog: fields, avatar and banner upload, club picker | Done; checked in the browser (bio, photo upload, club search and add, save) |
+| 7 | 2 | Names and avatars link to profiles everywhere; Profile on in the nav; your own avatar everywhere (fixes the composer showing initials) | Done; checked in the browser. Found and fixed on the way: a quoted kick's name link sat inside the quote's link (invalid HTML); the prediction card logged an error for its "closes in" time |
