@@ -28,6 +28,17 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   [ErrorCode.USER_INVALID_USERNAME]: 400,
   [ErrorCode.USER_INVALID_DISPLAY_NAME]: 400,
 
+  [ErrorCode.MEDIA_NOT_FOUND]: 404,
+  [ErrorCode.MEDIA_TYPE_NOT_ALLOWED]: 400,
+  [ErrorCode.MEDIA_TOO_LARGE]: 400,
+  [ErrorCode.MEDIA_TOO_LONG]: 400,
+  [ErrorCode.MEDIA_UPLOAD_MISSING]: 409,
+  [ErrorCode.MEDIA_UPLOAD_MISMATCH]: 409,
+  [ErrorCode.MEDIA_UPLOAD_LINK_INVALID]: 403,
+  [ErrorCode.MEDIA_NOT_READY]: 409,
+  [ErrorCode.MEDIA_ALREADY_USED]: 409,
+  [ErrorCode.MEDIA_SET_NOT_ALLOWED]: 400,
+
   [ErrorCode.MATCH_NOT_FOUND]: 404,
   [ErrorCode.MATCH_SCORE_MISSING]: 409,
 

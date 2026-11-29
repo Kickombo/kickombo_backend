@@ -30,7 +30,7 @@ _2026-11-29._ Scope: features 2 to 4 of [mvp-implementation-guide.md](../mvp-imp
 | 3 | 1 | Shared cursor pagination (opaque cursor over `created_at` + `id`, no gaps or duplicates) | Done (`src/shared/pagination`), tested across tied timestamps |
 | 4a | 2 Media | Shared settings (K9): `settings` table (migration `20261129140000_settings`), typed definitions with defaults and checks, `PrismaSettings` (30 s cache), `SettingsCatalogue` listing every module's settings for the admin portal | Done, tested |
 | 4b | 2 | Accounts values move onto settings: token lifetimes, code lifetime, attempts, resend wait | Done, tested (a changed row changes live behaviour) |
-| 4 | 2 | `media` module: storage port, local-disk and S3-compatible adapters, `POST /api/media/uploads` (presigned target), `POST /api/media/:id/confirm`, limits (K3) | To do |
+| 4 | 2 | `media` module: storage port, local-disk and S3-compatible adapters, `POST /api/media/uploads` (presigned target), `POST /api/media/:id/confirm`, limits (K3) from settings, per-kick rules for the kicks module | Done, tested; verified on the dev server (upload, confirm, file served byte for byte). The S3 adapter is tested for signing only: not yet run against a real bucket (needs the R2 account) |
 | 5 | 3 Kicks | `kicks` module: create (text, media, match tag, hashtags, mentions), reply, quote, soft delete, with counters kept in the same transaction | To do |
 | 6 | 3 | Read a kick and its thread (GraphQL), deleted placeholder (K6) | To do |
 | 7 | 4 Engagement | Reactions (set, change, remove) and rekicks (rekick, undo) with counters | To do |

@@ -28,6 +28,17 @@ export const error: Record<ErrorCode, string> = {
   [ErrorCode.USER_INVALID_USERNAME]: "Usernames are 3 to 30 letters, numbers or underscores.",
   [ErrorCode.USER_INVALID_DISPLAY_NAME]: "Display names can be at most {max} characters.",
 
+  [ErrorCode.MEDIA_NOT_FOUND]: "That upload doesn't exist.",
+  [ErrorCode.MEDIA_TYPE_NOT_ALLOWED]: "That file type isn't supported. Use one of: {types}.",
+  [ErrorCode.MEDIA_TOO_LARGE]: "That file is too big. The limit is {max_mb} MB.",
+  [ErrorCode.MEDIA_TOO_LONG]: "That video is too long. The limit is {max_seconds} seconds.",
+  [ErrorCode.MEDIA_UPLOAD_MISSING]: "The file hasn't finished uploading.",
+  [ErrorCode.MEDIA_UPLOAD_MISMATCH]: "The uploaded file doesn't match what was announced. Upload it again.",
+  [ErrorCode.MEDIA_UPLOAD_LINK_INVALID]: "That upload link is invalid or has expired.",
+  [ErrorCode.MEDIA_NOT_READY]: "That file isn't ready yet.",
+  [ErrorCode.MEDIA_ALREADY_USED]: "That file is already on another kick.",
+  [ErrorCode.MEDIA_SET_NOT_ALLOWED]: "A kick can have up to {max_images} images or one video, not both.",
+
   [ErrorCode.MATCH_NOT_FOUND]: "Match not found.",
   [ErrorCode.MATCH_SCORE_MISSING]: "This match has no final score yet.",
 

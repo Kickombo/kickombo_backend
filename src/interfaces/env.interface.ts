@@ -9,6 +9,15 @@ export interface Env {
     | undefined;
   DATABASE_URL: string | undefined;
   JWT_ACCESS_TOKEN_SECRET: string;
+  PUBLIC_API_URL: string;
+  MEDIA_STORAGE: "local" | "s3";
+  MEDIA_LOCAL_DIR: string;
+  S3_BUCKET: string;
+  S3_REGION: string;
+  S3_ENDPOINT: string;
+  S3_ACCESS_KEY_ID: string;
+  S3_SECRET_ACCESS_KEY: string;
+  MEDIA_PUBLIC_URL: string;
   TWILIO_ACCOUNT_SID: string | undefined;
   TWILIO_AUTH_TOKEN: string | undefined;
   TWILIO_PHONE_NUMBER: string | undefined;

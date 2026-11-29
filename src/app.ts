@@ -10,6 +10,7 @@ import { Mailer, MailerFactory } from "@/shared/mail";
 import { PrismaSettings, Settings, SettingsCatalogue } from "@/shared/settings";
 import { ACCOUNT_SETTINGS, createAccountsModule } from "@/modules/accounts";
 import { PrismaAccountEraser } from "@/services/erasure";
+import { MEDIA_SETTINGS, MediaStorageConfig, createMediaModule } from "@/modules/media";
 import { buildSchema } from "@/graphql/schema";
 import { SubscriptionServer } from "@/graphql/subscription-server";
 import { ApolloServer } from "@apollo/server";
@@ -29,7 +30,22 @@ const port = env.PORT || 5500;
 export interface ServerOverrides {
   mailer?: Mailer; // tests capture email instead of sending it
   settings?: Settings; // tests pin settings
+  mediaStorage?: MediaStorageConfig; // tests use a temporary folder
 }
+
+// Development keeps files on disk; hosting uses an S3-compatible store (R2)
+const mediaStorageFromEnv = (): MediaStorageConfig =>
+  env.MEDIA_STORAGE === "s3"
+    ? {
+        kind: "s3",
+        bucket: env.S3_BUCKET,
+        region: env.S3_REGION,
+        endpoint: env.S3_ENDPOINT || undefined,
+        accessKeyId: env.S3_ACCESS_KEY_ID,
+        secretAccessKey: env.S3_SECRET_ACCESS_KEY,
+        publicBaseUrl: env.MEDIA_PUBLIC_URL,
+      }
+    : { kind: "local", baseDir: env.MEDIA_LOCAL_DIR, apiBaseUrl: env.PUBLIC_API_URL, signingSecret: env.JWT_ACCESS_TOKEN_SECRET };
 
 // 1
 const startServer = async (overrides: ServerOverrides = {}) => {
@@ -60,6 +76,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   // Every module's settings, for the admin portal to list
   const catalogue = new SettingsCatalogue();
   catalogue.register(ACCOUNT_SETTINGS);
+  catalogue.register(MEDIA_SETTINGS);
   const accounts = createAccountsModule({
     prisma,
     events,
@@ -73,7 +90,16 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   // Each module adds its GraphQL types here as it gains them
   const schema = buildSchema([]);
 
+  const media = createMediaModule({
+    prisma,
+    settings,
+    storage: overrides.mediaStorage ?? mediaStorageFromEnv(),
+    requireAuth: accounts.requireAuth,
+  });
+
   app.use("/api/auth", accounts.authRouter);
+  app.use("/api/media", media.apiRouter);
+  if (media.fileRouter) app.use("/media-files", media.fileRouter);
   app.use("/api/users", accounts.accountRouter);
   app.use("/api/users", userRoutes(accounts.requireAuth));
 
