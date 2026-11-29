@@ -41,7 +41,7 @@ _2026-11-29._ Scope: feature 1 of [mvp-implementation-guide.md](../mvp-implement
 | 10 | 3 | Email verification (send on register, verify, resend) at `/api/auth/email/*` | Done, tested; verified live (code read from the dev log) |
 | 11 | 3 | Password reset (forgot, reset, revoke sessions) at `/api/auth/password/*` | Done, tested. Shares one commit with task 10 (same code service and routes) |
 | 12 | 4 | Account deletion (`DELETE /api/users/me`, `AccountDeleted` event), counters kept true (D15) | Done, tested: a recount after deletion matches every counter; the test fails without the counter fixes |
-| 13 | 4 | End-to-end test of the guide's "done when" flow | To do |
+| 13 | 4 | End-to-end test of the guide's "done when" flow (`test/modules/accounts/done-when.test.ts`) | Done, passes |
 | 14 | 4 | Frontend guide 0004 (auth flows) | To do |
 | 15 | 4 | Frontend: refresh and reconnect when the socket closes with 4403 (frontend plan 0001, task 6) | To do |
 | 16 | 4 | Frontend: verify-email screen (with resend) and forgot / reset password screens | To do |
