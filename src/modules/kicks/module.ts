@@ -2,10 +2,10 @@ import { PrismaClient } from "@/prisma/generated/client";
 import { EventBus } from "@/shared/events";
 import { GraphQLModule } from "@/shared/graphql";
 import { Settings } from "@/shared/settings";
-import { CreateKick, DeleteKick, GetThread, KickViews } from "./application";
+import { CreateKick, DeleteKick, Engage, GetThread, KickViews } from "./application";
 import { KickView } from "./domain";
 import { kickResolvers, kickTypeDefs } from "./graphql";
-import { PrismaKickRepository } from "./infrastructure";
+import { PrismaEngagementRepository, PrismaKickRepository } from "./infrastructure";
 import { KickMedia, MatchLookup, People } from "./ports";
 
 export interface KicksDependencies {
@@ -21,22 +21,24 @@ export interface KicksDependencies {
 export interface KicksModule {
   graphql: GraphQLModule;
   /** Kicks as clients see them, in the order given; the feeds module renders through this */
-  views(ids: string[]): Promise<KickView[]>;
+  views(ids: string[], viewerId?: string): Promise<KickView[]>;
 }
 
 export const createKicksModule = (deps: KicksDependencies): KicksModule => {
   const kicks = new PrismaKickRepository(deps.prisma);
-  const views = new KickViews(kicks, deps.media, deps.people);
+  const engagement = new PrismaEngagementRepository(deps.prisma);
+  const views = new KickViews(kicks, engagement, deps.media, deps.people);
 
   const resolvers = kickResolvers({
     create: new CreateKick(kicks, deps.media, deps.matches, deps.people, deps.settings, deps.events),
     remove: new DeleteKick(kicks, deps.events),
     views,
     thread: new GetThread(kicks, views, deps.settings),
+    engage: new Engage(kicks, engagement, deps.events),
   });
 
   return {
     graphql: { typeDefs: kickTypeDefs, resolvers },
-    views: (ids) => views.byIds(ids),
+    views: (ids, viewerId) => views.byIds(ids, viewerId),
   };
 };

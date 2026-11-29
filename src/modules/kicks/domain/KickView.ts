@@ -1,4 +1,4 @@
-import { KickType, ReactionCounts } from "./Kick";
+import { KickType, ReactionCounts, ReactionType } from "./Kick";
 
 export interface KickAuthor {
   id: string;
@@ -38,5 +38,7 @@ export interface KickView {
   quoted_kick: KickView | null;
   counts: { replies: number; rekicks: number; quotes: number; reactions: number };
   reactions: ReactionCounts;
+  /** The signed-in viewer's own reaction and rekick; null when signed out */
+  viewer: { reaction: ReactionType | null; rekicked: boolean } | null;
   created_at: string;
 }

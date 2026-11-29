@@ -35,7 +35,7 @@ _2026-11-29._ Scope: features 2 to 4 of [mvp-implementation-guide.md](../mvp-imp
 | 4 | 2 | `media` module: storage port, local-disk and S3-compatible adapters, `POST /api/media/uploads` (presigned target), `POST /api/media/:id/confirm`, limits (K3) from settings, per-kick rules for the kicks module | Done, tested; verified on the dev server (upload, confirm, file served byte for byte). The S3 adapter is tested for signing only: not yet run against a real bucket (needs the R2 account) |
 | 5 | 3 Kicks | `kicks` module: create (text, media, match tag, hashtags, mentions), reply, quote, soft delete, with counters kept in the same transaction | Done, tested (counters equal a full recount) |
 | 6 | 3 | Read a kick and its thread (GraphQL), deleted placeholder (K6); reactions counted per type for the design's Agree / Disagree / Hot take buttons | Done, tested. Shares one commit with task 5 |
-| 7 | 4 Engagement | Reactions (set, change, remove) and rekicks (rekick, undo) with counters | To do |
+| 7 | 4 Engagement | Reactions (set, change, remove) and rekicks (rekick, undo) with counters; each kick shows the viewer's own reaction and rekick | Done, tested (parallel taps, repeats, undo; counters equal a recount) |
 | 8 | 4 | `social` module: follow, unfollow, followers and following lists, counters | To do |
 | 9 | 5 Feeds | `feeds` module: Following, For you, Live, a user's kicks; block and mute; cursor pages | To do |
 | 10 | 5 | Frontend guide 0005 (kicks, media, feeds) | To do |

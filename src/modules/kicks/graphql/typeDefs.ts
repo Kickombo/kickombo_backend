@@ -39,6 +39,19 @@ export const kickTypeDefs = /* GraphQL */ `
     reactions: Int!
   }
 
+  enum ReactionType {
+    LIKE
+    AGREE
+    DISAGREE
+    HOT_TAKE
+  }
+
+  "What the signed-in viewer did with a kick"
+  type KickViewerState {
+    reaction: ReactionType
+    rekicked: Boolean!
+  }
+
   "Reactions by type, for the Agree / Disagree / Hot take buttons"
   type ReactionCounts {
     like: Int!
@@ -64,6 +77,8 @@ export const kickTypeDefs = /* GraphQL */ `
     quoted_kick: Kick
     counts: KickCounts!
     reactions: ReactionCounts!
+    "Null when signed out"
+    viewer: KickViewerState
     created_at: String!
   }
 
@@ -97,5 +112,10 @@ export const kickTypeDefs = /* GraphQL */ `
   extend type Mutation {
     createKick(input: CreateKickInput!): Kick!
     deleteKick(id: ID!): Boolean!
+    "Set or change your one reaction on a kick; repeating it changes nothing"
+    react(kick_id: ID!, type: ReactionType!): Kick!
+    unreact(kick_id: ID!): Kick!
+    rekick(kick_id: ID!): Kick!
+    undoRekick(kick_id: ID!): Kick!
   }
 `;

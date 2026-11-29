@@ -17,7 +17,7 @@ export interface Thread {
 export class GetThread {
   constructor(private kicks: KickRepository, private views: KickViews, private settings: Settings) {}
 
-  async execute(kickId: string, page: PageRequest = {}): Promise<Thread> {
+  async execute(kickId: string, page: PageRequest = {}, viewerId?: string): Promise<Thread> {
     const kick = await this.kicks.findById(kickId);
     if (!kick) throw new AppError(ErrorCode.KICK_NOT_FOUND);
 
@@ -26,7 +26,7 @@ export class GetThread {
       this.ancestors(kick),
       this.kicks.replies(kick.id, pager.after, pager.fetchSize),
     ]);
-    const [kickView, ...rest] = await this.views.render([kick, ...ancestors, ...replies]);
+    const [kickView, ...rest] = await this.views.render([kick, ...ancestors, ...replies], viewerId);
     const ancestorViews = rest.slice(0, ancestors.length).reverse();
     const replyViews = rest.slice(ancestors.length);
 
