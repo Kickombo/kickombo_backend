@@ -20,7 +20,7 @@ export class RequestPasswordReset {
 
     try {
       const code = await this.codes.issue(account.id, PURPOSE);
-      await this.mail.send(account, PURPOSE, code, this.codes.ttlMinutes, locale);
+      await this.mail.send(account, PURPOSE, code, await this.codes.ttlMinutes(), locale);
     } catch (error) {
       if (error instanceof AppError && error.code === ErrorCode.RATE_LIMITED) return;
       throw error;

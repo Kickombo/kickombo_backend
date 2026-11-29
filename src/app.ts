@@ -7,7 +7,8 @@ import prisma from "@/prisma/client";
 import { log } from "@/services/logger";
 import { InMemoryEventBus } from "@/shared/events";
 import { Mailer, MailerFactory } from "@/shared/mail";
-import { createAccountsModule } from "@/modules/accounts";
+import { PrismaSettings, Settings, SettingsCatalogue } from "@/shared/settings";
+import { ACCOUNT_SETTINGS, createAccountsModule } from "@/modules/accounts";
 import { PrismaAccountEraser } from "@/services/erasure";
 import { buildSchema } from "@/graphql/schema";
 import { SubscriptionServer } from "@/graphql/subscription-server";
@@ -27,6 +28,7 @@ const port = env.PORT || 5500;
 
 export interface ServerOverrides {
   mailer?: Mailer; // tests capture email instead of sending it
+  settings?: Settings; // tests pin settings
 }
 
 // 1
@@ -54,10 +56,15 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   // Composition root: modules get their dependencies here and nowhere else
   const events = new InMemoryEventBus(log);
   const mailer = overrides.mailer ?? MailerFactory.create(env, log);
+  const settings = overrides.settings ?? new PrismaSettings(prisma, log);
+  // Every module's settings, for the admin portal to list
+  const catalogue = new SettingsCatalogue();
+  catalogue.register(ACCOUNT_SETTINGS);
   const accounts = createAccountsModule({
     prisma,
     events,
     mailer,
+    settings,
     eraser: new PrismaAccountEraser(prisma),
     accessTokenSecret: env.JWT_ACCESS_TOKEN_SECRET,
   });
@@ -113,6 +120,8 @@ const startServer = async (overrides: ServerOverrides = {}) => {
 
   return {
     app,
+    settings,
+    catalogue,
     apolloServer,
     httpServer,
     port,

@@ -1,5 +1,4 @@
-export type { AccountsConfig } from "./AccountsConfig";
-export { DEFAULT_ACCOUNTS_CONFIG } from "./AccountsConfig";
+export { AccountSettings, ACCOUNT_SETTINGS } from "./accountSettings";
 export type { RequestContext } from "./RequestContext";
 export { SessionIssuer } from "./SessionIssuer";
 export { RegisterAccount } from "./RegisterAccount";

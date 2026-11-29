@@ -28,7 +28,7 @@ export class RefreshSession {
     if (!isSessionActive(session, now)) throw new AppError(ErrorCode.AUTH_TOKEN_EXPIRED);
 
     const refresh_token = this.refreshTokens.generate();
-    const refresh_token_expires_at = this.issuer.refreshExpiry();
+    const refresh_token_expires_at = await this.issuer.refreshExpiry();
     const rotated = await this.sessions.rotate(session.id, {
       current_hash: hash,
       next_hash: this.refreshTokens.hash(refresh_token),
@@ -37,7 +37,7 @@ export class RefreshSession {
     });
     if (!rotated) throw new AppError(ErrorCode.AUTH_TOKEN_INVALID);
 
-    return { ...this.issuer.accessToken(session.user_id, session.id), refresh_token, refresh_token_expires_at };
+    return { ...(await this.issuer.accessToken(session.user_id, session.id)), refresh_token, refresh_token_expires_at };
   }
 
   private async revokeIfReused(hash: string, now: Date): Promise<void> {

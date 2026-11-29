@@ -1,7 +1,8 @@
 import { AppError, ErrorCode } from "@/errors";
 import { CodePurpose } from "../domain";
 import { Clock, CodeGenerator, CodeRepository, PasswordHasher } from "../ports";
-import { AccountsConfig } from "./AccountsConfig";
+import { Settings } from "@/shared/settings";
+import { AccountSettings } from "./accountSettings";
 
 /**
  * Issues and checks one-time codes. Codes are stored hashed, expire, die after
@@ -13,14 +14,15 @@ export class OneTimeCodes {
     private generator: CodeGenerator,
     private hasher: PasswordHasher,
     private clock: Clock,
-    private config: AccountsConfig
+    private settings: Settings
   ) {}
 
   /** A new code to send; RATE_LIMITED when the last one is too recent */
   async issue(userId: string, purpose: CodePurpose): Promise<string> {
     const now = this.clock.now();
     const last = await this.codes.lastIssuedAt(userId, purpose);
-    if (last && now.getTime() - last.getTime() < this.config.codeResendSeconds * 1000) {
+    const resendSeconds = await this.settings.get(AccountSettings.codeResendSeconds);
+    if (last && now.getTime() - last.getTime() < resendSeconds * 1000) {
       throw new AppError(ErrorCode.RATE_LIMITED);
     }
 
@@ -30,7 +32,7 @@ export class OneTimeCodes {
       user_id: userId,
       purpose,
       code_hash: await this.hasher.hash(code),
-      expires_at: new Date(now.getTime() + this.config.codeTtlMinutes * 60_000),
+      expires_at: new Date(now.getTime() + (await this.ttlMinutes()) * 60_000),
     });
     return code;
   }
@@ -42,13 +44,13 @@ export class OneTimeCodes {
 
     if (!(await this.hasher.verify(code, stored.code_hash))) {
       const attempts = await this.codes.recordFailedAttempt(stored.id);
-      if (attempts >= this.config.codeMaxAttempts) await this.codes.markUsed(stored.id);
+      if (attempts >= (await this.settings.get(AccountSettings.codeMaxAttempts))) await this.codes.markUsed(stored.id);
       throw new AppError(ErrorCode.AUTH_CODE_INVALID);
     }
     await this.codes.markUsed(stored.id);
   }
 
-  get ttlMinutes(): number {
-    return this.config.codeTtlMinutes;
+  ttlMinutes(): Promise<number> {
+    return this.settings.get(AccountSettings.codeTtlMinutes);
   }
 }
