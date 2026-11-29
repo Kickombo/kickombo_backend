@@ -5,6 +5,7 @@ export const log = {
   REQUEST_FAILED: "Request failed: {method} {path}",
   GRAPHQL_FAILED: "GraphQL operation failed: {operation}",
   SUBSCRIPTION_REFUSED: "Subscription connection refused: {reason}",
+  EVENT_HANDLER_FAILED: "Event handler failed: {name}",
 
   SEED_SKIPPED: "Database already has users; run `npm run db:reset` to reseed. Nothing changed.",
   SEED_STARTED: "Starting database seeding...",

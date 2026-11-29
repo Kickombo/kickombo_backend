@@ -22,7 +22,7 @@ _2026-11-29._ Scope: feature 1 of [mvp-implementation-guide.md](../mvp-implement
 | # | Group | Task | Status |
 |---|---|---|---|
 | 1 | 1 | This plan, rules 0003 (modules and decoupling), PACE=phase | Done |
-| 2 | 1 | Shared event bus port and in-memory adapter | To do |
+| 2 | 1 | Shared event bus port and in-memory adapter (`src/shared/events`) | Done |
 | 3 | 1 | ESLint module-boundary rule (no deep imports into another module) | To do |
 | 4 | 1 | Test harness: Vitest, supertest, test database setup | To do |
 | 5 | 2 | Accounts module skeleton, ports and adapters (Prisma repos, bcrypt, JWT signer) | To do |
