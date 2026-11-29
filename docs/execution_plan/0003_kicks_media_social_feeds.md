@@ -37,6 +37,6 @@ _2026-11-29._ Scope: features 2 to 4 of [mvp-implementation-guide.md](../mvp-imp
 | 6 | 3 | Read a kick and its thread (GraphQL), deleted placeholder (K6); reactions counted per type for the design's Agree / Disagree / Hot take buttons | Done, tested. Shares one commit with task 5 |
 | 7 | 4 Engagement | Reactions (set, change, remove) and rekicks (rekick, undo) with counters; each kick shows the viewer's own reaction and rekick | Done, tested (parallel taps, repeats, undo; counters equal a recount) |
 | 8 | 4 | `social` module: follow, unfollow, followers and following lists (with whether you follow each person), counters; blocked pairs can't follow each other | Done, tested (repeats, parallel taps, paging, recount) |
-| 9 | 5 Feeds | `feeds` module: Following, For you, Live, a user's kicks; block and mute; cursor pages | To do |
-| 10 | 5 | Frontend guide 0005 (kicks, media, feeds) | To do |
+| 9 | 5 Feeds | `feeds` module: Following, For you, Live, a user's kicks; block and mute; cursor pages | Done, tested (each feed against a fixed world; paging over tied timestamps); checked on seed data |
+| 10 | 5 | Frontend guide 0005 (kicks, media, feeds) | Done |
 | 11 | 6 Frontend | Real feed, composer with media upload, reactions, rekick, reply, follow (K8) | To do |
