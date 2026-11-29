@@ -1,0 +1,1 @@
+export { PrismaMatchReadRepository } from "./PrismaMatchReadRepository";

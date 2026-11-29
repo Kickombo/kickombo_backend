@@ -51,24 +51,6 @@ type Mutation {
   updateUser(id: ID!, username: String, email: String): User!
 }
 
-enum MatchStatus {
-  UPCOMING
-  LIVE
-  COMPLETED
-  POSTPONED
-  CANCELLED
-}
-
-# Grows into the full Match Hub type (teams, competition, events, predictions)
-type Match {
-  id: ID!
-  status: MatchStatus!
-  minute: Int
-  home_score: Int
-  away_score: Int
-  start_time: String!
-}
-
 # Served over WebSocket (graphql-ws protocol) at /api/graphql; the access
 # token goes in the connection params as { authorization: "Bearer <token>" }
 type Subscription {
