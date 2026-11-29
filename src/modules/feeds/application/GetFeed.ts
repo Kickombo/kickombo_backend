@@ -19,6 +19,11 @@ export class GetFeed<K extends { id: string }, P extends { id: string }> {
     return this.build(pager, await this.query.feed(kind, viewerId, pager.after, pager.fetchSize), viewerId);
   }
 
+  async matchThread(matchId: string, viewerId: string | null, page: PageRequest): Promise<Page<FeedItem<K, P>>> {
+    const pager = new Pager(page);
+    return this.build(pager, await this.query.matchThread(matchId, viewerId, pager.after, pager.fetchSize), viewerId);
+  }
+
   async userKicks(userId: string, viewerId: string | null, page: PageRequest): Promise<Page<FeedItem<K, P>>> {
     const pager = new Pager(page);
     return this.build(pager, await this.query.userKicks(userId, viewerId, pager.after, pager.fetchSize), viewerId);

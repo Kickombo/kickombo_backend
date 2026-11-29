@@ -27,6 +27,8 @@ export const feedTypeDefs = /* GraphQL */ `
   extend type Query {
     "FOLLOWING and FOR_YOU need a signed-in user; LIVE doesn't"
     feed(kind: FeedKind!, first: Int, after: String): FeedPage!
+    "Every kick tagged to a match, replies included, newest first: the Match Hub's live thread"
+    matchThread(match_id: ID!, first: Int, after: String): FeedPage!
     "A person's kicks (no replies) and rekicks: the Kicks tab of a profile"
     userKicks(user_id: ID!, first: Int, after: String): FeedPage!
   }

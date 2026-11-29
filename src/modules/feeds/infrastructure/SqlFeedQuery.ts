@@ -22,6 +22,12 @@ export class SqlFeedQuery implements FeedQuery {
     return this.run(kind === "FOLLOWING" ? following : sql`${following} UNION ${this.favouriteTeams(viewerId)}`, after, take);
   }
 
+  matchThread(matchId: string, viewerId: string | null, after: CursorPosition | null, take: number): Promise<FeedEntry[]> {
+    const hidden = viewerId ? this.hidden(viewerId) : NOBODY;
+    return this.run(sql`SELECT k.id AS kick_id, NULL::text AS rekicked_by, k.created_at AS at, 'k:' || k.id AS entry_id
+      FROM kicks k WHERE k.match_id = ${matchId} AND k.deleted_at IS NULL AND k.author_id NOT IN ${hidden}`, after, take);
+  }
+
   userKicks(userId: string, viewerId: string | null, after: CursorPosition | null, take: number): Promise<FeedEntry[]> {
     // Visiting a profile ignores mutes but not blocks
     const blocked = viewerId ? this.blocked(viewerId) : NOBODY;

@@ -92,6 +92,14 @@ describe("feeds", () => {
     expect(lines((await userKicks("bly", null)).data.userKicks.items)).toEqual(["bly post"]);
   });
 
+  it("A match's thread: every kick on that match, replies included, muted and blocked people hidden", async () => {
+    const live = (await prisma.kick.findUniqueOrThrow({ where: { id: k["cyd live"] } })).match_id!;
+    const thread = (token: string | null) =>
+      server.gql(`query($m: ID!) { matchThread(match_id: $m) { ${ITEMS} } }`, { m: live }, token ?? undefined);
+    expect(lines((await thread(adaToken)).data.matchThread.items)).toEqual(["cyd live reply", "cyd live"]);
+    expect(lines((await thread(null)).data.matchThread.items)).toEqual(["mia live", "cyd live reply", "cyd live"]);
+  });
+
   it("pages without gaps or repeats, even when many kicks share one timestamp", async () => {
     for (let i = 0; i < 23; i++) await post(`bulk ${i}`, "bob", {}, i % 4 !== 0); // runs of identical times
     const all = (await feed("FOLLOWING", adaToken, 50)).data.feed.items.map((i: Item) => i.id);
