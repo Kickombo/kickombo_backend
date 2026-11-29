@@ -24,7 +24,7 @@ _2026-11-29._ Scope: feature 1 of [mvp-implementation-guide.md](../mvp-implement
 | 1 | 1 | This plan, rules 0003 (modules and decoupling), PACE=phase | Done |
 | 2 | 1 | Shared event bus port and in-memory adapter (`src/shared/events`) | Done |
 | 3 | 1 | ESLint module-boundary rule `kickombo/module-boundaries` (no deep imports into another module; no frameworks in domain, application or ports) | Done |
-| 4 | 1 | Test harness: Vitest, supertest, test database setup | To do |
+| 4 | 1 | Test harness: Vitest, supertest, `kickombo_test` created and migrated per run, `DatabaseCleaner`; tests for the event bus and the boundary rule | Done, 15 tests pass |
 | 5 | 2 | Accounts module skeleton, ports and adapters (Prisma repos, bcrypt, JWT signer) | To do |
 | 6 | 2 | Register and login in the module, issuing access + refresh tokens, under `/api/auth` | To do |
 | 7 | 2 | Refresh (rotation, reuse detection), logout, list and revoke sessions | To do |

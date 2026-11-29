@@ -33,5 +33,7 @@ Edit `src/prisma/schema/*.prisma`, then run `npm run migrate` (creates and appli
 |---|---|
 | `npm run db:reset` | Drops the local database, re-applies migrations and seeds (local only) |
 | `npm run studio` | Prisma Studio, to browse the database |
-| `npm run lint` | ESLint, including the no-hard-coded-text rule |
+| `npm test` | Vitest: creates and migrates `kickombo_test` (local Postgres must be running), then runs `test/**/*.test.ts` |
+| `npm run test:watch` | The same, rerunning on change |
+| `npm run lint` | ESLint, including the no-hard-coded-text and module-boundary rules |
 | `npm run build` | Production build into `build/` |

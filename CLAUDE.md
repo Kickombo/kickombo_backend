@@ -20,7 +20,8 @@ Twitter for sports (football first). Node.js, Express 5, Apollo Server (GraphQL)
 - After every pull: `npm run db:update` (applies new migrations, regenerates the Prisma client)
 - `npm run migrate`: create and apply a migration after a schema change, then generate the client
 - `npm run seed` / `npm run db:reset`: seed / reset and reseed (local databases only)
-- `npm run lint`: includes the message-vault rule (no hard-coded text)
+- `npm test`: Vitest against `kickombo_test` (created and migrated automatically; needs the local Postgres)
+- `npm run lint`: includes the message-vault rule (no hard-coded text) and the module-boundary rule
 
 All Prisma commands need `DATABASE_URL` (see `.env.example`). Details: README.md.
 
