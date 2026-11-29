@@ -20,7 +20,7 @@ export class PrismaAccountRepository implements AccountRepository {
       where: { id: { in: ids } },
       select: {
         id: true, username: true, display_name: true, verification: true, tier: true, premium_until: true,
-        credibility_score: true, profile: { select: { avatar_url: true } },
+        credibility_score: true, predictions_settled: true, profile: { select: { avatar_url: true } },
       },
     });
     return rows.map(({ profile, tier, premium_until, ...row }) => ({
