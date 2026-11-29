@@ -1,5 +1,5 @@
 import { PrismaClient } from "@/prisma/generated/client";
-import { Account, AccountWithPassword } from "../domain";
+import { Account, AccountSummary, AccountWithPassword, Membership } from "../domain";
 import { AccountRepository, CreateAccountData } from "../ports";
 import { ACCOUNT_SELECT } from "./accountSelect";
 
@@ -12,6 +12,29 @@ export class PrismaAccountRepository implements AccountRepository {
 
   findByEmail(email: string): Promise<Account | null> {
     return this.prisma.user.findUnique({ where: { email }, select: ACCOUNT_SELECT });
+  }
+
+  async summaries(ids: string[]): Promise<AccountSummary[]> {
+    if (!ids.length) return [];
+    const rows = await this.prisma.user.findMany({
+      where: { id: { in: ids } },
+      select: {
+        id: true, username: true, display_name: true, verification: true, tier: true, premium_until: true,
+        credibility_score: true, profile: { select: { avatar_url: true } },
+      },
+    });
+    return rows.map(({ profile, tier, premium_until, ...row }) => ({
+      ...row,
+      avatar_url: profile?.avatar_url ?? null,
+      is_verified: Membership.isVerified({ tier, premium_until, verification: row.verification }),
+      is_premium: Membership.isPremium({ tier, premium_until, verification: row.verification }),
+    }));
+  }
+
+  async idsByUsernames(usernames: string[]): Promise<Map<string, string>> {
+    if (!usernames.length) return new Map();
+    const rows = await this.prisma.user.findMany({ where: { username: { in: usernames } }, select: { id: true, username: true } });
+    return new Map(rows.map((row) => [row.username, row.id]));
   }
 
   async markEmailVerified(id: string): Promise<void> {

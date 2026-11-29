@@ -5,6 +5,7 @@ import { EventBus } from "@/shared/events";
 import { Mailer } from "@/shared/mail";
 import { Settings } from "@/shared/settings";
 import {
+  AccountDirectory,
   Authenticate,
   Authenticated,
   CodeMail,
@@ -54,6 +55,8 @@ export interface AccountsModule {
   requireAuth: AuthGuard["required"];
   /** The account behind an "Authorization: Bearer <token>" value (HTTP or WebSocket), or null */
   authenticateBearer(header: unknown): Promise<Authenticated | null>;
+  /** People lookups for other modules */
+  directory: Pick<AccountDirectory, "summaries" | "idsByUsernames">;
 }
 
 /** Composition root: the only place that knows which adapter backs which port */
@@ -96,5 +99,6 @@ export const createAccountsModule = (deps: AccountsDependencies): AccountsModule
     accountRouter: accountRoutes(new AccountController(new DeleteAccount(accounts, hasher, deps.eraser, deps.events)), guard),
     requireAuth: guard.required,
     authenticateBearer: (header) => authenticate.fromBearer(header),
+    directory: new AccountDirectory(accounts),
   };
 };
