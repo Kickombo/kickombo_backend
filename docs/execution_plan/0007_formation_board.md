@@ -23,5 +23,5 @@ _2026-11-29._ Scope: feature 8 of [mvp-implementation-guide.md](../mvp-implement
 | 1 | 1 Backend | `analysis` module: the formation board (version 1) and its rules, presets in settings; `postFormation` posts an ANALYSIS kick with its board, rejecting invalid boards | Done, tested (every rule, nothing saved on a refusal, presets from settings skip shapes that don't add up) |
 | 2 | 1 | Reading: `Kick.board` on every kick (batched), `formationPresets` with each shape's starting positions so web and mobile draw the same | Done, tested; checked the seeded Arsenal board through the API |
 | 3 | 1 | Frontend guide 0009 | Done |
-| 4 | 2 Frontend | The board on analysis kicks (feed, thread, profile Analysis tab), per the concept | To do |
-| 5 | 2 | Building one: the composer's Formation board tool, shape picker, drag players, label a player, pick a team, caption, post | To do |
+| 4 | 2 Frontend | The board on analysis kicks (feed, thread, profile Analysis tab), per the concept | Done; checked in the browser (the seeded Arsenal board and a new one, in the feed and the profile Analysis tab) |
+| 5 | 2 | Building one: the composer's Formation board tool, shape picker, drag players, label a player, pick a team, caption, post | Done; checked in the browser on web and phone widths (pick a shape, drag, name and number, duplicate number warning, club, caption, post). Found and fixed on the way: dialog headers let content show above them when scrolled (also in Edit profile) |
