@@ -19,7 +19,7 @@ The shared kernel (`src/errors`, `src/messages`, `src/http`, `src/shared`) may b
 
 ## Rules
 
-1. **Import another module only through its `index.ts`.** Never reach into `@/modules/<other>/...`. ESLint enforces this.
+1. **Import another module only through its `index.ts`.** Never reach into `@/modules/<other>/...`. ESLint (`kickombo/module-boundaries`, in `eslint/rules/`) enforces this and rule 3.
 2. **A module owns its tables.** Only its repositories read or write them. Never `include` another module's data through Prisma; ask that module's contract instead. Foreign keys between modules are tolerated for now and are the one thing to remove when a module moves out.
 3. **Use cases depend on ports, not adapters.** Prisma, Express, JWT and nodemailer appear only in `infrastructure/` and the transport folders. Dependencies are passed in through constructors in `module.ts`.
 4. **Side effects across modules go through events.** A module publishes facts (`AccountDeleted`, `EmailVerified`) on the `EventBus` port and others subscribe. Events are plain, serialisable data with ids, never Prisma objects, so they can travel over a broker later.
