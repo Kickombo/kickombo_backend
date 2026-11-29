@@ -12,4 +12,8 @@ export interface NotificationRepository {
   /** Marks every unread one read; returns how many */
   markAllRead(recipientId: string, at: Date): Promise<number>;
   removeForKick(kickId: string): Promise<void>;
+  /** Everything one person caused for the other, both ways */
+  removeBetween(a: string, b: string): Promise<void>;
+  /** Everything `actorId` caused for `recipientId` */
+  removeFrom(actorId: string, recipientId: string): Promise<void>;
 }

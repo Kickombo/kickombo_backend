@@ -17,6 +17,9 @@ export class RecordNotifications {
     }
     // A deleted kick takes its notifications with it (decision N5)
     events.subscribe("kicks.KickDeleted", ({ payload }) => this.notifications.removeForKick(payload.kick_id));
+    // A block clears what's between them; a mute clears what the muted person sent (decisions S1, S2)
+    events.subscribe("social.UserBlocked", ({ payload }) => this.notifications.removeBetween(payload.blocker_id, payload.blocked_id));
+    events.subscribe("social.UserMuted", ({ payload }) => this.notifications.removeFrom(payload.muted_id, payload.muter_id));
   }
 
   async handle(event: DomainEvent): Promise<void> {

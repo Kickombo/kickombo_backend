@@ -48,6 +48,14 @@ export class PrismaNotificationRepository implements NotificationRepository {
     await this.prisma.notification.deleteMany({ where: { kick_id: kickId } });
   }
 
+  async removeBetween(a: string, b: string): Promise<void> {
+    await this.prisma.notification.deleteMany({ where: { OR: [{ actor_id: a, recipient_id: b }, { actor_id: b, recipient_id: a }] } });
+  }
+
+  async removeFrom(actorId: string, recipientId: string): Promise<void> {
+    await this.prisma.notification.deleteMany({ where: { actor_id: actorId, recipient_id: recipientId } });
+  }
+
   private byEvent(eventId: string): Promise<NotificationView | null> {
     return this.prisma.notification.findUnique({ where: { event_id: eventId }, select: SELECT });
   }

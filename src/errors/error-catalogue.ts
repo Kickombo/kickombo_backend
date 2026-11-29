@@ -34,6 +34,8 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   [ErrorCode.KICK_OWN_HOT_TAKE]: 400,
 
   [ErrorCode.SOCIAL_CANNOT_FOLLOW_SELF]: 400,
+  [ErrorCode.SOCIAL_CANNOT_BLOCK_SELF]: 400,
+  [ErrorCode.SOCIAL_CANNOT_MUTE_SELF]: 400,
 
   [ErrorCode.MEDIA_NOT_FOUND]: 404,
   [ErrorCode.MEDIA_TYPE_NOT_ALLOWED]: 400,
