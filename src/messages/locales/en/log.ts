@@ -7,6 +7,7 @@ export const log = {
   SUBSCRIPTION_REFUSED: "Subscription connection refused: {reason}",
   EVENT_HANDLER_FAILED: "Event handler failed: {name}",
   CONFIG_MISSING: "Missing required environment variable {name}; see .env.example",
+  MAIL_LOGGED: "Email not sent (no SMTP configured) to {to}: {subject}",
 
   SEED_SKIPPED: "Database already has users; run `npm run db:reset` to reseed. Nothing changed.",
   SEED_STARTED: "Starting database seeding...",

@@ -32,7 +32,7 @@ _2026-11-29._ Scope: feature 1 of [mvp-implementation-guide.md](../mvp-implement
 | 6 | 2 | Register and login in the module, issuing access + refresh tokens, under `/api/auth`; app, GraphQL and WebSocket auth use the module; old `TokenService` and `MembershipService` removed | Done, tested; verified live with a seeded user |
 | 7 | 2 | Refresh (rotation, reuse detection), logout, list and revoke sessions | Done, tested; verified live. Shares one commit with task 6 (same controller and composition root) |
 | 8 | 2 | Frontend `AuthApi` follows the new paths and stores the refresh token; one shared `TokenRefresher` renews access tokens for REST, Apollo and the socket; sign-out revokes the session on the server; register asks for 8+ characters | Done; frontend build passes; verified in the browser (sign in, tokens stored, sign out revokes the session) |
-| 9 | 3 | Mailer port, nodemailer and development log adapters | To do |
+| 9 | 3 | Mailer port in `src/shared/mail` (any module may send email), SMTP and log adapters chosen by `MailerFactory`; email text in the vault (`mail` category) | Done, tested |
 | 10 | 3 | Email verification (send on register, verify, resend) | To do |
 | 11 | 3 | Password reset (forgot, reset, revoke sessions) | To do |
 | 12 | 4 | Account deletion (`DELETE /api/users/me`, `AccountDeleted` event) | To do |
