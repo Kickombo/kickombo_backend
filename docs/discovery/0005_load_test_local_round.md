@@ -29,11 +29,11 @@ Active people (or sign-ins per second) at each point. "Baseline" is the code as 
 | 2 | **Password hashing froze the server**: bcryptjs ran on the one thread serving everyone; 2 sign-ins/s took 93–97% of it | CPU profile | Fixed: hashing on worker threads; same hashes, no new package |
 | 3 | **Season rank ranked every user on every profile view** (164 ms each, growing with users) | Slow-query log, query plan | Fixed: 1 + the people with more points (ties still share a rank) |
 | 4 | **One Node process uses one CPU core** | CPU per process | Fixed: `WEB_CONCURRENCY` runs several processes per machine; background jobs run in one; `DATABASE_POOL_MAX` sets connections per process |
-| 5 | **For You gets slower as history grows**: it gathers every kick ever posted about your clubs' matches (3,656 for a fan of a club in the live match) and sorts them all to show 20 | Query plan; 13,672 slow feed queries | **To fix**: take the newest page from each part of the feed first, so the cost stays flat |
-| 6 | **Hot counters make posts queue**: a hashtag's count (and a kick's reply count) is updated inside the kick's save, so everyone using `#ARSCHE`, or replying to one viral kick, waits in line | 2,843 slow hashtag inserts; code | **To fix**: update counters after the save, briefly, not while it's held |
+| 5 | **For You gets slower as history grows**: it gathers every kick ever posted about your clubs' matches (3,656 for a fan of a club in the live match) and sorts them all to show 20 | Query plan; 13,672 slow feed queries | Fixed (`deeb5af`): each part of a feed (posts, rekicks, each favourite match) reads only its newest page through its index, then the parts merge. Same results; the fan above now reads 21 kicks instead of 3,656 (about 3 ms instead of 15–90 ms, one query on its own) |
+| 6 | **Hot counters make posts queue**: a hashtag's count (and a kick's reply count) is updated inside the kick's save, so everyone using `#ARSCHE`, or replying to one viral kick, waits in line | 2,843 slow hashtag inserts; code | Fixed (`1091e0c`): the busy counters are bumped as the save's last step, in a fixed order, so each is held for one statement; still one save, so counts never drift. **Also found a real failure**: two people replying to one kick while quoting another at the same moment deadlocked, and one post failed. A new test (20 crossed posts at once) failed on the old code and passes now |
 | 7 | **Memory pauses at the top end**: heap grows to 400–760 MB and the server stops 1–3 s to clean up | Server metrics at 1,600+ people | To watch in staging; several processes per machine share the load |
 
-With the fixes, **the database became the biggest user of CPU** (up to 2.6 cores), ahead of the API. Items 5 and 6 are the database's main costs, so they're the next fixes.
+With the fixes, **the database became the biggest user of CPU** (up to 2.6 cores), ahead of the API. Items 5 and 6 were the database's main costs; both are now fixed, waiting on the clean re-run to measure them.
 
 ## How far to trust these numbers
 
@@ -45,6 +45,6 @@ With the fixes, **the database became the biggest user of CPU** (up to 2.6 cores
 
 ## Next
 
-1. Fix 5 (feed) and 6 (counters), with tests.
+1. ~~Fix 5 (feed) and 6 (counters), with tests.~~ Done.
 2. A clean local check: Mac plugged in, kept awake (`caffeinate`), nothing else running.
 3. Then the staging round on the chosen host.
