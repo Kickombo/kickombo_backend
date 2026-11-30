@@ -46,6 +46,7 @@ describe("blocking", () => {
 
     expect((await act("bob", "follow", "ada")).errors?.[0]?.extensions.code).toBe("USER_NOT_FOUND");
     expect(await profile("bob", "ada")).toBeNull(); // the blocked person sees no profile
+    expect(await profile("ada", "bob")).toEqual({ blocked_by_viewer: true, muted_by_viewer: false, followed_by_viewer: false }); // S8
   });
 
   it("unblocks without bringing follows back", async () => {

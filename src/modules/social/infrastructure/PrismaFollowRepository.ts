@@ -43,6 +43,10 @@ export class PrismaFollowRepository implements FollowRepository {
     return count > 0;
   }
 
+  async blocked(blockerId: string, blockedId: string): Promise<boolean> {
+    return (await this.prisma.block.count({ where: { blocker_id: blockerId, blocked_id: blockedId } })) > 0;
+  }
+
   async mutes(muterId: string, mutedId: string): Promise<boolean> {
     return (await this.prisma.mute.count({ where: { muter_id: muterId, muted_id: mutedId } })) > 0;
   }

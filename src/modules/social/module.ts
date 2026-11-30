@@ -15,7 +15,7 @@ export interface SocialDependencies {
 /** What the rest of the app gets from the social module */
 export interface SocialModule {
   graphql: GraphQLModule;
-  /** For profiles: whether either person blocked the other */
+  /** For profiles: whether the person blocked the viewer (decision S8: who blocked still sees, to unblock) */
   visibility: { hidden(viewerId: string, userId: string): Promise<boolean> };
   /** For notifications: blocked either way, or the recipient muted the actor (decision N4) */
   silence: { silenced(recipientId: string, actorId: string): Promise<boolean> };
@@ -35,7 +35,7 @@ export const createSocialModule = (deps: SocialDependencies): SocialModule => {
         blocks
       ),
     },
-    visibility: { hidden: (viewerId, userId) => follows.blockedEitherWay(viewerId, userId) },
+    visibility: { hidden: (viewerId, userId) => follows.blocked(userId, viewerId) },
     silence: {
       silenced: async (recipientId, actorId) =>
         (await follows.blockedEitherWay(recipientId, actorId)) || (await follows.mutes(recipientId, actorId)),

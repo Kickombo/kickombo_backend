@@ -15,7 +15,7 @@ _2026-11-30._ Scope: feature 10 of [mvp-implementation-guide.md](../mvp-implemen
 | S5 | Admin surface | REST endpoints for now (list, action, dismiss, lift suspension), used by the admin portal later; no admin screens in this phase | Recommended, for review |
 | S6 | Rate limits | Per person (per address when signed out), all settings: sign-in 10 per 15 minutes; sign-up 5 per hour; password reset 5 per hour; kicks and replies 30 per hour; reactions 300 per hour; follows 100 per hour; reports 20 per day. Over the limit: `RATE_LIMITED` (429) with when to try again | Recommended, for review |
 | S7 | Where limits are counted | In Postgres (one small table of counters), so every server shares them with no new infrastructure; behind a port, so Redis can replace it later | Recommended, for review |
-| S8 | Seeing someone you blocked | Met while building: under R5 a blocked pair both see "this account doesn't exist", so there's nowhere to unblock from. Recommend the person who blocked still sees the profile header with "You blocked @name" and Unblock (no kicks); the blocked person still sees no such account. Amends R5 | Possible to decide |
+| S8 | Seeing someone you blocked | Met while building: under R5 a blocked pair both see "this account doesn't exist", so there's nowhere to unblock from. Recommend the person who blocked still sees the profile header with "You blocked @name" and Unblock (no kicks); the blocked person still sees no such account. Amends R5 | Decided by Possible 2026-11-30 |
 
 ## Groups and tasks
 
