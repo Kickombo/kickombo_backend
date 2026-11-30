@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { ApiResponse } from "@/http";
 import { SendEmailVerification, VerifyEmail } from "../application";
-import { BodyReader } from "./BodyReader";
+import { BodyReader } from "@/http";
 import { requestContext, signedIn } from "./requestFacts";
 
 /** REST transport for confirming the signed-in user's email */

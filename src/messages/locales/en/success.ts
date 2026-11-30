@@ -14,4 +14,9 @@ export const success = {
   UPLOAD_RECEIVED: "File received.",
   UPLOAD_CONFIRMED: "Your file is ready to post.",
   MATCH_SYNC_DONE: "Match sync finished.",
+  REPORT_RECEIVED: "Thanks. We'll review your report.",
+  REPORTS_RETRIEVED: "Reports loaded.",
+  REPORT_ACTIONED: "Report actioned.",
+  REPORT_DISMISSED: "Report dismissed.",
+  SUSPENSION_LIFTED: "Suspension lifted.",
 };

@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { ApiResponse } from "@/http";
 import { DeleteAccount } from "../application";
-import { BodyReader } from "./BodyReader";
+import { BodyReader } from "@/http";
 import { signedIn } from "./requestFacts";
 
 /** REST transport for the signed-in user's own account */

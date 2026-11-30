@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { ApiResponse } from "@/http";
 import { RequestPasswordReset, ResetPassword } from "../application";
-import { BodyReader } from "./BodyReader";
+import { BodyReader } from "@/http";
 import { requestContext } from "./requestFacts";
 
 /** REST transport for resetting a forgotten password */

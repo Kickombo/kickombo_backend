@@ -20,8 +20,9 @@ import { createFeedsModule } from "@/modules/feeds";
 import { PREDICTION_SETTINGS, createPredictionsModule } from "@/modules/predictions";
 import { ANALYSIS_SETTINGS, createAnalysisModule } from "@/modules/analysis";
 import { createNotificationsModule } from "@/modules/notifications";
+import { MODERATION_SETTINGS, createModerationModule } from "@/modules/moderation";
 import { MATCH_SETTINGS, MatchProviderConfig, createMatchesModule } from "@/modules/matches";
-import { admin } from "@/middlewares";
+import { admin, moderator } from "@/middlewares";
 import { buildSchema } from "@/graphql/schema";
 import { SubscriptionServer } from "@/graphql/subscription-server";
 import { ApolloServer } from "@apollo/server";
@@ -95,6 +96,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   catalogue.register(MATCH_SETTINGS);
   catalogue.register(PREDICTION_SETTINGS);
   catalogue.register(ANALYSIS_SETTINGS);
+  catalogue.register(MODERATION_SETTINGS);
   const accounts = createAccountsModule({
     prisma,
     events,
@@ -152,6 +154,20 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     kicks,
     matches: matches.clocks,
   });
+  const moderation = createModerationModule({
+    prisma,
+    settings,
+    events,
+    kicks,
+    people: accounts.directory,
+    enforcement: {
+      removeKick: (authorId, kickId) => kicks.remove(authorId, kickId),
+      suspend: (userId) => accounts.suspensions.suspend(userId),
+      lift: (userId) => accounts.suspensions.lift(userId),
+    },
+    signedIn: accounts.requireAuth,
+    reviewerGuards: [accounts.requireAuth, moderator],
+  });
 
   // Each module adds its GraphQL types here
   const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql, feeds.graphql, matches.graphql, predictions.graphql, analysis.graphql, notifications.graphql]);
@@ -161,6 +177,8 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   app.use("/api/media", media.apiRouter);
   if (media.fileRouter) app.use("/media-files", media.fileRouter);
   app.use("/api/admin/matches", matches.adminRouter);
+  app.use("/api/reports", moderation.reportRouter);
+  app.use("/api/admin/moderation", moderation.reviewRouter);
   app.use("/api/users", accounts.accountRouter);
   app.use("/api/users", userRoutes(accounts.requireAuth));
 

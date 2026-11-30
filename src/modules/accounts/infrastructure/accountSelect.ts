@@ -11,6 +11,7 @@ export const ACCOUNT_SELECT = {
   email_verified: true,
   credibility_score: true,
   prediction_points: true,
+  suspended_at: true,
   created_at: true,
   updated_at: true,
 } as const;

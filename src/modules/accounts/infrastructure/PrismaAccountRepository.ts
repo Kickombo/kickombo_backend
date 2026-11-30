@@ -37,6 +37,10 @@ export class PrismaAccountRepository implements AccountRepository {
     return new Map(rows.map((row) => [row.username, row.id]));
   }
 
+  async setSuspended(id: string, at: Date | null): Promise<boolean> {
+    return (await this.prisma.user.updateMany({ where: { id }, data: { suspended_at: at } })).count > 0;
+  }
+
   async markEmailVerified(id: string): Promise<void> {
     await this.prisma.user.update({ where: { id }, data: { email_verified: true } });
   }

@@ -35,6 +35,10 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
 
   [ErrorCode.SOCIAL_CANNOT_FOLLOW_SELF]: 400,
   [ErrorCode.SOCIAL_CANNOT_BLOCK_SELF]: 400,
+  [ErrorCode.ACCOUNT_SUSPENDED]: 403,
+  [ErrorCode.REPORT_SELF]: 400,
+  [ErrorCode.REPORT_NOT_FOUND]: 404,
+  [ErrorCode.REPORT_CLOSED]: 409,
   [ErrorCode.SOCIAL_CANNOT_MUTE_SELF]: 400,
 
   [ErrorCode.MEDIA_NOT_FOUND]: 404,

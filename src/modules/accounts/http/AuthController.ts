@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { ApiResponse } from "@/http";
 import { Membership } from "../domain";
 import { ListSessions, LogIn, RefreshSession, RegisterAccount, SignOutSession } from "../application";
-import { BodyReader } from "./BodyReader";
+import { BodyReader } from "@/http";
 import { requestContext, signedIn } from "./requestFacts";
 
 export interface AuthUseCases {

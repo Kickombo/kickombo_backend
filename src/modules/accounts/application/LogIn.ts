@@ -23,6 +23,8 @@ export class LogIn {
     const found = await this.accounts.findByEmailWithPassword(AccountRules.normaliseEmail(email));
     const matches = await this.hasher.verify(password, found?.password_hash ?? this.dummyHash);
     if (!found || !matches) throw new AppError(ErrorCode.AUTH_INVALID_CREDENTIALS);
+    // Only said after the right password, so it can't be used to probe accounts
+    if (found.suspended_at) throw new AppError(ErrorCode.ACCOUNT_SUSPENDED);
 
     const account = LogIn.withoutPassword(found);
     return { account, tokens: await this.issuer.open(account, context) };

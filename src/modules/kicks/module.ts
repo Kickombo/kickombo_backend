@@ -31,6 +31,8 @@ export interface KicksModule {
   postAnalysis(authorId: string, input: CreateKickInput): Promise<string>;
   /** For other features: the author removes a kick (soft delete) */
   remove(authorId: string, kickId: string): Promise<void>;
+  /** Who wrote a kick that still exists, or null (moderation checks reports and removes through `remove`) */
+  authorOf(kickId: string): Promise<string | null>;
 }
 
 export const createKicksModule = (deps: KicksDependencies): KicksModule => {
@@ -56,5 +58,9 @@ export const createKicksModule = (deps: KicksDependencies): KicksModule => {
     postPrediction: async (authorId, input) => (await create.execute(authorId, input, "PREDICTION")).id,
     postAnalysis: async (authorId, input) => (await create.execute(authorId, input, "ANALYSIS")).id,
     remove: (authorId, kickId) => remove.execute(authorId, kickId),
+    authorOf: async (kickId) => {
+      const kick = await kicks.findById(kickId);
+      return kick && !kick.deleted_at ? kick.author_id : null;
+    },
   };
 };

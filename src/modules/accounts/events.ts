@@ -5,6 +5,7 @@ declare module "@/shared/events" {
     "accounts.EmailVerified": { user_id: string };
     "accounts.PasswordReset": { user_id: string };
     "accounts.AccountDeleted": { user_id: string };
+    "accounts.AccountSuspended": { user_id: string };
   }
 }
 
