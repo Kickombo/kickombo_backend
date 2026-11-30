@@ -44,6 +44,12 @@ SELECT gen_random_uuid()::text, p.id,
        now() - (i % 90) * interval '1 day' - (i % 1440) * interval '1 minute', now()
 FROM generate_series(1, :posts) i JOIN p ON p.n = 1 + (i::bigint * 7919) % :people;
 
+-- One post in ten is about a match (spread over all of them), as on a matchday app; For you reads these
+UPDATE kicks x SET match_id = m.id
+FROM (SELECT id, row_number() OVER (ORDER BY id) - 1 AS j, count(*) OVER () AS c FROM matches) m
+WHERE x.content LIKE 'Load kick %' AND split_part(x.content, ' ', 3)::int % 10 = 0
+  AND m.j = (split_part(x.content, ' ', 3)::int / 10) % m.c;
+
 CREATE TEMP TABLE k AS SELECT id, row_number() OVER (ORDER BY created_at, id) AS n FROM kicks WHERE content LIKE 'Load kick %';
 CREATE UNIQUE INDEX ON k (n);
 
