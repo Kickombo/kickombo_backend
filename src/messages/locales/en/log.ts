@@ -13,6 +13,7 @@ export const log = {
   MATCH_SYNC_STARTED: "Match sync started",
   MATCH_SYNC_FAILED: "Match sync failed; retrying on the next tick",
   MEDIA_CLEANUP_STARTED: "Media clean-up started",
+  LOAD_METRICS: "Load metrics",
   MEDIA_CLEANUP_DONE: "Media clean-up run finished",
   MEDIA_CLEANUP_FAILED: "Media clean-up failed; retrying on the next run",
   PROVIDER_FAILED: "Match data provider refused {path}: {status}",

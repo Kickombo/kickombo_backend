@@ -15,3 +15,6 @@ src/prisma/generated
 
 # Local media uploads (development)
 /uploads
+
+# Load-test output (plan 0012)
+/load/results/
