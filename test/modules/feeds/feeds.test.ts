@@ -115,4 +115,28 @@ describe("feeds", () => {
     expect(new Set(paged).size).toBe(paged.length);
     expect(paged).toHaveLength(26);
   });
+
+  it("For you pages in order without gaps or repeats across follows and several favourite matches; a kick reached both ways shows once", async () => {
+    const team = (await prisma.teamUser.findFirstOrThrow({ where: { user_id: u.ada } })).team_id;
+    const matches = [await SocialGraph.match(), await SocialGraph.match()];
+    await prisma.match.updateMany({ where: { id: { in: matches.map((m) => m.id) } }, data: { home_team_id: team } });
+    for (let i = 0; i < 30; i++) {
+      // Bob (followed) posting on Ada's team's match is reached both by follow and by team
+      const author = i % 3 === 0 ? "bob" : "cyd";
+      await post(`team ${i}`, author, { match_id: matches[i % 2].id }, i % 5 !== 0);
+    }
+    const all = (await feed("FOR_YOU", adaToken, 100)).data.feed.items.map((i: Item) => i.id);
+
+    const paged: string[] = [];
+    let after: string | undefined;
+    do {
+      const page = (await feed("FOR_YOU", adaToken, 7, after)).data.feed;
+      paged.push(...page.items.map((i: Item) => i.id));
+      after = page.next_cursor ?? undefined;
+    } while (after);
+    expect(paged).toEqual(all);
+    expect(new Set(all).size).toBe(all.length);
+    // 4 from the shared fixtures (ada, bob, bob's rekick of cyd, cyd on ada's team) plus the 30
+    expect(all).toHaveLength(34);
+  });
 });
