@@ -118,6 +118,24 @@ describe("replies, quotes and threads", () => {
     expect((await thread(root.id)).data.thread.kick.counts).toMatchObject({ replies: 1, quotes: 1 });
   });
 
+  it("keeps every count exact when many people reply, quote and use the same hashtags at once", async () => {
+    const root = (await post({ content: "viral" })).data.createKick;
+    const other = (await post({ content: "other" }, bob)).data.createKick;
+    // Half reply to root quoting other, half reply to other quoting root: the shared rows in both orders
+    const saves = Array.from({ length: 20 }, (_, i) => {
+      const [parent, quoted] = i % 2 ? [root.id, other.id] : [other.id, root.id];
+      return post({ content: `#ARSCHE #derby take ${i}`, reply_to_id: parent, quoted_kick_id: quoted }, i % 3 ? ada : bob);
+    });
+    const results = await Promise.all(saves);
+    expect(results.filter((r) => r.errors)).toEqual([]);
+
+    expect((await thread(root.id)).data.thread.kick.counts).toMatchObject({ replies: 10, quotes: 10 });
+    expect((await thread(other.id)).data.thread.kick.counts).toMatchObject({ replies: 10, quotes: 10 });
+    const tags = await prisma.hashtag.findMany({ orderBy: { tag: "asc" }, select: { tag: true, kick_count: true } });
+    expect(tags).toEqual([{ tag: "arsche", kick_count: 20 }, { tag: "derby", kick_count: 20 }]);
+    expect(await prisma.kickHashtag.count()).toBe(40);
+  });
+
   it("shows ancestors oldest first and pages replies without gaps or repeats", async () => {
     const root = (await post({ content: "root" })).data.createKick;
     const mid = (await post({ content: "mid", reply_to_id: root.id }, bob)).data.createKick;
