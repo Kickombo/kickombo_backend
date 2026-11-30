@@ -1,6 +1,6 @@
 import { intSetting, Setting } from "@/shared/settings";
 
-export type RateAction = "login" | "signup" | "password_reset" | "kick" | "reaction" | "follow" | "report";
+export type RateAction = "login" | "signup" | "password_reset" | "kick" | "reaction" | "follow" | "report" | "views";
 
 export interface RateRule {
   max: Setting<number>;
@@ -21,6 +21,7 @@ export const RATE_RULES: Record<RateAction, RateRule> = {
   reaction: rule("reaction", 300, 60 * 60, "reactions per person"),
   follow: rule("follow", 100, 60 * 60, "follows per person"),
   report: rule("report", 20, 24 * 60 * 60, "reports per person"),
+  views: rule("views", 240, 60 * 60, "view batches per person"),
 };
 
 export const RATE_LIMIT_SETTINGS = Object.values(RATE_RULES).flatMap((r) => [r.max, r.windowSeconds]);

@@ -2,7 +2,7 @@
 // Shared by every server; old windows are cleared as new ones are counted.
 
 model RateLimitCounter {
-  key          String   // e.g. "kicks:<user id>" or "login:<address>"
+  key          String // e.g. "kicks:<user id>" or "login:<address>"
   window_start DateTime @map("window_start")
   hits         Int      @default(0)
 

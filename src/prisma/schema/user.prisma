@@ -30,6 +30,7 @@ model User {
   media               Media[]            @relation("UserMedia")
   rekicks             Rekick[]           @relation("UserRekicks")
   reactions           Reaction[]         @relation("UserReactions")
+  kick_views          KickView[]         @relation("UserKickViews")
   predictions         Prediction[]       @relation("UserPredictions")
   favorite_teams      TeamUser[]         @relation("UserFavoriteTeams")
   following           Follow[]           @relation("Follower")

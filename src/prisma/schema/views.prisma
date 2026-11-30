@@ -1,0 +1,14 @@
+// Who saw a kick on which day, only to count each person once a day (views feature).
+// Rows older than two days are cleared; the total stays in kicks.view_count.
+
+model KickView {
+  kick_id   String   @map("kick_id")
+  kick      Kick     @relation("KickViews", fields: [kick_id], references: [id], onDelete: Cascade)
+  viewer_id String   @map("viewer_id")
+  viewer    User     @relation("UserKickViews", fields: [viewer_id], references: [id], onDelete: Cascade)
+  day       DateTime @db.Date
+
+  @@id([kick_id, viewer_id, day])
+  @@index([day])
+  @@map("kick_views")
+}

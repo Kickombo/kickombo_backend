@@ -18,6 +18,8 @@ model Kick {
   rekick_count   Int            @default(0) @map("rekick_count")
   quote_count    Int            @default(0) @map("quote_count")
   reaction_count Int            @default(0) @map("reaction_count")
+  // Owned by the views feature: people who saw it, once per person per day
+  view_count     Int            @default(0) @map("view_count")
   deleted_at     DateTime?      @map("deleted_at") // soft delete keeps reply threads intact
   created_at     DateTime       @default(now()) @map("created_at")
   updated_at     DateTime       @updatedAt @map("updated_at")
@@ -25,6 +27,7 @@ model Kick {
   hashtags       KickHashtag[]  @relation("KickHashtags")
   rekicks        Rekick[]       @relation("KickRekicks")
   reactions      Reaction[]     @relation("KickReactions")
+  views          KickView[]     @relation("KickViews")
   prediction     Prediction?    @relation("KickPrediction")
   analysis_board AnalysisBoard? @relation("KickBoard")
   notifications  Notification[] @relation("KickNotifications")

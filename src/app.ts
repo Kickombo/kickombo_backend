@@ -21,6 +21,7 @@ import { PREDICTION_SETTINGS, createPredictionsModule } from "@/modules/predicti
 import { ANALYSIS_SETTINGS, createAnalysisModule } from "@/modules/analysis";
 import { createNotificationsModule } from "@/modules/notifications";
 import { MODERATION_SETTINGS, createModerationModule } from "@/modules/moderation";
+import { VIEW_SETTINGS, createViewsModule } from "@/modules/views";
 import { MATCH_SETTINGS, MatchProviderConfig, createMatchesModule } from "@/modules/matches";
 import { admin, moderator } from "@/middlewares";
 import { buildSchema } from "@/graphql/schema";
@@ -102,6 +103,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   catalogue.register(ANALYSIS_SETTINGS);
   catalogue.register(MODERATION_SETTINGS);
   catalogue.register(RATE_LIMIT_SETTINGS);
+  catalogue.register(VIEW_SETTINGS);
   const throttle = overrides.throttle ?? new SettingsThrottle(new PostgresCounterStore(prisma), settings);
   const accounts = createAccountsModule({
     throttle,
@@ -162,6 +164,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     kicks,
     matches: matches.clocks,
   });
+  const views = createViewsModule({ prisma, settings, throttle });
   const moderation = createModerationModule({
     throttle,
     prisma,
@@ -179,7 +182,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   });
 
   // Each module adds its GraphQL types here
-  const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql, feeds.graphql, matches.graphql, predictions.graphql, analysis.graphql, notifications.graphql]);
+  const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql, feeds.graphql, matches.graphql, predictions.graphql, analysis.graphql, notifications.graphql, views.graphql]);
 
 
   app.use("/api/auth", accounts.authRouter);
