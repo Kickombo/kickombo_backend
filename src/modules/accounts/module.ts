@@ -40,6 +40,7 @@ import {
 import { AccountController, AuthController, AuthGuard, EmailController, PasswordController, accountRoutes, authRoutes } from "./http";
 import { AccountEraser, Clock, ProfileImages, ProfileVisibility, TeamCatalog } from "./ports";
 import { accountResolvers, accountTypeDefs } from "./graphql";
+import { Throttle } from "@/shared/ratelimit";
 
 export interface AccountsDependencies {
   prisma: PrismaClient;
@@ -51,6 +52,7 @@ export interface AccountsDependencies {
   accessTokenSecret: string;
   passwordHashCost?: number;
   settings: Settings;
+  throttle: Throttle;
   clock?: Clock;
 }
 
@@ -108,7 +110,7 @@ export const createAccountsModule = (deps: AccountsDependencies): AccountsModule
   );
 
   return {
-    authRouter: authRoutes({ auth, email, password }, guard),
+    authRouter: authRoutes({ auth, email, password }, guard, deps.throttle),
     accountRouter: accountRoutes(new AccountController(new DeleteAccount(accounts, hasher, deps.eraser, deps.events)), guard),
     requireAuth: guard.required,
     authenticateBearer: (header) => authenticate.fromBearer(header),

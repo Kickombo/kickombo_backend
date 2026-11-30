@@ -19,6 +19,8 @@ export const env: Env = {
   // Run the match sync inside the API (development); otherwise run `npm run worker:matches`
   MATCH_SYNC_IN_PROCESS: process.env.MATCH_SYNC_IN_PROCESS === "true",
   // Events cross processes (API and worker) through Postgres; tests use one process
+  // How many proxies sit in front of the API (e.g. 1 behind the host's load balancer), so rate limits see each visitor's own address
+  TRUST_PROXY: Number(process.env.TRUST_PROXY) || 0,
   EVENT_BUS: process.env.EVENT_BUS === "memory" ? "memory" : "postgres",
   MATCH_PROVIDER: process.env.MATCH_PROVIDER === "api-football" ? "api-football" : "demo",
   API_FOOTBALL_KEY: process.env.API_FOOTBALL_KEY || "",

@@ -4,6 +4,7 @@ import { Settings } from "@/shared/settings";
 import { REPORT_REASONS, ReportReason, ReportView } from "../domain";
 import { KickAuthors, People, ReportRepository } from "../ports";
 import { ModerationSettings } from "./moderationSettings";
+import { Throttle } from "@/shared/ratelimit";
 
 export interface ReportInput {
   kick_id?: string | null;
@@ -19,10 +20,12 @@ export class FileReport {
     private kicks: KickAuthors,
     private people: People,
     private settings: Settings,
-    private events: EventBus
+    private events: EventBus,
+    private throttle: Throttle
   ) {}
 
   async execute(reporterId: string, input: ReportInput): Promise<ReportView> {
+    await this.throttle.check("report", reporterId);
     const details = input.details?.trim() || null;
     await this.validate(input, details);
 

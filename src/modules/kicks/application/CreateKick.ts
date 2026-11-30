@@ -4,6 +4,7 @@ import { Settings } from "@/shared/settings";
 import { ContentParser, Kick, KickType } from "../domain";
 import { KickMedia, KickRepository, MatchLookup, People } from "../ports";
 import { KickSettings } from "./kickSettings";
+import { Throttle } from "@/shared/ratelimit";
 
 export interface CreateKickInput {
   content?: string | null;
@@ -22,11 +23,14 @@ export class CreateKick {
     private people: People,
     private settings: Settings,
     private events: EventBus,
+    private throttle: Throttle,
     private now: () => Date = () => new Date()
   ) {}
 
   /** `type` is set by other features (PREDICTION from predictions, ANALYSIS from analysis), never by the client */
   async execute(authorId: string, input: CreateKickInput, type: KickType = "STANDARD"): Promise<Kick> {
+    // Every kick counts: posts, replies, quotes, shared picks and boards (decision S6)
+    await this.throttle.check("kick", authorId);
     const content = (input.content ?? "").trim();
     const mediaIds = input.media_ids ?? [];
     const maxLength = await this.settings.get(KickSettings.maxLength);

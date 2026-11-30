@@ -33,6 +33,7 @@ import { ApiResponse, currentLocale, localeMiddleware } from "@/http";
 import { GraphQLErrorFormatter } from "@/graphql/GraphQLErrorFormatter";
 import { expressMiddleware } from '@as-integrations/express5';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer'
+import { PostgresCounterStore, RATE_LIMIT_SETTINGS, SettingsThrottle, Throttle } from "@/shared/ratelimit";
 
 const GRAPHQL_PATH = "/api/graphql";
 
@@ -43,6 +44,7 @@ export interface ServerOverrides {
   settings?: Settings; // tests pin settings
   mediaStorage?: MediaStorageConfig; // tests use a temporary folder
   matchProvider?: MatchProviderConfig; // tests use a fake provider
+  throttle?: Throttle; // tests that aren't about limits switch them off
 }
 
 // Development keeps files on disk; hosting uses an S3-compatible store (R2)
@@ -63,6 +65,8 @@ const mediaStorageFromEnv = (): MediaStorageConfig =>
 const startServer = async (overrides: ServerOverrides = {}) => {
   // 2
   const app = express();
+  // Behind a proxy, req.ip is the visitor's address only if we trust that many hops (rate limits per address)
+  if (env.TRUST_PROXY) app.set("trust proxy", env.TRUST_PROXY);
 
   app.use(localeMiddleware);
   app.use(express.json());
@@ -97,7 +101,10 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   catalogue.register(PREDICTION_SETTINGS);
   catalogue.register(ANALYSIS_SETTINGS);
   catalogue.register(MODERATION_SETTINGS);
+  catalogue.register(RATE_LIMIT_SETTINGS);
+  const throttle = overrides.throttle ?? new SettingsThrottle(new PostgresCounterStore(prisma), settings);
   const accounts = createAccountsModule({
+    throttle,
     prisma,
     events,
     mailer,
@@ -122,6 +129,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   });
 
   const kicks = createKicksModule({
+    throttle,
     prisma,
     events,
     settings,
@@ -131,7 +139,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     hub,
   });
 
-  const social = createSocialModule({ prisma, events, people: accounts.directory });
+  const social = createSocialModule({ prisma, events, people: accounts.directory, throttle });
   const feeds = createFeedsModule({ prisma, kicks, people: accounts.directory });
   const matches = createMatchesModule({
     prisma,
@@ -155,6 +163,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     matches: matches.clocks,
   });
   const moderation = createModerationModule({
+    throttle,
     prisma,
     settings,
     events,

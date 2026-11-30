@@ -5,11 +5,13 @@ import { BlockUsers, FollowUsers, ListFollows } from "./application";
 import { socialResolvers, socialTypeDefs } from "./graphql";
 import { PrismaBlockRepository, PrismaFollowRepository } from "./infrastructure";
 import { People } from "./ports";
+import { Throttle } from "@/shared/ratelimit";
 
 export interface SocialDependencies {
   prisma: PrismaClient;
   events: EventBus;
   people: People;
+  throttle: Throttle;
 }
 
 /** What the rest of the app gets from the social module */
@@ -28,7 +30,7 @@ export const createSocialModule = (deps: SocialDependencies): SocialModule => {
     graphql: {
       typeDefs: socialTypeDefs,
       resolvers: socialResolvers(
-        new FollowUsers(follows, deps.people, deps.events),
+        new FollowUsers(follows, deps.people, deps.events, deps.throttle),
         new ListFollows(follows, deps.people),
         follows,
         new BlockUsers(blocks, deps.people, deps.events),
