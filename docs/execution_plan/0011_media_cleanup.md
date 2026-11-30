@@ -20,6 +20,6 @@ Deleting an account removes its media rows at once (database cascade) but never 
 
 | # | Group | Task | Status |
 |---|---|---|---|
-| 1 | 1 Backend | Media rows outlive their account or kick (C3), with a migration | To do |
-| 2 | 1 | The clean-up: finds files nothing uses (C1), never one in use as an avatar, banner or on a live kick; removes the file, then the row; a failed removal is retried next run | To do |
-| 3 | 1 | Runs hourly by one server at a time, plus an admin "run now" (C2) | To do |
+| 1 | 1 Backend | Media rows outlive their account or kick (C3), with a migration | Done, tested (a deleted account's files, posted ones included, are removed at the next run) |
+| 2 | 1 | The clean-up: finds files nothing uses (C1), never one in use as an avatar, banner or on a live kick; removes the file, then the row; a failed removal is retried next run | Done, tested (each mark, removal from storage and table, a current avatar never removed even if marked by mistake, a failed removal retried an hour later). Built as a removal time on each file, set when its use changes, so a run only reads what's due |
+| 3 | 1 | Runs hourly by one server at a time, plus an admin "run now" (C2) | Done, tested (two runs at once take different files; admin-only "run now" at `POST /api/admin/media/cleanup`). On by default; `MEDIA_CLEANUP_IN_PROCESS=false` switches it off |
