@@ -26,6 +26,6 @@ _2026-11-30._ Asked by Possible before choosing a backend host: how many people 
 |---|---|---|---|
 | 1 | 1 Set-up | `kickombo_load` database, migrated, with a data generator for L3 and the L5 settings | Done (20,007 people, 300,007 follows, 200,008 kicks, 360,006 reactions; about 70 s to generate). Found on the way: **the production build didn't start** (an import of Node's `http` was rewritten to our own `src/http` folder); fixed |
 | 2 | 1 | Measuring the server under load: how busy Node is (event loop delay), database connections in use and waiting, memory | Done: `LOAD_METRICS=true` logs Node's event-loop delay, memory and connections every 5 s; `load/watch-db.sh` records database connections |
-| 3 | 2 Scripts | k6 scripts for the four journeys and the mix, ramping in steps | Done; each smoke-tested against the production build (all checks pass) |
+| 3 | 2 Scripts | k6 scripts for the four journeys and the mix, ramping in steps | The four journeys done, each smoke-tested against the production build (all checks pass). The mixed run is still to write; it comes with group 3 |
 | 4 | 3 Run | Run each journey to its limit; find what gives out first; fix what's in the code and run again | To do |
 | 5 | 3 | Report: the numbers, the bottlenecks, the fixes, and what to check in the staging round | To do |
