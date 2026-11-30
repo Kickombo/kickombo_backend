@@ -14,7 +14,7 @@ _2026-11-30._ Scope: brought forward by Possible on 2026-11-29 ([mvp-implementat
 
 | # | Decision | Recommendation | Status |
 |---|---|---|---|
-| V1 | What's a view | A kick at least half on screen for one second, anywhere it shows (feeds, threads, profiles, the Match Hub, notifications). Once per person per kick per day (Lagos day, the setting predictions already use). Your own views of your kicks don't count | Recommended, for review |
+| V1 | What's a view | A kick at least half on screen for one second, anywhere it shows (feeds, threads, profiles, the Match Hub, notifications). Once per person per kick per day (the Lagos day; its own setting, `views.time_zone`). Your own views of your kicks don't count | Recommended, for review |
 | V2 | Who sees counts | Everyone, on every kick, compact (1.2K), in the concept's place between like and share. A kick with no views shows the icon alone | Recommended, for review |
 | V3 | Sending | The app sends what was seen every 10 seconds and when leaving the page, up to 50 kicks at a time. Each person can send 240 batches an hour (a setting), so a script can't pump counts | Recommended, for review |
 
