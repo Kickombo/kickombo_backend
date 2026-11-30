@@ -17,6 +17,7 @@ import {
   OneTimeCodes,
   ReadProfile,
   RefreshSession,
+  ReadOwnAccount,
   RegisterAccount,
   RequestPasswordReset,
   ResetPassword,
@@ -113,7 +114,10 @@ export const createAccountsModule = (deps: AccountsDependencies): AccountsModule
 
   return {
     authRouter: authRoutes({ auth, email, password }, guard, deps.throttle),
-    accountRouter: accountRoutes(new AccountController(new DeleteAccount(accounts, hasher, deps.eraser, deps.events)), guard),
+    accountRouter: accountRoutes(
+      new AccountController(new DeleteAccount(accounts, hasher, deps.eraser, deps.events), new ReadOwnAccount(accounts)),
+      guard
+    ),
     requireAuth: guard.required,
     authenticateBearer: (header) => authenticate.fromBearer(header),
     directory: new AccountDirectory(accounts),

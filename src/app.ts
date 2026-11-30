@@ -3,7 +3,6 @@ import express from "express";
 import { env } from "./config";
 import { matchProviderFromEnv } from "@/config/matchProvider";
 import { createServer } from "http";
-import { userRoutes } from "@/routes";
 import prisma from "@/prisma/client";
 import { log } from "@/services/logger";
 import { EventBusFactory } from "@/shared/events";
@@ -198,7 +197,6 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   app.use("/api/reports", moderation.reportRouter);
   app.use("/api/admin/moderation", moderation.reviewRouter);
   app.use("/api/users", accounts.accountRouter);
-  app.use("/api/users", userRoutes(accounts.requireAuth));
 
   swaggerDocs(app, Number(port));
 
