@@ -2,7 +2,7 @@ import cors from "cors";
 import express from "express";
 import { env } from "./config";
 import { matchProviderFromEnv } from "@/config/matchProvider";
-import { createServer } from "http";
+import { createServer } from "node:http";
 import prisma from "@/prisma/client";
 import { log } from "@/services/logger";
 import { EventBusFactory } from "@/shared/events";
