@@ -13,7 +13,7 @@ Deleting an account removes its media rows at once (database cascade) but never 
 | # | Decision | Recommendation | Status |
 |---|---|---|---|
 | C1 | What's removed, and when | An upload never finished: after 1 day. Finished but never used (never posted, a replaced avatar or banner): after 7 days. A deleted kick's files: 30 days after the kick was deleted, so moderators can still see what was posted. A deleted account's files: at the next run. All ages are settings | Recommended, for review |
-| C2 | How it runs | Every hour inside the API, by one server at a time (a database lock), a limited number of files per run so it never slows the app; an admin can also run it now. The interval and batch size are settings | Recommended, for review |
+| C2 | How it runs | Every hour inside the API; each server claims its own batch of files, so several servers never handle the same file. A limited number of files per run so it never slows the app; an admin can also run it now. The interval and batch size are settings | Recommended, for review |
 | C3 | Deleted accounts | Media rows outlive their account or kick briefly (links emptied), so the job can remove the files; a schema change. Without it, a deleted account's photos and videos stay in storage forever | Recommended, for review |
 
 ## Groups and tasks
