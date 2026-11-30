@@ -17,6 +17,11 @@ export function setup() {
 }
 
 export default function ({ people }) {
+  browseOnce(people);
+}
+
+/** One round of browsing; the mixed run reuses it */
+export function browseOnce(people) {
   const me = people[(exec.vu.idInTest - 1) % people.length];
   const feed = gql(me.token, 'feed_for_you', `query { feed(kind: FOR_YOU, first: 20) { items { id kick { ${KICK_FIELDS} } } next_cursor } }`);
   sleep(think(2, 5));

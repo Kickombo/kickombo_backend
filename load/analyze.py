@@ -6,6 +6,7 @@ Shows, per window: active virtual users, requests per second, response times (p5
 the share that failed, and live-delivery time for the Match Hub test. Marks SLOW and BROKEN (decision L2).
 """
 import json
+import re
 import sys
 from collections import defaultdict
 from datetime import datetime
@@ -27,7 +28,9 @@ def main(path, window=30):
             if row.get("type") != "Point":
                 continue
             data = row["data"]
-            t = datetime.fromisoformat(data["time"].replace("Z", "+00:00")).timestamp()
+            # k6 writes 1-9 digit fractions; older Python reads exactly 6
+            stamp = re.sub(r"\.(\d+)", lambda m: "." + m.group(1)[:6].ljust(6, "0"), data["time"].replace("Z", "+00:00"))
+            t = datetime.fromisoformat(stamp).timestamp()
             start = t if start is None else min(start, t)
             b = buckets[int(t // window)]
             metric, value, tags = row["metric"], data["value"], data.get("tags") or {}

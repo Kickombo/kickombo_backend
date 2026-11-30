@@ -17,6 +17,11 @@ export function setup() {
 }
 
 export default function ({ people }) {
+  writeOnce(people);
+}
+
+/** One round of posting and reacting; the mixed run reuses it */
+export function writeOnce(people) {
   const me = people[(exec.vu.idInTest - 1) % people.length];
   const posted = gql(me.token, 'create_kick', `mutation($c: String!) { createKick(input: { content: $c }) { id } }`,
     { c: `Load test kick from @load${me.n} #loadtest ${exec.scenario.iterationInTest}` });
