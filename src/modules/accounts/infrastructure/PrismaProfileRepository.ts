@@ -56,6 +56,16 @@ export class PrismaProfileRepository implements ProfileRepository {
     });
   }
 
+  async imagesInUse(urls: string[]): Promise<Set<string>> {
+    if (!urls.length) return new Set();
+    const rows = await this.prisma.profile.findMany({
+      where: { OR: [{ avatar_url: { in: urls } }, { cover_url: { in: urls } }] },
+      select: { avatar_url: true, cover_url: true },
+    });
+    const wanted = new Set(urls);
+    return new Set(rows.flatMap((r) => [r.avatar_url, r.cover_url]).filter((u): u is string => !!u && wanted.has(u)));
+  }
+
   async setImage(userId: string, field: "avatar_url" | "cover_url", url: string): Promise<void> {
     await this.prisma.profile.upsert({ where: { user_id: userId }, create: { user_id: userId, [field]: url }, update: { [field]: url } });
   }

@@ -1,2 +1,3 @@
+export { AdminCleanUpController } from "./AdminCleanUpController";
 export { MediaController } from "./MediaController";
-export { mediaRoutes, localFileRoutes } from "./mediaRoutes";
+export { adminMediaRoutes, mediaRoutes, localFileRoutes } from "./mediaRoutes";

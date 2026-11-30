@@ -7,4 +7,6 @@ process.env.NODE_ENV = "test";
 process.env.BCRYPT_COST = "4";
 // One process in tests: events stay in memory and handlers finish before publish returns
 process.env.EVENT_BUS = "memory";
+// Tests run the media clean-up themselves
+process.env.MEDIA_CLEANUP_IN_PROCESS = "false";
 process.env.JWT_ACCESS_TOKEN_SECRET ??= "test-access-secret";

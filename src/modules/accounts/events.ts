@@ -6,6 +6,7 @@ declare module "@/shared/events" {
     "accounts.PasswordReset": { user_id: string };
     "accounts.AccountDeleted": { user_id: string };
     "accounts.AccountSuspended": { user_id: string };
+    "accounts.ProfileImageReplaced": { user_id: string; previous_url: string };
   }
 }
 

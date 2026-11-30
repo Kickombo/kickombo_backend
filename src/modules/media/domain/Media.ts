@@ -5,7 +5,8 @@ export type MediaStatus = "PENDING" | "READY" | "FAILED";
 /** An uploaded file, before or after it is attached to a kick */
 export interface Media {
   id: string;
-  uploader_id: string;
+  // Empty once the account is deleted; the clean-up job then removes the file (plan 0011)
+  uploader_id: string | null;
   kick_id: string | null;
   kind: MediaKind;
   status: MediaStatus;

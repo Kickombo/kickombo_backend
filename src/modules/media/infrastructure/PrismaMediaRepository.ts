@@ -1,6 +1,6 @@
 import { PrismaClient } from "@/prisma/generated/client";
 import { Media } from "../domain";
-import { CreateMediaData, MediaRepository } from "../ports";
+import { CreateMediaData, DueFile, MediaRepository } from "../ports";
 
 // Thrown inside the transaction to roll it back when a file was taken meanwhile
 class AlreadyTaken extends Error {}
@@ -47,14 +47,14 @@ export class PrismaMediaRepository implements MediaRepository {
     return rows.map(toMedia);
   }
 
-  async setStatus(id: string, status: "READY" | "FAILED"): Promise<void> {
-    await this.prisma.media.update({ where: { id }, data: { status } });
+  async setStatus(id: string, status: "READY" | "FAILED", deleteAfter: Date): Promise<void> {
+    await this.prisma.media.update({ where: { id }, data: { status, delete_after: deleteAfter } });
   }
 
   async attach(kickId: string, ids: string[]): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
       for (const [position, id] of ids.entries()) {
-        const { count } = await tx.media.updateMany({ where: { id, kick_id: null, status: "READY" }, data: { kick_id: kickId, position } });
+        const { count } = await tx.media.updateMany({ where: { id, kick_id: null, status: "READY" }, data: { kick_id: kickId, position, delete_after: null } });
         if (count !== 1) throw new AlreadyTaken();
       }
       return true;
@@ -62,5 +62,35 @@ export class PrismaMediaRepository implements MediaRepository {
       if (error instanceof AlreadyTaken) return false;
       throw error;
     });
+  }
+
+  async markById(id: string, deleteAfter: Date | null): Promise<void> {
+    await this.prisma.media.updateMany({ where: { id }, data: { delete_after: deleteAfter } });
+  }
+
+  async markByUrl(uploaderId: string, url: string, deleteAfter: Date): Promise<void> {
+    await this.prisma.media.updateMany({ where: { uploader_id: uploaderId, url, kick_id: null }, data: { delete_after: deleteAfter } });
+  }
+
+  async markForKick(kickId: string, deleteAfter: Date): Promise<void> {
+    await this.prisma.media.updateMany({ where: { kick_id: kickId }, data: { delete_after: deleteAfter } });
+  }
+
+  claimDue(now: Date, holdUntil: Date, take: number): Promise<DueFile[]> {
+    // SKIP LOCKED: two servers running at once take different files
+    return this.prisma.$queryRaw<DueFile[]>`
+      UPDATE media SET delete_after = ${holdUntil}
+      WHERE id IN (
+        SELECT id FROM media
+        WHERE delete_after <= ${now} OR (uploader_id IS NULL AND (delete_after IS NULL OR delete_after <= ${now}))
+        ORDER BY delete_after NULLS FIRST
+        LIMIT ${take}
+        FOR UPDATE SKIP LOCKED
+      )
+      RETURNING id, storage_key, url, status::text AS status, kick_id`;
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.prisma.media.deleteMany({ where: { id } });
   }
 }

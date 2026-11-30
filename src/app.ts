@@ -128,7 +128,12 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     settings,
     storage: overrides.mediaStorage ?? mediaStorageFromEnv(),
     requireAuth: accounts.requireAuth,
+    events,
+    log,
+    profileImageUse: { inUse: (urls) => accounts.profileImagesInUse(urls) },
+    adminGuards: [accounts.requireAuth, admin],
   });
+  if (env.MEDIA_CLEANUP_IN_PROCESS) media.cleanUpScheduler.start();
 
   const kicks = createKicksModule({
     throttle,
@@ -188,6 +193,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   app.use("/api/auth", accounts.authRouter);
   app.use("/api/media", media.apiRouter);
   if (media.fileRouter) app.use("/media-files", media.fileRouter);
+  app.use("/api/admin/media", media.adminRouter);
   app.use("/api/admin/matches", matches.adminRouter);
   app.use("/api/reports", moderation.reportRouter);
   app.use("/api/admin/moderation", moderation.reviewRouter);
