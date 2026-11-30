@@ -24,4 +24,4 @@ _2026-11-30._ Scope: brought forward by Possible on 2026-11-29 ([mvp-implementat
 |---|---|---|---|
 | 1 | 1 Backend | `views` module: `recordViews`, once per person per kick per day, own and deleted kicks skipped, rate limited; `Kick.view_count`; migration | Done, tested (once per person per Lagos day, not the author, not deleted kicks, batch size and rate limit, old daily rows cleared with totals kept) |
 | 2 | 1 | Frontend guide 0012 | Done |
-| 3 | 2 Frontend | Count on screen (half visible, one second), batch and send; the views count in the action row | To do |
+| 3 | 2 Frontend | Count on screen (half visible, one second), batch and send; the views count in the action row | Done; checked in the browser (only the kick on screen counted, a kick shown twice counted once, Ada's own kicks not counted, the count shown after reload) |
