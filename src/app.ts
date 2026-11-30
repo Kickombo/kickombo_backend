@@ -132,7 +132,9 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     profileImageUse: { inUse: (urls) => accounts.profileImagesInUse(urls) },
     adminGuards: [accounts.requireAuth, admin],
   });
-  if (env.MEDIA_CLEANUP_IN_PROCESS) media.cleanUpScheduler.start();
+  // With several processes (WEB_CONCURRENCY), background jobs run in the first one only
+  const leadsJobs = (process.env.KICKOMBO_WORKER ?? "1") === "1";
+  if (env.MEDIA_CLEANUP_IN_PROCESS && leadsJobs) media.cleanUpScheduler.start();
 
   const kicks = createKicksModule({
     throttle,
@@ -156,7 +158,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     provider: overrides.matchProvider ?? matchProviderFromEnv(),
     adminGuards: [accounts.requireAuth, admin],
   });
-  if (env.MATCH_SYNC_IN_PROCESS) matches.scheduler.start();
+  if (env.MATCH_SYNC_IN_PROCESS && leadsJobs) matches.scheduler.start();
   const predictions = createPredictionsModule({ prisma, settings, events, matches: matches.clocks, kicks, people: accounts.directory });
   const analysis = createAnalysisModule({ prisma, settings, kicks, teams: matches.teams, sports: matches.sports });
   const notifications = createNotificationsModule({

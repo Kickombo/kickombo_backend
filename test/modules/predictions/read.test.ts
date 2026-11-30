@@ -105,4 +105,14 @@ describe("leaderboard", () => {
     expect((await mine("cyd")).data.myRank).toBeNull();
     expect(codeOf(await server.gql(`{ myRank(period: SEASON) { rank } }`))).toBe("AUTH_TOKEN_MISSING");
   });
+
+  it("my season rank matches the leaderboard, ties included (worked out without ranking everyone)", async () => {
+    await season("ada", 9, 3);
+    await season("bob", 12, 4);
+    await season("cyd", 9, 2);
+    const mine = async (who: string) => (await server.gql(`{ myRank(period: SEASON) { rank points } }`, {}, users[who].token)).data.myRank;
+    expect(await mine("bob")).toEqual({ rank: 1, points: 12 });
+    expect(await mine("ada")).toEqual({ rank: 2, points: 9 });
+    expect(await mine("cyd")).toEqual({ rank: 2, points: 9 }); // shares 2nd, as on the board
+  });
 });
