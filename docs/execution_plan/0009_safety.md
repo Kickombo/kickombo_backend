@@ -22,7 +22,7 @@ _2026-11-30._ Scope: feature 10 of [mvp-implementation-guide.md](../mvp-implemen
 | # | Group | Task | Status |
 |---|---|---|---|
 | 1 | 1 Block and mute | Block, unblock, mute, unmute (S1, S2): follows removed, notifications cleared, profile shows whether you blocked or muted them | Done, tested (follows and counts both ways, notifications cleared, can't follow through a block, unblock doesn't restore follows; mute hides kicks and notifications, they aren't affected; unmute restores kicks) |
-| 2 | 2 Reports | `moderation` module: report a kick or user over REST (S3); admin list, action, dismiss (S4, S5); account suspension (sign-in and sessions refused), with a migration | To do |
+| 2 | 2 Reports | `moderation` module: report a kick or user over REST (S3); admin list, action, dismiss (S4, S5); account suspension (sign-in and sessions refused), with a migration | Done, tested (one report per target, reasons and details checked, no self-reports; moderators only, oldest first; action removes the kick or suspends at once, closing every open report on it; dismiss; lift). Review is open to moderators as well as admins: the `MODERATOR` role already existed for this |
 | 3 | 3 Rate limits | A shared rate limiter in Postgres (S7), limits in settings (S6), applied to sign-in, sign-up, password reset, posting, reactions, follows and reports | To do |
 | 4 | 3 | Frontend guide 0011 | To do |
 | 5 | 4 Frontend | "More options" on others' kicks and on profiles: mute, block, report; the report dialog; a blocked profile; the rate-limit message | To do |
