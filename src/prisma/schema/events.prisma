@@ -1,0 +1,12 @@
+// Once-only event work (backend plan 0012, finding 8): every process receives every event,
+// and the first to insert (event, work) does that work. Old rows are cleared after a day.
+
+model EventClaim {
+  event_id   String
+  handler    String // the work, e.g. "accounts.send_email_verification"
+  claimed_at DateTime @default(now()) @map("claimed_at")
+
+  @@id([event_id, handler])
+  @@index([claimed_at])
+  @@map("event_claims")
+}

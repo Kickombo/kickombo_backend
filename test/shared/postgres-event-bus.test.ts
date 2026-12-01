@@ -41,6 +41,22 @@ describe("PostgresEventBus", () => {
     expect(inWorker).toEqual([7]);
   });
 
+  it("runs once-only work in exactly one process per event, each piece of work separately", async () => {
+    const runs: string[] = [];
+    const stops = [
+      api.bus.handleOnce("test.CrossedOver", "test.email", (e) => void runs.push(`email ${e.payload.n}`)),
+      worker.bus.handleOnce("test.CrossedOver", "test.email", (e) => void runs.push(`email ${e.payload.n}`)),
+      api.bus.handleOnce("test.CrossedOver", "test.record", (e) => void runs.push(`record ${e.payload.n}`)),
+      worker.bus.handleOnce("test.CrossedOver", "test.record", (e) => void runs.push(`record ${e.payload.n}`)),
+    ];
+    await Promise.all([api.bus.publish("test.CrossedOver", { n: 1 }), worker.bus.publish("test.CrossedOver", { n: 2 })]);
+    await waitFor(() => runs.length >= 4);
+    await new Promise((r) => setTimeout(r, 200)); // time for a second run to show up
+    stops.forEach((stop) => stop());
+
+    expect(runs.sort()).toEqual(["email 1", "email 2", "record 1", "record 2"]);
+  });
+
   it("stops delivering after unsubscribe", async () => {
     const seen: number[] = [];
     const stop = api.bus.subscribe("test.CrossedOver", (e) => void seen.push(e.payload.n));

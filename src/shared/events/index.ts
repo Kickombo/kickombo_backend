@@ -6,3 +6,5 @@ export { InMemoryEventBus } from "./InMemoryEventBus";
 export { PostgresEventBus } from "./PostgresEventBus";
 export { EventBusFactory } from "./EventBusFactory";
 export type { EventBusHandle } from "./EventBusFactory";
+export type { EventClaims } from "./EventClaims";
+export { PostgresEventClaims } from "./EventClaims";

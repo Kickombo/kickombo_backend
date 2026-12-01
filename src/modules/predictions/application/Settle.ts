@@ -12,7 +12,7 @@ export class Settle {
 
   /** Settles whenever the matches feature says a match finished */
   listen(): void {
-    this.events.subscribe("matches.MatchCompleted", async ({ payload }) => void (await this.match(payload.match_id)));
+    this.events.handleOnce("matches.MatchCompleted", "predictions.settle", async ({ payload }) => void (await this.match(payload.match_id)));
   }
 
   async match(matchId: string): Promise<boolean> {
