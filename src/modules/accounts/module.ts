@@ -92,8 +92,8 @@ export const createAccountsModule = (deps: AccountsDependencies): AccountsModule
   const codeMail = new CodeMail(deps.mailer);
   const sendEmailVerification = new SendEmailVerification(accounts, codes, codeMail);
 
-  // A new account gets its verification email; a failure is logged and never blocks sign-up
-  deps.events.subscribe("accounts.AccountRegistered", async ({ payload }) => {
+  // A new account gets one verification email, however many processes run; a failure is logged and never blocks sign-up
+  deps.events.handleOnce("accounts.AccountRegistered", "accounts.send_email_verification", async ({ payload }) => {
     await sendEmailVerification.execute(payload.user_id, messages.resolveLocale(payload.locale));
   });
 

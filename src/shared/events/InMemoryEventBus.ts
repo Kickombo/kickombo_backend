@@ -3,22 +3,22 @@ import { t } from "@/messages";
 import { createEvent, DomainEvent } from "./DomainEvent";
 import { EventBus, EventHandler, Unsubscribe } from "./EventBus";
 import { EventMap, EventName } from "./EventMap";
-
-type AnyHandler = (event: DomainEvent) => Promise<void> | void;
+import { HandlerRegistry } from "./HandlerRegistry";
 
 /**
  * Delivers events to handlers in this process. Like a broker, a failing
  * handler never fails the publisher or the other handlers; it is logged.
+ * There is only one process, so once-only handlers simply run once.
  */
 export class InMemoryEventBus implements EventBus {
-  private handlers = new Map<EventName, Set<AnyHandler>>();
+  private handlers = new HandlerRegistry();
 
   constructor(private log: Pick<Logger, "error">) {}
 
   async publish<N extends EventName>(name: N, payload: EventMap[N]): Promise<void> {
-    const event = createEvent(name, payload);
-    const handlers = [...(this.handlers.get(name) ?? [])];
-    const results = await Promise.allSettled(handlers.map(async (handler) => handler(event as DomainEvent)));
+    const event = createEvent(name, payload) as DomainEvent;
+    const handlers = [...this.handlers.everywhereFor(name), ...this.handlers.onceFor(name).map(([, handler]) => handler)];
+    const results = await Promise.allSettled(handlers.map(async (handler) => handler(event)));
 
     results.forEach((result) => {
       if (result.status === "rejected") {
@@ -28,9 +28,10 @@ export class InMemoryEventBus implements EventBus {
   }
 
   subscribe<N extends EventName>(name: N, handler: EventHandler<N>): Unsubscribe {
-    const set = this.handlers.get(name) ?? new Set<AnyHandler>();
-    set.add(handler as AnyHandler);
-    this.handlers.set(name, set);
-    return () => set.delete(handler as AnyHandler);
+    return this.handlers.everywhere(name, handler);
+  }
+
+  handleOnce<N extends EventName>(name: N, key: string, handler: EventHandler<N>): Unsubscribe {
+    return this.handlers.once(name, key, handler);
   }
 }

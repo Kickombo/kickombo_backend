@@ -82,8 +82,22 @@ export class PrismaPredictionRepository implements PredictionRepository {
   }
 
   async rankOf(userId: string, since: Date | null): Promise<LeaderboardRow | null> {
+    if (!since) return this.seasonRankOf(userId);
     const [row] = await this.prisma.$queryRaw<LeaderboardRow[]>`SELECT rank::int, user_id, points::int, correct::int, settled::int FROM (${this.ranked(since)}) r
       WHERE user_id = ${userId}`;
+    return row ?? null;
+  }
+
+  /**
+   * One person's season rank without ranking everyone (it ran on every profile view, and read
+   * every user; backend plan 0012): 1 + the ranked people with more points, so ties share a rank
+   * exactly as the leaderboard shows. Reads users.email_verified from accounts, as `ranked` does.
+   */
+  private async seasonRankOf(userId: string): Promise<LeaderboardRow | null> {
+    const [row] = await this.prisma.$queryRaw<LeaderboardRow[]>`
+      SELECT (SELECT count(*) FROM users o WHERE o.email_verified AND o.predictions_settled > 0 AND o.prediction_points > u.prediction_points)::int + 1 AS rank,
+        u.id AS user_id, u.prediction_points::int AS points, u.predictions_correct::int AS correct, u.predictions_settled::int AS settled
+      FROM users u WHERE u.id = ${userId} AND u.email_verified AND u.predictions_settled > 0`;
     return row ?? null;
   }
 

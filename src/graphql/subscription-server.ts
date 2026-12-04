@@ -1,4 +1,4 @@
-import { IncomingMessage, Server } from "http";
+import { IncomingMessage, Server } from "node:http";
 import { GraphQLSchema } from "graphql";
 import { WebSocketServer } from "ws";
 import { useServer } from "graphql-ws/use/ws";

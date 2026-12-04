@@ -13,10 +13,10 @@ export class MediaLifecycle {
 
   listen(events: EventBus): void {
     // A deleted kick's files stay a while, so moderators can still see what was posted
-    events.subscribe("kicks.KickDeleted", async ({ payload }) =>
+    events.handleOnce("kicks.KickDeleted", "media.mark_deleted_kick", async ({ payload }) =>
       this.media.markForKick(payload.kick_id, await later.deletedKick(this.settings, this.now())));
     // A replaced avatar or banner is treated like an unused upload
-    events.subscribe("accounts.ProfileImageReplaced", async ({ payload }) =>
+    events.handleOnce("accounts.ProfileImageReplaced", "media.mark_replaced_image", async ({ payload }) =>
       this.media.markByUrl(payload.user_id, payload.previous_url, await later.unused(this.settings, this.now())));
   }
 }
