@@ -24,7 +24,9 @@ export const error: Record<ErrorCode, string> = {
   [ErrorCode.USER_ALREADY_EXISTS]: "An account with this email or username already exists.",
   [ErrorCode.USER_INVALID_EMAIL]: "Enter a valid email address.",
   [ErrorCode.USER_INVALID_PHONE]: "Enter a valid phone number.",
-  [ErrorCode.USER_INVALID_PASSWORD]: "That password doesn't meet the requirements.",
+  [ErrorCode.USER_INVALID_PASSWORD]: "Use a password of at least {min} characters.",
+  [ErrorCode.USER_INVALID_USERNAME]: "Usernames are 3 to 30 letters, numbers or underscores.",
+  [ErrorCode.USER_INVALID_DISPLAY_NAME]: "Display names can be at most {max} characters.",
 
   [ErrorCode.MATCH_NOT_FOUND]: "Match not found.",
   [ErrorCode.MATCH_SCORE_MISSING]: "This match has no final score yet.",

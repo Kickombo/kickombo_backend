@@ -27,4 +27,4 @@ _2026-10-25._ Scope and features: [mvp-implementation-guide.md](../mvp-implement
 
 ## Next
 
-Auth completion (refresh tokens, password reset, account deletion), then kicks, media and feeds, following "Next steps" in the MVP guide.
+Auth is done in [0002_accounts_and_auth.md](0002_accounts_and_auth.md). Next: kicks, media and feeds, following "Next steps" in the MVP guide.

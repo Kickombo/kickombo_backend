@@ -8,8 +8,7 @@ export interface Env {
     | string
     | undefined;
   DATABASE_URL: string | undefined;
-  JWT_ACCESS_TOKEN_SECRET: string | undefined;
-  JWT_REFRESH_TOKEN_SECRET: string | undefined;
+  JWT_ACCESS_TOKEN_SECRET: string;
   TWILIO_ACCOUNT_SID: string | undefined;
   TWILIO_AUTH_TOKEN: string | undefined;
   TWILIO_PHONE_NUMBER: string | undefined;

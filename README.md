@@ -7,7 +7,7 @@ Read [CLAUDE.md](CLAUDE.md) and [docs/rules/](docs/rules) before contributing.
 ## First time
 
 1. `npm install`
-2. `cp .env.example .env`, then set the two JWT secrets (`openssl rand -hex 32`). The database values already match `docker-compose.yml`.
+2. `cp .env.example .env`, then set `JWT_ACCESS_TOKEN_SECRET` (`openssl rand -hex 32`). The database values already match `docker-compose.yml`.
 3. Start Postgres: `npm run start:db` (needs Docker running; runs in the background, stop it with `docker compose down`). Without Docker, `npx prisma dev` starts a local Postgres; put the URL it prints into `DATABASE_URL`.
 4. `npm run setup`: applies every migration, generates the Prisma client and seeds development data.
 5. `npm run dev`. REST is at http://localhost:5500/api, GraphQL at http://localhost:5500/api/graphql (subscriptions over WebSocket on the same path), and Swagger at http://localhost:5500/api/docs.
@@ -33,5 +33,7 @@ Edit `src/prisma/schema/*.prisma`, then run `npm run migrate` (creates and appli
 |---|---|
 | `npm run db:reset` | Drops the local database, re-applies migrations and seeds (local only) |
 | `npm run studio` | Prisma Studio, to browse the database |
-| `npm run lint` | ESLint, including the no-hard-coded-text rule |
+| `npm test` | Vitest: creates and migrates `kickombo_test` (local Postgres must be running), then runs `test/**/*.test.ts` |
+| `npm run test:watch` | The same, rerunning on change |
+| `npm run lint` | ESLint, including the no-hard-coded-text and module-boundary rules |
 | `npm run build` | Production build into `build/` |

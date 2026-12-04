@@ -1,0 +1,102 @@
+import { Router } from "express";
+import { PrismaClient } from "@/prisma/generated/client";
+import { messages } from "@/messages";
+import { EventBus } from "@/shared/events";
+import { Mailer } from "@/shared/mail";
+import {
+  AccountsConfig,
+  Authenticate,
+  Authenticated,
+  DEFAULT_ACCOUNTS_CONFIG,
+  CodeMail,
+  DeleteAccount,
+  ListSessions,
+  LogIn,
+  OneTimeCodes,
+  RefreshSession,
+  RegisterAccount,
+  RequestPasswordReset,
+  ResetPassword,
+  SendEmailVerification,
+  SessionIssuer,
+  SignOutSession,
+  VerifyEmail,
+} from "./application";
+import {
+  BcryptPasswordHasher,
+  CryptoCodeGenerator,
+  CryptoRefreshTokenFactory,
+  JwtAccessTokenSigner,
+  PrismaAccountRepository,
+  PrismaCodeRepository,
+  PrismaSessionRepository,
+  SystemClock,
+} from "./infrastructure";
+import { AccountController, AuthController, AuthGuard, EmailController, PasswordController, accountRoutes, authRoutes } from "./http";
+import { AccountEraser, Clock } from "./ports";
+
+export interface AccountsDependencies {
+  prisma: PrismaClient;
+  events: EventBus;
+  mailer: Mailer;
+  eraser: AccountEraser;
+  accessTokenSecret: string;
+  config?: Partial<AccountsConfig>;
+  clock?: Clock;
+}
+
+/** What the rest of the app gets from the accounts module */
+export interface AccountsModule {
+  /** Mount at /api/auth */
+  authRouter: Router;
+  /** Mount at /api/users (the signed-in user's own account) */
+  accountRouter: Router;
+  /** Express middleware for routes that need a signed-in user */
+  requireAuth: AuthGuard["required"];
+  /** The account behind an "Authorization: Bearer <token>" value (HTTP or WebSocket), or null */
+  authenticateBearer(header: unknown): Promise<Authenticated | null>;
+}
+
+/** Composition root: the only place that knows which adapter backs which port */
+export const createAccountsModule = (deps: AccountsDependencies): AccountsModule => {
+  const config = { ...DEFAULT_ACCOUNTS_CONFIG, ...deps.config };
+  const clock = deps.clock ?? new SystemClock();
+  const accounts = new PrismaAccountRepository(deps.prisma);
+  const sessions = new PrismaSessionRepository(deps.prisma);
+  const hasher = new BcryptPasswordHasher();
+  const signer = new JwtAccessTokenSigner(deps.accessTokenSecret);
+  const refreshTokens = new CryptoRefreshTokenFactory();
+  const issuer = new SessionIssuer(sessions, signer, refreshTokens, clock, config);
+  const authenticate = new Authenticate(signer, accounts, sessions, clock);
+  const guard = new AuthGuard(authenticate);
+  const codes = new OneTimeCodes(new PrismaCodeRepository(deps.prisma), new CryptoCodeGenerator(), hasher, clock, config);
+  const codeMail = new CodeMail(deps.mailer);
+  const sendEmailVerification = new SendEmailVerification(accounts, codes, codeMail);
+
+  // A new account gets its verification email; a failure is logged and never blocks sign-up
+  deps.events.subscribe("accounts.AccountRegistered", async ({ payload }) => {
+    await sendEmailVerification.execute(payload.user_id, messages.resolveLocale(payload.locale));
+  });
+
+  const auth = new AuthController({
+    register: new RegisterAccount(accounts, hasher, issuer, deps.events),
+    // A real bcrypt hash of a random string: unknown emails cost the same as wrong passwords
+    logIn: new LogIn(accounts, hasher, issuer, "$2b$12$7zt9TGGsh.20chhqoyduSOqR5tti241c4Pm66UrnxXbxZWV3HhXim"),
+    refresh: new RefreshSession(sessions, refreshTokens, issuer, clock),
+    signOut: new SignOutSession(sessions, clock),
+    listSessions: new ListSessions(sessions, clock),
+  });
+
+  const email = new EmailController(sendEmailVerification, new VerifyEmail(accounts, codes, deps.events));
+  const password = new PasswordController(
+    new RequestPasswordReset(accounts, codes, codeMail),
+    new ResetPassword(accounts, sessions, codes, hasher, clock, deps.events)
+  );
+
+  return {
+    authRouter: authRoutes({ auth, email, password }, guard),
+    accountRouter: accountRoutes(new AccountController(new DeleteAccount(accounts, hasher, deps.eraser, deps.events)), guard),
+    requireAuth: guard.required,
+    authenticateBearer: (header) => authenticate.fromBearer(header),
+  };
+};

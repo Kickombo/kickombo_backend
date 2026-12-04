@@ -2,7 +2,13 @@ import cors from "cors";
 import express from "express";
 import { env } from "./config";
 import { createServer } from "http";
-import { UserRoutes } from "@/routes";
+import { userRoutes } from "@/routes";
+import prisma from "@/prisma/client";
+import { log } from "@/services/logger";
+import { InMemoryEventBus } from "@/shared/events";
+import { Mailer, MailerFactory } from "@/shared/mail";
+import { createAccountsModule } from "@/modules/accounts";
+import { PrismaAccountEraser } from "@/services/erasure";
 import { schema } from "@/graphql/schema";
 import { SubscriptionServer } from "@/graphql/subscription-server";
 import { ApolloServer } from "@apollo/server";
@@ -12,17 +18,19 @@ import { errorHandler, notFound } from "@/middlewares";
 import { ApiResponse, currentLocale, localeMiddleware } from "@/http";
 import { GraphQLErrorFormatter } from "@/graphql/GraphQLErrorFormatter";
 import { GraphQLError } from "graphql";
-import { TokenService } from "@/services/token";
 import { expressMiddleware } from '@as-integrations/express5';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer'
 
 const GRAPHQL_PATH = "/api/graphql";
-const tokenService = new TokenService();
 
 const port = env.PORT || 5500;
 
+export interface ServerOverrides {
+  mailer?: Mailer; // tests capture email instead of sending it
+}
+
 // 1
-const startServer = async () => {
+const startServer = async (overrides: ServerOverrides = {}) => {
   // 2
   const app = express();
 
@@ -43,13 +51,27 @@ const startServer = async () => {
     ApiResponse.ok(req, res, "info.API_WELCOME");
   });
 
-  app.use("/api/users", UserRoutes);
+  // Composition root: modules get their dependencies here and nowhere else
+  const events = new InMemoryEventBus(log);
+  const mailer = overrides.mailer ?? MailerFactory.create(env, log);
+  const accounts = createAccountsModule({
+    prisma,
+    events,
+    mailer,
+    eraser: new PrismaAccountEraser(prisma),
+    accessTokenSecret: env.JWT_ACCESS_TOKEN_SECRET,
+  });
+  const userFromBearer = async (header: unknown) => (await accounts.authenticateBearer(header))?.account;
+
+  app.use("/api/auth", accounts.authRouter);
+  app.use("/api/users", accounts.accountRouter);
+  app.use("/api/users", userRoutes(accounts.requireAuth));
 
   swaggerDocs(app, Number(port));
 
   const httpServer = createServer(app);
   // 3
-  const disposeSubscriptions = new SubscriptionServer().attach(httpServer, schema, GRAPHQL_PATH);
+  const disposeSubscriptions = new SubscriptionServer(userFromBearer).attach(httpServer, schema, GRAPHQL_PATH);
 
   const errorFormatter = new GraphQLErrorFormatter();
   const apolloServer = new ApolloServer({
@@ -79,7 +101,7 @@ const startServer = async () => {
     GRAPHQL_PATH,
     expressMiddleware(apolloServer, {
       // Optional auth: a valid bearer token makes `me` and user-scoped fields work
-      context: async ({ req }) => createContext((await tokenService.userFromBearer(req.headers.authorization)) ?? undefined, req.locale),
+      context: async ({ req }) => createContext(await userFromBearer(req.headers.authorization), req.locale),
     })
   );
   // 6

@@ -1,2 +1,2 @@
-export * from "./user.route";
+export { userRoutes } from "./user.route";
 export * from "./verification.route";

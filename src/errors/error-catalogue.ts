@@ -25,6 +25,8 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   [ErrorCode.USER_INVALID_EMAIL]: 400,
   [ErrorCode.USER_INVALID_PHONE]: 400,
   [ErrorCode.USER_INVALID_PASSWORD]: 400,
+  [ErrorCode.USER_INVALID_USERNAME]: 400,
+  [ErrorCode.USER_INVALID_DISPLAY_NAME]: 400,
 
   [ErrorCode.MATCH_NOT_FOUND]: 404,
   [ErrorCode.MATCH_SCORE_MISSING]: 409,

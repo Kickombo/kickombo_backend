@@ -1,12 +1,9 @@
-import express from "express";
-import { register, login, getProfile } from "@/controllers/user.controller/auth";
-import { protect } from "@/middlewares";
+import express, { RequestHandler, Router } from "express";
+import { getProfile } from "@/controllers/user.controller/retrieve";
 
-const router = express.Router();
-
-// Authentication routes
-router.post("/register", register);
-router.post("/login", login);
-router.get("/profile", protect, getProfile);
-
-export { router as UserRoutes };
+// Sign-up and sign-in moved to /api/auth (accounts module)
+export const userRoutes = (requireAuth: RequestHandler): Router => {
+  const router = express.Router();
+  router.get("/profile", requireAuth, getProfile);
+  return router;
+};
