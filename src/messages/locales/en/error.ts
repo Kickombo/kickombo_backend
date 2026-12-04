@@ -31,6 +31,7 @@ export const error: Record<ErrorCode, string> = {
   [ErrorCode.KICK_NOT_FOUND]: "That kick doesn't exist or was deleted.",
   [ErrorCode.KICK_EMPTY]: "Write something or add a photo or video.",
   [ErrorCode.KICK_TOO_LONG]: "Kicks can be up to {max} characters.",
+  [ErrorCode.KICK_OWN_HOT_TAKE]: "Only other people can call your kick a hot take.",
 
   [ErrorCode.SOCIAL_CANNOT_FOLLOW_SELF]: "You can't follow yourself.",
 

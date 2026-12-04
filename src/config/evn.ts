@@ -14,6 +14,15 @@ export const env: Env = {
   NODE_ENV: process.env.NODE_ENV || "development",
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_ACCESS_TOKEN_SECRET: required("JWT_ACCESS_TOKEN_SECRET"),
+  // Password hashing work factor; 12 in production, lower only in tests
+  BCRYPT_COST: Number(process.env.BCRYPT_COST) || 12,
+  // Run the match sync inside the API (development); otherwise run `npm run worker:matches`
+  MATCH_SYNC_IN_PROCESS: process.env.MATCH_SYNC_IN_PROCESS === "true",
+  // Events cross processes (API and worker) through Postgres; tests use one process
+  EVENT_BUS: process.env.EVENT_BUS === "memory" ? "memory" : "postgres",
+  MATCH_PROVIDER: process.env.MATCH_PROVIDER === "api-football" ? "api-football" : "demo",
+  API_FOOTBALL_KEY: process.env.API_FOOTBALL_KEY || "",
+  API_FOOTBALL_BASE_URL: process.env.API_FOOTBALL_BASE_URL || "https://v3.football.api-sports.io",
   PUBLIC_API_URL: process.env.PUBLIC_API_URL || `http://localhost:${process.env.PORT || 5500}`,
   MEDIA_STORAGE: process.env.MEDIA_STORAGE === "s3" ? "s3" : "local",
   MEDIA_LOCAL_DIR: process.env.MEDIA_LOCAL_DIR || "uploads",

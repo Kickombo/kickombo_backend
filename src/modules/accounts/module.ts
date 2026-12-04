@@ -43,6 +43,7 @@ export interface AccountsDependencies {
   mailer: Mailer;
   eraser: AccountEraser;
   accessTokenSecret: string;
+  passwordHashCost?: number;
   settings: Settings;
   clock?: Clock;
 }
@@ -68,7 +69,7 @@ export const createAccountsModule = (deps: AccountsDependencies): AccountsModule
   const clock = deps.clock ?? new SystemClock();
   const accounts = new PrismaAccountRepository(deps.prisma);
   const sessions = new PrismaSessionRepository(deps.prisma);
-  const hasher = new BcryptPasswordHasher();
+  const hasher = new BcryptPasswordHasher(deps.passwordHashCost);
   const signer = new JwtAccessTokenSigner(deps.accessTokenSecret);
   const refreshTokens = new CryptoRefreshTokenFactory();
   const issuer = new SessionIssuer(sessions, signer, refreshTokens, clock, deps.settings);

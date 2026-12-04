@@ -1,0 +1,3 @@
+{ "get": "leagues", "errors": [], "results": 1, "response": [
+  { "league": { "id": 39, "name": "Premier League" }, "seasons": [ { "year": 2025, "current": false }, { "year": 2026, "current": true } ] }
+] }

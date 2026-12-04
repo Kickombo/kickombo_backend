@@ -35,5 +35,6 @@ Edit `src/prisma/schema/*.prisma`, then run `npm run migrate` (creates and appli
 | `npm run studio` | Prisma Studio, to browse the database |
 | `npm test` | Vitest: creates and migrates `kickombo_test` (local Postgres must be running), then runs `test/**/*.test.ts` |
 | `npm run test:watch` | The same, rerunning on change |
+| `npm run worker:matches` | The match data sync as its own process (fixtures every few hours, live scores every few seconds). Without a provider key it plays a demo match |
 | `npm run lint` | ESLint, including the no-hard-coded-text and module-boundary rules |
 | `npm run build` | Production build into `build/` |

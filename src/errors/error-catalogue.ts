@@ -31,6 +31,7 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   [ErrorCode.KICK_NOT_FOUND]: 404,
   [ErrorCode.KICK_EMPTY]: 400,
   [ErrorCode.KICK_TOO_LONG]: 400,
+  [ErrorCode.KICK_OWN_HOT_TAKE]: 400,
 
   [ErrorCode.SOCIAL_CANNOT_FOLLOW_SELF]: 400,
 

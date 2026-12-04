@@ -10,6 +10,9 @@ export const log = {
   MAIL_LOGGED: "Email not sent (no SMTP configured) to {to}: {subject}",
   SETTING_INVALID: "Setting {key} has an invalid value; using its default",
   SETTING_DUPLICATE: "Two settings share the key {key}",
+  MATCH_SYNC_STARTED: "Match sync started",
+  MATCH_SYNC_FAILED: "Match sync failed; retrying on the next tick",
+  PROVIDER_FAILED: "Match data provider refused {path}: {status}",
 
   SEED_SKIPPED: "Database already has users; run `npm run db:reset` to reseed. Nothing changed.",
   SEED_STARTED: "Starting database seeding...",

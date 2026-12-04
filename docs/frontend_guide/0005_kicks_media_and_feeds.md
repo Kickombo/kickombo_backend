@@ -44,6 +44,7 @@ mutation Post($input: CreateKickInput!) {
 | `counts` | `replies`, `rekicks`, `quotes`, `reactions` (all reactions together) |
 | `reactions` | Per type: `like`, `agree`, `disagree`, `hot_take` (the design's Agree / Disagree / Hot take buttons) |
 | `viewer` | Your own `reaction` and `rekicked`; null when signed out. Use it to highlight the buttons |
+| `heat` | Decided by the community (decision K12): 0 none, 1 Hot take, 2 Heating up, 3 On fire. A kick needs enough hot takes **and** enough of its reactions being hot takes. Show the HOT TAKE label with one to three flames |
 
 Counts include deleted replies and quotes, which still appear as placeholders in threads.
 
@@ -58,7 +59,7 @@ All return the kick as you now see it, so you can replace it in your cache. Repe
 | `rekick(kick_id)` / `undoRekick(kick_id)` | Shares or unshares |
 | `deleteKick(id)` | Author only (`AUTH_FORBIDDEN` otherwise); returns `true` |
 
-A deleted kick can't get new replies, reactions or rekicks (`KICK_NOT_FOUND`), but undoing yours still works.
+A deleted kick can't get new replies, reactions or rekicks (`KICK_NOT_FOUND`), but undoing yours still works. Authors can't hot-take their own kick (`KICK_OWN_HOT_TAKE`): disable that button for them.
 
 ## Threads
 

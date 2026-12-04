@@ -66,7 +66,7 @@ export class CreateKick {
 
   private async announce(kick: Kick, parent: Kick | null, quoted: Kick | null, content: string): Promise<void> {
     const base = { kick_id: kick.id, author_id: kick.author_id };
-    await this.events.publish("kicks.KickPosted", base);
+    await this.events.publish("kicks.KickPosted", { ...base, match_id: kick.match_id });
     if (parent) await this.events.publish("kicks.KickReplied", { ...base, parent_kick_id: parent.id, parent_author_id: parent.author_id });
     if (quoted) await this.events.publish("kicks.KickQuoted", { ...base, quoted_kick_id: quoted.id, quoted_author_id: quoted.author_id });
 

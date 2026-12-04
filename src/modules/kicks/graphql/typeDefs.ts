@@ -65,6 +65,8 @@ export const kickTypeDefs = /* GraphQL */ `
     quoted_kick: Kick
     counts: KickCounts!
     reactions: ReactionCounts!
+    "Decided by the community: 0 none, 1 Hot take, 2 Heating up, 3 On fire"
+    heat: Int!
     "Null when signed out"
     viewer: KickViewerState
     created_at: String!
@@ -95,6 +97,11 @@ export const kickTypeDefs = /* GraphQL */ `
   extend type Query {
     kick(id: ID!): Kick
     thread(id: ID!, first: Int, after: String): Thread!
+  }
+
+  extend type Subscription {
+    "New kicks tagged to this match, as they are posted: the Match Hub's live thread"
+    liveThreadKick(match_id: ID!): Kick!
   }
 
   extend type Mutation {

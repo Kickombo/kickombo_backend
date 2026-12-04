@@ -1,11 +1,13 @@
 import cors from "cors";
 import express from "express";
 import { env } from "./config";
+import { matchProviderFromEnv } from "@/config/matchProvider";
 import { createServer } from "http";
 import { userRoutes } from "@/routes";
 import prisma from "@/prisma/client";
 import { log } from "@/services/logger";
-import { InMemoryEventBus } from "@/shared/events";
+import { EventBusFactory } from "@/shared/events";
+import { RealtimeHub } from "@/shared/realtime";
 import { Mailer, MailerFactory } from "@/shared/mail";
 import { PrismaSettings, Settings, SettingsCatalogue } from "@/shared/settings";
 import { ACCOUNT_SETTINGS, createAccountsModule } from "@/modules/accounts";
@@ -15,6 +17,8 @@ import { KICK_SETTINGS, createKicksModule } from "@/modules/kicks";
 import { PrismaMatchLookup } from "@/services/matches";
 import { createSocialModule } from "@/modules/social";
 import { createFeedsModule } from "@/modules/feeds";
+import { MATCH_SETTINGS, MatchProviderConfig, createMatchesModule } from "@/modules/matches";
+import { admin } from "@/middlewares";
 import { buildSchema } from "@/graphql/schema";
 import { SubscriptionServer } from "@/graphql/subscription-server";
 import { ApolloServer } from "@apollo/server";
@@ -23,7 +27,6 @@ import { createContext } from "@/prisma/context";
 import { errorHandler, notFound } from "@/middlewares";
 import { ApiResponse, currentLocale, localeMiddleware } from "@/http";
 import { GraphQLErrorFormatter } from "@/graphql/GraphQLErrorFormatter";
-import { GraphQLError } from "graphql";
 import { expressMiddleware } from '@as-integrations/express5';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer'
 
@@ -35,6 +38,7 @@ export interface ServerOverrides {
   mailer?: Mailer; // tests capture email instead of sending it
   settings?: Settings; // tests pin settings
   mediaStorage?: MediaStorageConfig; // tests use a temporary folder
+  matchProvider?: MatchProviderConfig; // tests use a fake provider
 }
 
 // Development keeps files on disk; hosting uses an S3-compatible store (R2)
@@ -74,7 +78,9 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   });
 
   // Composition root: modules get their dependencies here and nowhere else
-  const events = new InMemoryEventBus(log);
+  const eventBus = await EventBusFactory.create(env.EVENT_BUS, env.DATABASE_URL ?? "", log);
+  const events = eventBus.bus;
+  const hub = new RealtimeHub();
   const mailer = overrides.mailer ?? MailerFactory.create(env, log);
   const settings = overrides.settings ?? new PrismaSettings(prisma, log);
   // Every module's settings, for the admin portal to list
@@ -82,6 +88,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   catalogue.register(ACCOUNT_SETTINGS);
   catalogue.register(MEDIA_SETTINGS);
   catalogue.register(KICK_SETTINGS);
+  catalogue.register(MATCH_SETTINGS);
   const accounts = createAccountsModule({
     prisma,
     events,
@@ -89,6 +96,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     settings,
     eraser: new PrismaAccountEraser(prisma),
     accessTokenSecret: env.JWT_ACCESS_TOKEN_SECRET,
+    passwordHashCost: env.BCRYPT_COST,
   });
   const userFromBearer = async (header: unknown) => (await accounts.authenticateBearer(header))?.account;
 
@@ -106,18 +114,30 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     media: media.attachments,
     people: accounts.directory,
     matches: new PrismaMatchLookup(prisma),
+    hub,
   });
 
   const social = createSocialModule({ prisma, events, people: accounts.directory });
   const feeds = createFeedsModule({ prisma, kicks, people: accounts.directory });
+  const matches = createMatchesModule({
+    prisma,
+    settings,
+    events,
+    hub,
+    log,
+    provider: overrides.matchProvider ?? matchProviderFromEnv(),
+    adminGuards: [accounts.requireAuth, admin],
+  });
+  if (env.MATCH_SYNC_IN_PROCESS) matches.scheduler.start();
 
   // Each module adds its GraphQL types here
-  const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql, feeds.graphql]);
+  const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql, feeds.graphql, matches.graphql]);
 
 
   app.use("/api/auth", accounts.authRouter);
   app.use("/api/media", media.apiRouter);
   if (media.fileRouter) app.use("/media-files", media.fileRouter);
+  app.use("/api/admin/matches", matches.adminRouter);
   app.use("/api/users", accounts.accountRouter);
   app.use("/api/users", userRoutes(accounts.requireAuth));
 
@@ -166,6 +186,8 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     settings,
     catalogue,
     events,
+    eventBus,
+    matches,
     apolloServer,
     httpServer,
     port,

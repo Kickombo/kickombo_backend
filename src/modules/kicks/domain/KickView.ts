@@ -38,6 +38,8 @@ export interface KickView {
   quoted_kick: KickView | null;
   counts: { replies: number; rekicks: number; quotes: number; reactions: number };
   reactions: ReactionCounts;
+  /** 0 none, 1 Hot take, 2 Heating up, 3 On fire (decided by the community, K12) */
+  heat: number;
   /** The signed-in viewer's own reaction and rekick; null when signed out */
   viewer: { reaction: ReactionType | null; rekicked: boolean } | null;
   created_at: string;
