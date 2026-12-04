@@ -17,6 +17,7 @@ import {
   OneTimeCodes,
   ReadProfile,
   RefreshSession,
+  ReadOwnAccount,
   RegisterAccount,
   RequestPasswordReset,
   ResetPassword,
@@ -70,6 +71,8 @@ export interface AccountsModule {
   graphql: GraphQLModule;
   /** People lookups for other modules */
   directory: Pick<AccountDirectory, "summaries" | "idsByUsernames">;
+  /** For the media clean-up: which addresses are a current avatar or banner */
+  profileImagesInUse(urls: string[]): Promise<Set<string>>;
   /** For moderation: suspend or lift; each answers false when there's no such account */
   suspensions: { suspend(userId: string): Promise<boolean>; lift(userId: string): Promise<boolean> };
 }
@@ -111,16 +114,20 @@ export const createAccountsModule = (deps: AccountsDependencies): AccountsModule
 
   return {
     authRouter: authRoutes({ auth, email, password }, guard, deps.throttle),
-    accountRouter: accountRoutes(new AccountController(new DeleteAccount(accounts, hasher, deps.eraser, deps.events)), guard),
+    accountRouter: accountRoutes(
+      new AccountController(new DeleteAccount(accounts, hasher, deps.eraser, deps.events), new ReadOwnAccount(accounts)),
+      guard
+    ),
     requireAuth: guard.required,
     authenticateBearer: (header) => authenticate.fromBearer(header),
     directory: new AccountDirectory(accounts),
     suspensions: new SuspendAccounts(accounts, sessions, clock, deps.events),
+    profileImagesInUse: (urls) => new PrismaProfileRepository(deps.prisma).imagesInUse(urls),
     graphql: {
       typeDefs: accountTypeDefs,
       resolvers: accountResolvers(
         new ReadProfile(new PrismaProfileRepository(deps.prisma), deps.profiles.visibility),
-        new EditProfile(new PrismaProfileRepository(deps.prisma), deps.profiles.images, deps.profiles.teams, deps.settings),
+        new EditProfile(new PrismaProfileRepository(deps.prisma), deps.profiles.images, deps.profiles.teams, deps.settings, deps.events),
         deps.profiles.teams
       ),
     },

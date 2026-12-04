@@ -18,6 +18,8 @@ export const env: Env = {
   BCRYPT_COST: Number(process.env.BCRYPT_COST) || 12,
   // Run the match sync inside the API (development); otherwise run `npm run worker:matches`
   MATCH_SYNC_IN_PROCESS: process.env.MATCH_SYNC_IN_PROCESS === "true",
+  // On unless switched off: removes files nothing uses, one server at a time per file (plan 0011)
+  MEDIA_CLEANUP_IN_PROCESS: process.env.MEDIA_CLEANUP_IN_PROCESS !== "false",
   // Events cross processes (API and worker) through Postgres; tests use one process
   // How many proxies sit in front of the API (e.g. 1 behind the host's load balancer), so rate limits see each visitor's own address
   TRUST_PROXY: Number(process.env.TRUST_PROXY) || 0,

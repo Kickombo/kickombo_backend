@@ -1,7 +1,7 @@
 import { Settings } from "@/shared/settings";
 import { Media, UploadRequest, UploadTarget } from "../domain";
 import { MediaRepository, MediaStorage } from "../ports";
-import { MediaSettings } from "./mediaSettings";
+import { MediaSettings, later } from "./mediaSettings";
 import { newStorageKey } from "./StorageKeys";
 import { UploadPolicy } from "./UploadPolicy";
 
@@ -32,6 +32,7 @@ export class RequestUpload {
       url: this.storage.publicUrl(key),
       mime_type: request.mime_type,
       size_bytes: request.size_bytes,
+      delete_after: await later.unfinished(this.settings, this.now()),
       width: request.width ?? null,
       height: request.height ?? null,
       duration_ms: request.duration_ms ?? null,

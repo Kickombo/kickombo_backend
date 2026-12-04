@@ -3,7 +3,6 @@ import express from "express";
 import { env } from "./config";
 import { matchProviderFromEnv } from "@/config/matchProvider";
 import { createServer } from "http";
-import { userRoutes } from "@/routes";
 import prisma from "@/prisma/client";
 import { log } from "@/services/logger";
 import { EventBusFactory } from "@/shared/events";
@@ -128,7 +127,12 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     settings,
     storage: overrides.mediaStorage ?? mediaStorageFromEnv(),
     requireAuth: accounts.requireAuth,
+    events,
+    log,
+    profileImageUse: { inUse: (urls) => accounts.profileImagesInUse(urls) },
+    adminGuards: [accounts.requireAuth, admin],
   });
+  if (env.MEDIA_CLEANUP_IN_PROCESS) media.cleanUpScheduler.start();
 
   const kicks = createKicksModule({
     throttle,
@@ -188,11 +192,11 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   app.use("/api/auth", accounts.authRouter);
   app.use("/api/media", media.apiRouter);
   if (media.fileRouter) app.use("/media-files", media.fileRouter);
+  app.use("/api/admin/media", media.adminRouter);
   app.use("/api/admin/matches", matches.adminRouter);
   app.use("/api/reports", moderation.reportRouter);
   app.use("/api/admin/moderation", moderation.reviewRouter);
   app.use("/api/users", accounts.accountRouter);
-  app.use("/api/users", userRoutes(accounts.requireAuth));
 
   swaggerDocs(app, Number(port));
 

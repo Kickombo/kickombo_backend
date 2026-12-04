@@ -1,9 +1,21 @@
 import { RequestHandler, Router } from "express";
+import { Logger } from "pino";
 import { PrismaClient } from "@/prisma/generated/client";
+import { EventBus } from "@/shared/events";
 import { Settings } from "@/shared/settings";
-import { AttachMedia, ConfirmUpload, ProfileImages, RequestUpload, UploadPolicy } from "./application";
+import {
+  AttachMedia,
+  CleanUpMedia,
+  CleanUpScheduler,
+  ConfirmUpload,
+  MediaLifecycle,
+  ProfileImages,
+  RequestUpload,
+  UploadPolicy,
+} from "./application";
+import { AdminCleanUpController, MediaController, adminMediaRoutes, localFileRoutes, mediaRoutes } from "./http";
 import { LocalDiskStorage, PrismaMediaRepository, S3Settings, S3Storage } from "./infrastructure";
-import { MediaController, localFileRoutes, mediaRoutes } from "./http";
+import { ProfileImageUse } from "./ports";
 
 export type MediaStorageConfig =
   | { kind: "local"; baseDir: string; apiBaseUrl: string; signingSecret: string }
@@ -14,6 +26,11 @@ export interface MediaDependencies {
   settings: Settings;
   storage: MediaStorageConfig;
   requireAuth: RequestHandler;
+  events: EventBus;
+  log: Pick<Logger, "info" | "error">;
+  /** Current avatars and banners (accounts), read at call time */
+  profileImageUse: ProfileImageUse;
+  adminGuards: RequestHandler[];
 }
 
 /** What the rest of the app gets from the media module */
@@ -26,6 +43,10 @@ export interface MediaModule {
   attachments: Pick<AttachMedia, "check" | "attach" | "forKicks">;
   /** For profiles: the address of an uploaded avatar or banner */
   profileImages: Pick<ProfileImages, "imageUrl">;
+  /** Mount at /api/admin/media */
+  adminRouter: Router;
+  /** Removes files nothing uses, on a timer (plan 0011); start it in one place per process */
+  cleanUpScheduler: CleanUpScheduler;
 }
 
 export const createMediaModule = (deps: MediaDependencies): MediaModule => {
@@ -37,14 +58,18 @@ export const createMediaModule = (deps: MediaDependencies): MediaModule => {
 
   const controller = new MediaController(
     new RequestUpload(repository, storage, new UploadPolicy(deps.settings), deps.settings),
-    new ConfirmUpload(repository, storage)
+    new ConfirmUpload(repository, storage, deps.settings)
   );
+  new MediaLifecycle(repository, deps.settings).listen(deps.events);
+  const cleanUp = new CleanUpMedia(repository, storage, deps.profileImageUse, deps.settings);
   const attachments = new AttachMedia(repository, deps.settings);
 
   return {
     apiRouter: mediaRoutes(controller, deps.requireAuth, local),
     fileRouter: deps.storage.kind === "local" ? localFileRoutes(deps.storage.baseDir) : null,
     profileImages: new ProfileImages(repository),
+    adminRouter: adminMediaRoutes(new AdminCleanUpController(cleanUp), deps.adminGuards),
+    cleanUpScheduler: new CleanUpScheduler(cleanUp, deps.settings, deps.log),
     attachments: {
       check: (u, ids) => attachments.check(u, ids),
       attach: (k, ids) => attachments.attach(k, ids),

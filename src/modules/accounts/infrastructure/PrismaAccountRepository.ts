@@ -41,6 +41,10 @@ export class PrismaAccountRepository implements AccountRepository {
     return (await this.prisma.user.updateMany({ where: { id }, data: { suspended_at: at } })).count > 0;
   }
 
+  profileOf(userId: string): Promise<Record<string, unknown> | null> {
+    return this.prisma.profile.findUnique({ where: { user_id: userId } });
+  }
+
   async markEmailVerified(id: string): Promise<void> {
     await this.prisma.user.update({ where: { id }, data: { email_verified: true } });
   }

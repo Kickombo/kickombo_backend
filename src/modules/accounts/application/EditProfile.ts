@@ -3,6 +3,7 @@ import { Settings } from "@/shared/settings";
 import { ProfileEdit, ProfileView } from "../domain";
 import { ProfileImages, ProfileRepository, TeamCatalog } from "../ports";
 import { ProfileSettings } from "./profileSettings";
+import { EventBus } from "@/shared/events";
 
 const DISPLAY_NAME_MAX = 50;
 type Problem = { field: string; rule: string; max?: number };
@@ -16,7 +17,8 @@ export class EditProfile {
     private profiles: ProfileRepository,
     private images: ProfileImages,
     private teams: TeamCatalog,
-    private settings: Settings
+    private settings: Settings,
+    private events: EventBus
   ) {}
 
   async update(userId: string, input: ProfileEdit): Promise<ProfileView> {
@@ -37,7 +39,11 @@ export class EditProfile {
 
   async setImage(userId: string, which: "avatar" | "cover", mediaId: string): Promise<ProfileView> {
     const url = await this.images.imageUrl(userId, mediaId);
-    await this.profiles.setImage(userId, which === "avatar" ? "avatar_url" : "cover_url", url);
+    const field = which === "avatar" ? "avatar_url" : "cover_url";
+    const previous = (await this.profiles.byId(userId))?.[field];
+    await this.profiles.setImage(userId, field, url);
+    // The old picture's file can go (the media clean-up decides when)
+    if (previous && previous !== url) await this.events.publish("accounts.ProfileImageReplaced", { user_id: userId, previous_url: previous });
     return (await this.profiles.byId(userId))!;
   }
 

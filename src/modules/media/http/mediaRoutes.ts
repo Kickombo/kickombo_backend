@@ -1,6 +1,7 @@
 import express, { RequestHandler, Router } from "express";
 import { ApiResponse } from "@/http";
 import { LocalDiskStorage } from "../infrastructure";
+import { AdminCleanUpController } from "./AdminCleanUpController";
 import { MediaController } from "./MediaController";
 
 /** Mounted at /api/media */
@@ -16,6 +17,13 @@ export const mediaRoutes = (controller: MediaController, requireAuth: RequestHan
       ApiResponse.ok(req, res, "success.UPLOAD_RECEIVED");
     });
   }
+  return router;
+};
+
+/** Mounted at /api/admin/media; admins only */
+export const adminMediaRoutes = (controller: AdminCleanUpController, guards: RequestHandler[]): Router => {
+  const router = express.Router();
+  router.post("/cleanup", ...guards, controller.run);
   return router;
 };
 
