@@ -3,11 +3,12 @@ import { PrismaClient } from "@/prisma/generated/client";
 import { messages } from "@/messages";
 import { EventBus } from "@/shared/events";
 import { Mailer } from "@/shared/mail";
+import { GraphQLModule } from "@/shared/graphql";
+import { Settings } from "@/shared/settings";
 import {
-  AccountsConfig,
+  AccountDirectory,
   Authenticate,
   Authenticated,
-  DEFAULT_ACCOUNTS_CONFIG,
   CodeMail,
   DeleteAccount,
   ListSessions,
@@ -34,6 +35,7 @@ import {
 } from "./infrastructure";
 import { AccountController, AuthController, AuthGuard, EmailController, PasswordController, accountRoutes, authRoutes } from "./http";
 import { AccountEraser, Clock } from "./ports";
+import { accountTypeDefs } from "./graphql";
 
 export interface AccountsDependencies {
   prisma: PrismaClient;
@@ -41,7 +43,7 @@ export interface AccountsDependencies {
   mailer: Mailer;
   eraser: AccountEraser;
   accessTokenSecret: string;
-  config?: Partial<AccountsConfig>;
+  settings: Settings;
   clock?: Clock;
 }
 
@@ -55,21 +57,24 @@ export interface AccountsModule {
   requireAuth: AuthGuard["required"];
   /** The account behind an "Authorization: Bearer <token>" value (HTTP or WebSocket), or null */
   authenticateBearer(header: unknown): Promise<Authenticated | null>;
+  /** Shared GraphQL types (UserSummary) */
+  graphql: GraphQLModule;
+  /** People lookups for other modules */
+  directory: Pick<AccountDirectory, "summaries" | "idsByUsernames">;
 }
 
 /** Composition root: the only place that knows which adapter backs which port */
 export const createAccountsModule = (deps: AccountsDependencies): AccountsModule => {
-  const config = { ...DEFAULT_ACCOUNTS_CONFIG, ...deps.config };
   const clock = deps.clock ?? new SystemClock();
   const accounts = new PrismaAccountRepository(deps.prisma);
   const sessions = new PrismaSessionRepository(deps.prisma);
   const hasher = new BcryptPasswordHasher();
   const signer = new JwtAccessTokenSigner(deps.accessTokenSecret);
   const refreshTokens = new CryptoRefreshTokenFactory();
-  const issuer = new SessionIssuer(sessions, signer, refreshTokens, clock, config);
+  const issuer = new SessionIssuer(sessions, signer, refreshTokens, clock, deps.settings);
   const authenticate = new Authenticate(signer, accounts, sessions, clock);
   const guard = new AuthGuard(authenticate);
-  const codes = new OneTimeCodes(new PrismaCodeRepository(deps.prisma), new CryptoCodeGenerator(), hasher, clock, config);
+  const codes = new OneTimeCodes(new PrismaCodeRepository(deps.prisma), new CryptoCodeGenerator(), hasher, clock, deps.settings);
   const codeMail = new CodeMail(deps.mailer);
   const sendEmailVerification = new SendEmailVerification(accounts, codes, codeMail);
 
@@ -98,5 +103,7 @@ export const createAccountsModule = (deps: AccountsDependencies): AccountsModule
     accountRouter: accountRoutes(new AccountController(new DeleteAccount(accounts, hasher, deps.eraser, deps.events)), guard),
     requireAuth: guard.required,
     authenticateBearer: (header) => authenticate.fromBearer(header),
+    directory: new AccountDirectory(accounts),
+    graphql: { typeDefs: accountTypeDefs, resolvers: {} },
   };
 };

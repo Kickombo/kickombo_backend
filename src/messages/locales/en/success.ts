@@ -10,4 +10,7 @@ export const success = {
   EMAIL_VERIFIED: "Your email is confirmed.",
   PASSWORD_RESET: "Your password is changed. Sign in again on every device.",
   ACCOUNT_DELETED: "Your account and everything in it are deleted.",
+  UPLOAD_READY: "Send the file to the upload link.",
+  UPLOAD_RECEIVED: "File received.",
+  UPLOAD_CONFIRMED: "Your file is ready to post.",
 };

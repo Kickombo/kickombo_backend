@@ -1,0 +1,1 @@
+export { accountTypeDefs } from "./typeDefs";

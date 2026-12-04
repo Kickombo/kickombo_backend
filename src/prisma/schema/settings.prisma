@@ -1,0 +1,10 @@
+// Values that change behaviour without a deploy (limits, lifetimes). Every
+// setting has a default in code; a row here overrides it. The admin portal edits these rows.
+model Setting {
+  key        String   @id
+  value      Json
+  updated_by String?  @map("updated_by") // user id of the admin who changed it; not a relation, so the row outlives the user
+  updated_at DateTime @updatedAt @map("updated_at")
+
+  @@map("settings")
+}

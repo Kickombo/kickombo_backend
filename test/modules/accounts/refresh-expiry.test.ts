@@ -4,6 +4,7 @@ import { RefreshSession, SessionIssuer } from "@/modules/accounts/application";
 import { CryptoRefreshTokenFactory, JwtAccessTokenSigner } from "@/modules/accounts/infrastructure";
 import { Session } from "@/modules/accounts/domain";
 import { SessionRepository } from "@/modules/accounts/ports";
+import { FixedSettings } from "@/shared/settings";
 
 // Tests may look inside the module; production code may not (docs/rules/0003)
 const DAY = 24 * 60 * 60 * 1000;
@@ -38,7 +39,7 @@ describe("RefreshSession expiry", () => {
       created_at: start, expires_at: new Date(start.getTime() + 30 * DAY),
     };
     const sessions = sessionsWith(session, tokens.hash(refreshToken));
-    const issuer = new SessionIssuer(sessions, new JwtAccessTokenSigner("s"), tokens, clock, { accessTokenTtlSeconds: 900, refreshTokenTtlDays: 30 });
+    const issuer = new SessionIssuer(sessions, new JwtAccessTokenSigner("s"), tokens, clock, new FixedSettings());
     const refresh = new RefreshSession(sessions, tokens, issuer, clock);
 
     clock.time = new Date(start.getTime() + 29 * DAY);

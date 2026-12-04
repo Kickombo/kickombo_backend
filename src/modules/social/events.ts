@@ -1,0 +1,8 @@
+// Events this module publishes (decision K7)
+declare module "@/shared/events" {
+  interface EventMap {
+    "social.UserFollowed": { follower_id: string; followed_id: string };
+  }
+}
+
+export {};

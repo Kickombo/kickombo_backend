@@ -8,12 +8,7 @@ export class SocialGraph {
     const bob = await prisma.user.create({ data: { email: "bob@kickombo.test", username: "bob", display_name: "Bob", password: "x" } });
     const cy = await prisma.user.create({ data: { email: "cy@kickombo.test", username: "cy", display_name: "Cy", password: "x" } });
 
-    const sport = await prisma.sport.create({ data: { slug: "football", name: "Football" } });
-    const competition = await prisma.competition.create({ data: { sport_id: sport.id, name: "League" } });
-    const [home, away] = await Promise.all(["Home", "Away"].map((name) => prisma.team.create({ data: { sport_id: sport.id, name } })));
-    const match = await prisma.match.create({
-      data: { competition_id: competition.id, home_team_id: home.id, away_team_id: away.id, start_time: new Date(Date.now() + 86_400_000) },
-    });
+    const match = await SocialGraph.match();
 
     const bobKick = await prisma.kick.create({ data: { author_id: bob.id, content: "Bob's take #derby" } });
     const adaKick = await prisma.kick.create({ data: { author_id: adaId, content: "Ada's take #derby #tactics" } });
@@ -49,6 +44,16 @@ export class SocialGraph {
 
     await SocialGraph.recount();
     return { bob, cy, match, bobKick, bobReplyToAda, derby, tactics };
+  }
+
+  /** A football match between two new teams, by default kicking off tomorrow */
+  static async match(status: "UPCOMING" | "LIVE" = "UPCOMING") {
+    const sport = await prisma.sport.upsert({ where: { slug: "football" }, create: { slug: "football", name: "Football" }, update: {} });
+    const competition = await prisma.competition.create({ data: { sport_id: sport.id, name: "League" } });
+    const [home, away] = await Promise.all(["Home", "Away"].map((name) => prisma.team.create({ data: { sport_id: sport.id, name } })));
+    return prisma.match.create({
+      data: { competition_id: competition.id, home_team_id: home.id, away_team_id: away.id, status, start_time: new Date(Date.now() + 86_400_000) },
+    });
   }
 
   /** Recomputes every counter from the rows, exactly as the seed does */

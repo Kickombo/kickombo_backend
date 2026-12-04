@@ -5,5 +5,6 @@ export { createAccountsModule } from "./module";
 export type { AccountsDependencies, AccountsModule } from "./module";
 export type { AccountEraser } from "./ports";
 export type { Authenticated } from "./application";
-export type { Account, Role, Tier, Verification } from "./domain";
+export type { Account, AccountSummary, Role, Tier, Verification } from "./domain";
 export { Membership } from "./domain";
+export { ACCOUNT_SETTINGS } from "./application";

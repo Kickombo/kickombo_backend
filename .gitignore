@@ -12,3 +12,6 @@ temp_interactive_push.bat
 .gitignore
 src/prisma/generated
 .vscode/
+
+# Local media uploads (development)
+/uploads

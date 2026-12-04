@@ -1,4 +1,4 @@
-import { Account, AccountWithPassword } from "../domain";
+import { Account, AccountSummary, AccountWithPassword } from "../domain";
 
 export interface CreateAccountData {
   email: string;
@@ -11,6 +11,8 @@ export interface CreateAccountData {
 export interface AccountRepository {
   findById(id: string): Promise<Account | null>;
   findByEmail(email: string): Promise<Account | null>;
+  summaries(ids: string[]): Promise<AccountSummary[]>;
+  idsByUsernames(usernames: string[]): Promise<Map<string, string>>;
   markEmailVerified(id: string): Promise<void>;
   updatePasswordHash(id: string, passwordHash: string): Promise<void>;
   findByEmailWithPassword(email: string): Promise<AccountWithPassword | null>;

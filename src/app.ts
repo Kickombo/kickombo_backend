@@ -7,9 +7,15 @@ import prisma from "@/prisma/client";
 import { log } from "@/services/logger";
 import { InMemoryEventBus } from "@/shared/events";
 import { Mailer, MailerFactory } from "@/shared/mail";
-import { createAccountsModule } from "@/modules/accounts";
+import { PrismaSettings, Settings, SettingsCatalogue } from "@/shared/settings";
+import { ACCOUNT_SETTINGS, createAccountsModule } from "@/modules/accounts";
 import { PrismaAccountEraser } from "@/services/erasure";
-import { schema } from "@/graphql/schema";
+import { MEDIA_SETTINGS, MediaStorageConfig, createMediaModule } from "@/modules/media";
+import { KICK_SETTINGS, createKicksModule } from "@/modules/kicks";
+import { PrismaMatchLookup } from "@/services/matches";
+import { createSocialModule } from "@/modules/social";
+import { createFeedsModule } from "@/modules/feeds";
+import { buildSchema } from "@/graphql/schema";
 import { SubscriptionServer } from "@/graphql/subscription-server";
 import { ApolloServer } from "@apollo/server";
 import { swaggerDocs } from "@/utils/swagger";
@@ -27,7 +33,23 @@ const port = env.PORT || 5500;
 
 export interface ServerOverrides {
   mailer?: Mailer; // tests capture email instead of sending it
+  settings?: Settings; // tests pin settings
+  mediaStorage?: MediaStorageConfig; // tests use a temporary folder
 }
+
+// Development keeps files on disk; hosting uses an S3-compatible store (R2)
+const mediaStorageFromEnv = (): MediaStorageConfig =>
+  env.MEDIA_STORAGE === "s3"
+    ? {
+        kind: "s3",
+        bucket: env.S3_BUCKET,
+        region: env.S3_REGION,
+        endpoint: env.S3_ENDPOINT || undefined,
+        accessKeyId: env.S3_ACCESS_KEY_ID,
+        secretAccessKey: env.S3_SECRET_ACCESS_KEY,
+        publicBaseUrl: env.MEDIA_PUBLIC_URL,
+      }
+    : { kind: "local", baseDir: env.MEDIA_LOCAL_DIR, apiBaseUrl: env.PUBLIC_API_URL, signingSecret: env.JWT_ACCESS_TOKEN_SECRET };
 
 // 1
 const startServer = async (overrides: ServerOverrides = {}) => {
@@ -54,16 +76,48 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   // Composition root: modules get their dependencies here and nowhere else
   const events = new InMemoryEventBus(log);
   const mailer = overrides.mailer ?? MailerFactory.create(env, log);
+  const settings = overrides.settings ?? new PrismaSettings(prisma, log);
+  // Every module's settings, for the admin portal to list
+  const catalogue = new SettingsCatalogue();
+  catalogue.register(ACCOUNT_SETTINGS);
+  catalogue.register(MEDIA_SETTINGS);
+  catalogue.register(KICK_SETTINGS);
   const accounts = createAccountsModule({
     prisma,
     events,
     mailer,
+    settings,
     eraser: new PrismaAccountEraser(prisma),
     accessTokenSecret: env.JWT_ACCESS_TOKEN_SECRET,
   });
   const userFromBearer = async (header: unknown) => (await accounts.authenticateBearer(header))?.account;
 
+  const media = createMediaModule({
+    prisma,
+    settings,
+    storage: overrides.mediaStorage ?? mediaStorageFromEnv(),
+    requireAuth: accounts.requireAuth,
+  });
+
+  const kicks = createKicksModule({
+    prisma,
+    events,
+    settings,
+    media: media.attachments,
+    people: accounts.directory,
+    matches: new PrismaMatchLookup(prisma),
+  });
+
+  const social = createSocialModule({ prisma, events, people: accounts.directory });
+  const feeds = createFeedsModule({ prisma, kicks, people: accounts.directory });
+
+  // Each module adds its GraphQL types here
+  const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql, feeds.graphql]);
+
+
   app.use("/api/auth", accounts.authRouter);
+  app.use("/api/media", media.apiRouter);
+  if (media.fileRouter) app.use("/media-files", media.fileRouter);
   app.use("/api/users", accounts.accountRouter);
   app.use("/api/users", userRoutes(accounts.requireAuth));
 
@@ -76,8 +130,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   const errorFormatter = new GraphQLErrorFormatter();
   const apolloServer = new ApolloServer({
     schema,
-    formatError: (formatted, error) =>
-      error instanceof GraphQLError ? errorFormatter.format(error, currentLocale()) : formatted,
+    formatError: (formatted, error) => errorFormatter.formatAny(formatted, error, currentLocale()),
     plugins: [
       ApolloServerPluginDrainHttpServer({ httpServer }),
       // Close open subscriptions when the server shuts down
@@ -110,6 +163,9 @@ const startServer = async (overrides: ServerOverrides = {}) => {
 
   return {
     app,
+    settings,
+    catalogue,
+    events,
     apolloServer,
     httpServer,
     port,

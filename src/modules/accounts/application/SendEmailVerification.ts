@@ -15,7 +15,7 @@ export class SendEmailVerification {
     if (!account || account.email_verified) return false;
 
     const code = await this.codes.issue(account.id, PURPOSE);
-    await this.mail.send(account, PURPOSE, code, this.codes.ttlMinutes, locale);
+    await this.mail.send(account, PURPOSE, code, await this.codes.ttlMinutes(), locale);
     return true;
   }
 }
