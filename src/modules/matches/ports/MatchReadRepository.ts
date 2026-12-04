@@ -14,4 +14,5 @@ export interface MatchReadRepository {
   findByIds(ids: string[]): Promise<MatchView[]>;
   events(matchId: string): Promise<MatchEventView[]>;
   eventById(id: string): Promise<MatchEventView | null>;
+  clock(id: string): Promise<{ id: string; status: MatchStatus; start_time: Date } | null>;
 }

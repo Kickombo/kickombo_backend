@@ -6,6 +6,7 @@ import startServer, { ServerOverrides } from "@/app";
 import prisma from "@/prisma/client";
 import { EventBus } from "@/shared/events";
 import type { MatchesModule } from "@/modules/matches";
+import type { PredictionsModule } from "@/modules/predictions";
 
 /** The real app, wired exactly as in production, without listening on a port */
 export class TestServer {
@@ -13,13 +14,14 @@ export class TestServer {
     readonly app: Express,
     readonly events: EventBus,
     readonly matches: MatchesModule,
+    readonly predictions: PredictionsModule,
     private httpServer: Server,
     private stop: () => Promise<void>
   ) {}
 
   static async start(overrides: ServerOverrides = {}): Promise<TestServer> {
-    const { app, apolloServer, events, matches, httpServer } = await startServer(overrides);
-    return new TestServer(app, events, matches, httpServer, () => apolloServer.stop());
+    const { app, apolloServer, events, matches, predictions, httpServer } = await startServer(overrides);
+    return new TestServer(app, events, matches, predictions, httpServer, () => apolloServer.stop());
   }
 
   /** Listens on a free port, for WebSocket tests; returns the GraphQL WebSocket URL */

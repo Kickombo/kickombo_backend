@@ -27,6 +27,13 @@ export const intSetting = (key: string, defaultValue: number, description: strin
       : undefined,
 });
 
+export const stringSetting = (key: string, defaultValue: string, description: string, valid: (value: string) => boolean = () => true): Setting<string> => ({
+  key,
+  description,
+  default: defaultValue,
+  parse: (value) => (typeof value === "string" && value.length > 0 && valid(value) ? value : undefined),
+});
+
 export const stringListSetting = (key: string, defaultValue: string[], description: string): Setting<string[]> => ({
   key,
   description,

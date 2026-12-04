@@ -1,6 +1,6 @@
 # Kickombo Database Seeding
 
-`src/prisma/seed/` populates a local database with development data. Football is the only sport: Premier League and NPFL competitions, 12 teams, 6 users, upcoming, live and completed matches with events, kicks (media, live thread, a reply, a quote), a formation board, predictions (completed matches settled with the real scoring rules), follows, rekicks, reactions and follow notifications.
+`src/prisma/seed/` populates a local database with development data. Football is the only sport: Premier League and NPFL competitions, 12 teams, 6 users, upcoming, live and completed matches with events, kicks (media, live thread, a reply, a quote), a formation board, predictions (completed matches settled through the predictions module with the default scoring values), follows, rekicks, reactions and follow notifications.
 
 ## Running it
 

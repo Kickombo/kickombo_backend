@@ -10,4 +10,6 @@ export interface AccountSummary {
   is_verified: boolean;
   is_premium: boolean;
   credibility_score: number;
+  /** Show credibility as "New" until enough are settled */
+  predictions_settled: number;
 }

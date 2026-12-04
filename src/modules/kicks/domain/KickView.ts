@@ -9,6 +9,7 @@ export interface KickAuthor {
   is_verified: boolean;
   is_premium: boolean;
   credibility_score: number;
+  predictions_settled: number;
 }
 
 export interface KickMediaView {
