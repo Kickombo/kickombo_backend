@@ -22,3 +22,4 @@ export { AccountDirectory } from "./AccountDirectory";
 export { ProfileSettings, PROFILE_SETTINGS } from "./profileSettings";
 export { ReadProfile } from "./ReadProfile";
 export { EditProfile } from "./EditProfile";
+export { SuspendAccounts } from "./SuspendAccounts";

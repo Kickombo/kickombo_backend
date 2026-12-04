@@ -16,6 +16,8 @@ export interface Account {
   email_verified: boolean;
   credibility_score: number; // owned by predictions; read-only here
   prediction_points: number; // owned by predictions; read-only here
+  /** Set while moderation has the account suspended (safety S4) */
+  suspended_at: Date | null;
   created_at: Date;
   updated_at: Date;
 }

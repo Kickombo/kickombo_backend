@@ -17,6 +17,10 @@ export const socialTypeDefs = /* GraphQL */ `
     following_count: Int!
     "Whether you follow this person; null when signed out or on your own profile"
     followed_by_viewer: Boolean
+    "Whether you blocked this person; null when signed out or on your own profile"
+    blocked_by_viewer: Boolean
+    "Whether you muted this person; null when signed out or on your own profile"
+    muted_by_viewer: Boolean
   }
 
   extend type Query {
@@ -28,5 +32,11 @@ export const socialTypeDefs = /* GraphQL */ `
     "Repeating it changes nothing"
     follow(user_id: ID!): Boolean!
     unfollow(user_id: ID!): Boolean!
+    "Hides you both from each other and ends follows both ways. They aren't told. Repeating it changes nothing"
+    block(user_id: ID!): Boolean!
+    unblock(user_id: ID!): Boolean!
+    "Hides their kicks and notifications from you. They aren't told"
+    mute(user_id: ID!): Boolean!
+    unmute(user_id: ID!): Boolean!
   }
 `;

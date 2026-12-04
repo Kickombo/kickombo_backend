@@ -9,6 +9,7 @@ import type { CreateKickInput } from "./application";
 import { kickResolvers, kickTypeDefs } from "./graphql";
 import { PrismaEngagementRepository, PrismaKickRepository } from "./infrastructure";
 import { KickMedia, MatchLookup, People } from "./ports";
+import { Throttle } from "@/shared/ratelimit";
 
 export interface KicksDependencies {
   prisma: PrismaClient;
@@ -18,6 +19,7 @@ export interface KicksDependencies {
   people: People;
   matches: MatchLookup;
   hub: RealtimeHub;
+  throttle: Throttle;
 }
 
 /** What the rest of the app gets from the kicks module */
@@ -31,6 +33,8 @@ export interface KicksModule {
   postAnalysis(authorId: string, input: CreateKickInput): Promise<string>;
   /** For other features: the author removes a kick (soft delete) */
   remove(authorId: string, kickId: string): Promise<void>;
+  /** Who wrote a kick that still exists, or null (moderation checks reports and removes through `remove`) */
+  authorOf(kickId: string): Promise<string | null>;
 }
 
 export const createKicksModule = (deps: KicksDependencies): KicksModule => {
@@ -40,14 +44,14 @@ export const createKicksModule = (deps: KicksDependencies): KicksModule => {
 
   new LiveThreadRelay(views, deps.hub).listen(deps.events);
 
-  const create = new CreateKick(kicks, deps.media, deps.matches, deps.people, deps.settings, deps.events);
+  const create = new CreateKick(kicks, deps.media, deps.matches, deps.people, deps.settings, deps.events, deps.throttle);
   const remove = new DeleteKick(kicks, deps.events);
   const resolvers = kickResolvers({
     create,
     remove,
     views,
     thread: new GetThread(kicks, views, deps.settings),
-    engage: new Engage(kicks, engagement, deps.events, deps.settings),
+    engage: new Engage(kicks, engagement, deps.events, deps.settings, deps.throttle),
   }, deps.hub);
 
   return {
@@ -56,5 +60,9 @@ export const createKicksModule = (deps: KicksDependencies): KicksModule => {
     postPrediction: async (authorId, input) => (await create.execute(authorId, input, "PREDICTION")).id,
     postAnalysis: async (authorId, input) => (await create.execute(authorId, input, "ANALYSIS")).id,
     remove: (authorId, kickId) => remove.execute(authorId, kickId),
+    authorOf: async (kickId) => {
+      const kick = await kicks.findById(kickId);
+      return kick && !kick.deleted_at ? kick.author_id : null;
+    },
   };
 };

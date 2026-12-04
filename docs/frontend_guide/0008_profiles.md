@@ -21,7 +21,7 @@ query Profile($u: String!) {
 
 | Field | Notes |
 |---|---|
-| `profile` | `null` when there's no such person, **or either of you blocked the other**: show "This account doesn't exist" either way |
+| `profile` | `null` when there's no such person, **or they blocked you**: show "This account doesn't exist" either way. If **you** blocked them, it comes back with `blocked_by_viewer: true`: show the header with "You blocked @name" and Unblock, and no kicks |
 | `cover_url` | The banner; when null, draw the concept's pitch pattern |
 | `is_me` | Show **Edit profile** instead of **Follow** |
 | `followed_by_viewer` | Follow / Following button state; null when signed out or on your own profile |

@@ -19,8 +19,11 @@ import { createSocialModule } from "@/modules/social";
 import { createFeedsModule } from "@/modules/feeds";
 import { PREDICTION_SETTINGS, createPredictionsModule } from "@/modules/predictions";
 import { ANALYSIS_SETTINGS, createAnalysisModule } from "@/modules/analysis";
+import { createNotificationsModule } from "@/modules/notifications";
+import { MODERATION_SETTINGS, createModerationModule } from "@/modules/moderation";
+import { VIEW_SETTINGS, createViewsModule } from "@/modules/views";
 import { MATCH_SETTINGS, MatchProviderConfig, createMatchesModule } from "@/modules/matches";
-import { admin } from "@/middlewares";
+import { admin, moderator } from "@/middlewares";
 import { buildSchema } from "@/graphql/schema";
 import { SubscriptionServer } from "@/graphql/subscription-server";
 import { ApolloServer } from "@apollo/server";
@@ -31,6 +34,7 @@ import { ApiResponse, currentLocale, localeMiddleware } from "@/http";
 import { GraphQLErrorFormatter } from "@/graphql/GraphQLErrorFormatter";
 import { expressMiddleware } from '@as-integrations/express5';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer'
+import { PostgresCounterStore, RATE_LIMIT_SETTINGS, SettingsThrottle, Throttle } from "@/shared/ratelimit";
 
 const GRAPHQL_PATH = "/api/graphql";
 
@@ -41,6 +45,7 @@ export interface ServerOverrides {
   settings?: Settings; // tests pin settings
   mediaStorage?: MediaStorageConfig; // tests use a temporary folder
   matchProvider?: MatchProviderConfig; // tests use a fake provider
+  throttle?: Throttle; // tests that aren't about limits switch them off
 }
 
 // Development keeps files on disk; hosting uses an S3-compatible store (R2)
@@ -61,6 +66,8 @@ const mediaStorageFromEnv = (): MediaStorageConfig =>
 const startServer = async (overrides: ServerOverrides = {}) => {
   // 2
   const app = express();
+  // Behind a proxy, req.ip is the visitor's address only if we trust that many hops (rate limits per address)
+  if (env.TRUST_PROXY) app.set("trust proxy", env.TRUST_PROXY);
 
   app.use(localeMiddleware);
   app.use(express.json());
@@ -94,7 +101,12 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   catalogue.register(MATCH_SETTINGS);
   catalogue.register(PREDICTION_SETTINGS);
   catalogue.register(ANALYSIS_SETTINGS);
+  catalogue.register(MODERATION_SETTINGS);
+  catalogue.register(RATE_LIMIT_SETTINGS);
+  catalogue.register(VIEW_SETTINGS);
+  const throttle = overrides.throttle ?? new SettingsThrottle(new PostgresCounterStore(prisma), settings);
   const accounts = createAccountsModule({
+    throttle,
     prisma,
     events,
     mailer,
@@ -119,6 +131,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   });
 
   const kicks = createKicksModule({
+    throttle,
     prisma,
     events,
     settings,
@@ -128,7 +141,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     hub,
   });
 
-  const social = createSocialModule({ prisma, events, people: accounts.directory });
+  const social = createSocialModule({ prisma, events, people: accounts.directory, throttle });
   const feeds = createFeedsModule({ prisma, kicks, people: accounts.directory });
   const matches = createMatchesModule({
     prisma,
@@ -142,15 +155,42 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   if (env.MATCH_SYNC_IN_PROCESS) matches.scheduler.start();
   const predictions = createPredictionsModule({ prisma, settings, events, matches: matches.clocks, kicks, people: accounts.directory });
   const analysis = createAnalysisModule({ prisma, settings, kicks, teams: matches.teams, sports: matches.sports });
+  const notifications = createNotificationsModule({
+    prisma,
+    events,
+    hub,
+    silence: social.silence,
+    people: accounts.directory,
+    kicks,
+    matches: matches.clocks,
+  });
+  const views = createViewsModule({ prisma, settings, throttle });
+  const moderation = createModerationModule({
+    throttle,
+    prisma,
+    settings,
+    events,
+    kicks,
+    people: accounts.directory,
+    enforcement: {
+      removeKick: (authorId, kickId) => kicks.remove(authorId, kickId),
+      suspend: (userId) => accounts.suspensions.suspend(userId),
+      lift: (userId) => accounts.suspensions.lift(userId),
+    },
+    signedIn: accounts.requireAuth,
+    reviewerGuards: [accounts.requireAuth, moderator],
+  });
 
   // Each module adds its GraphQL types here
-  const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql, feeds.graphql, matches.graphql, predictions.graphql, analysis.graphql]);
+  const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql, feeds.graphql, matches.graphql, predictions.graphql, analysis.graphql, notifications.graphql, views.graphql]);
 
 
   app.use("/api/auth", accounts.authRouter);
   app.use("/api/media", media.apiRouter);
   if (media.fileRouter) app.use("/media-files", media.fileRouter);
   app.use("/api/admin/matches", matches.adminRouter);
+  app.use("/api/reports", moderation.reportRouter);
+  app.use("/api/admin/moderation", moderation.reviewRouter);
   app.use("/api/users", accounts.accountRouter);
   app.use("/api/users", userRoutes(accounts.requireAuth));
 

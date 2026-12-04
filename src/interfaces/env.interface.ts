@@ -11,6 +11,7 @@ export interface Env {
   JWT_ACCESS_TOKEN_SECRET: string;
   BCRYPT_COST: number;
   MATCH_SYNC_IN_PROCESS: boolean;
+  TRUST_PROXY: number;
   EVENT_BUS: "postgres" | "memory";
   MATCH_PROVIDER: "demo" | "api-football";
   API_FOOTBALL_KEY: string;

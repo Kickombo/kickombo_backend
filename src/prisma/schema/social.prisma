@@ -76,6 +76,10 @@ model Notification {
   kick         Kick?            @relation("KickNotifications", fields: [kick_id], references: [id], onDelete: Cascade)
   match_id     String?          @map("match_id")
   match        Match?           @relation("MatchNotifications", fields: [match_id], references: [id], onDelete: Cascade)
+  // Which reaction, on REACTION notifications (the row's wording)
+  reaction     ReactionType?
+  // The event it came from: every process receives each event, this keeps one row
+  event_id     String?          @unique @map("event_id")
   read_at      DateTime?        @map("read_at")
   created_at   DateTime         @default(now()) @map("created_at")
 

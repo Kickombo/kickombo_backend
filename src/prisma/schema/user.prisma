@@ -8,6 +8,8 @@ model User {
   display_name        String             @map("display_name")
   password            String
   role                Role               @default(USER) // permissions only
+  // Set when moderation suspends the account: no sign-in, sessions refused (safety S4)
+  suspended_at        DateTime?          @map("suspended_at")
   tier                Tier               @default(REGULAR) // paid plan
   premium_until       DateTime?          @map("premium_until") // null with PREMIUM = no end date
   verification        Verification? // earned badge, granted by admins; null = not verified
@@ -28,6 +30,7 @@ model User {
   media               Media[]            @relation("UserMedia")
   rekicks             Rekick[]           @relation("UserRekicks")
   reactions           Reaction[]         @relation("UserReactions")
+  kick_views          KickView[]         @relation("UserKickViews")
   predictions         Prediction[]       @relation("UserPredictions")
   favorite_teams      TeamUser[]         @relation("UserFavoriteTeams")
   following           Follow[]           @relation("Follower")

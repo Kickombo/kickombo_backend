@@ -63,10 +63,10 @@ describe("reading", () => {
     expect((await profile("nobody")).data.profile).toBeNull();
   });
 
-  it("is hidden both ways when either person blocked the other", async () => {
+  it("is hidden from the person blocked; whoever blocked still sees it, to unblock (S8)", async () => {
     await prisma.block.create({ data: { blocker_id: u.ada.id, blocked_id: u.bob.id } });
-    expect((await profile("ada", "bob")).data.profile).toBeNull();
-    expect((await profile("bob", "ada")).data.profile).toBeNull();
+    expect((await profile("ada", "bob")).data.profile).toBeNull(); // bob, who was blocked, looks at ada
+    expect((await profile("bob", "ada")).data.profile).toMatchObject({ username: "bob" }); // ada looks at bob
     expect((await profile("ada", "cyd")).data.profile).not.toBeNull();
   });
 

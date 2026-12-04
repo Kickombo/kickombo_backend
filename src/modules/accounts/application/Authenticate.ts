@@ -28,6 +28,8 @@ export class Authenticate {
       this.sessions.findById(claims.session_id),
     ]);
     if (!account || !session || session.user_id !== account.id || !isSessionActive(session, this.clock.now())) return null;
+    // A suspension takes effect on the next request, whatever token is held
+    if (account.suspended_at) return null;
     return { account, session_id: session.id };
   }
 

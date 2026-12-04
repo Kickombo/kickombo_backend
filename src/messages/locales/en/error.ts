@@ -34,6 +34,12 @@ export const error: Record<ErrorCode, string> = {
   [ErrorCode.KICK_OWN_HOT_TAKE]: "Only other people can call your kick a hot take.",
 
   [ErrorCode.SOCIAL_CANNOT_FOLLOW_SELF]: "You can't follow yourself.",
+  [ErrorCode.SOCIAL_CANNOT_BLOCK_SELF]: "You can't block yourself.",
+  [ErrorCode.ACCOUNT_SUSPENDED]: "This account is suspended.",
+  [ErrorCode.REPORT_SELF]: "You can't report yourself or your own kick.",
+  [ErrorCode.REPORT_NOT_FOUND]: "That report doesn't exist.",
+  [ErrorCode.REPORT_CLOSED]: "That report has already been closed.",
+  [ErrorCode.SOCIAL_CANNOT_MUTE_SELF]: "You can't mute yourself.",
 
   [ErrorCode.MEDIA_NOT_FOUND]: "That upload doesn't exist.",
   [ErrorCode.MEDIA_TYPE_NOT_ALLOWED]: "That file type isn't supported. Use one of: {types}.",

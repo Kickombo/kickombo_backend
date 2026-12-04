@@ -221,3 +221,5 @@ Design rule for the MVP: everything the formation board stores must be extendabl
 7. Notifications, reports, block/mute and rate limits.
 
 **Brought forward (Possible, 2026-11-29):** view counts on kicks (the concept's analytics icon), counted once per person per kick per day and batched. Not scheduled yet; to be slotted in soon. Bookmarks stay a later social feature.
+
+**Later (Possible, 2026-11-30):** phone push for notifications. Notifications are in the app only for now (decision N8 in [execution_plan/0008](execution_plan/0008_notifications.md)); push can be added as one more listener in the notifications module, beside the live in-app delivery, without changing the other modules.

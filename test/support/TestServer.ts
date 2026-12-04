@@ -7,6 +7,7 @@ import prisma from "@/prisma/client";
 import { EventBus } from "@/shared/events";
 import type { MatchesModule } from "@/modules/matches";
 import type { PredictionsModule } from "@/modules/predictions";
+import { UnlimitedThrottle } from "@/shared/ratelimit";
 
 /** The real app, wired exactly as in production, without listening on a port */
 export class TestServer {
@@ -20,7 +21,8 @@ export class TestServer {
   ) {}
 
   static async start(overrides: ServerOverrides = {}): Promise<TestServer> {
-    const { app, apolloServer, events, matches, predictions, httpServer } = await startServer(overrides);
+    // Limits are off unless a test is about them (it passes its own throttle)
+    const { app, apolloServer, events, matches, predictions, httpServer } = await startServer({ throttle: new UnlimitedThrottle(), ...overrides });
     return new TestServer(app, events, matches, predictions, httpServer, () => apolloServer.stop());
   }
 

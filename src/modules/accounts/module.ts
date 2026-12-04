@@ -8,14 +8,14 @@ import { Settings } from "@/shared/settings";
 import {
   AccountDirectory,
   Authenticate,
-  EditProfile,
-  ReadProfile,
   Authenticated,
   CodeMail,
   DeleteAccount,
+  EditProfile,
   ListSessions,
   LogIn,
   OneTimeCodes,
+  ReadProfile,
   RefreshSession,
   RegisterAccount,
   RequestPasswordReset,
@@ -23,6 +23,7 @@ import {
   SendEmailVerification,
   SessionIssuer,
   SignOutSession,
+  SuspendAccounts,
   VerifyEmail,
 } from "./application";
 import {
@@ -39,6 +40,7 @@ import {
 import { AccountController, AuthController, AuthGuard, EmailController, PasswordController, accountRoutes, authRoutes } from "./http";
 import { AccountEraser, Clock, ProfileImages, ProfileVisibility, TeamCatalog } from "./ports";
 import { accountResolvers, accountTypeDefs } from "./graphql";
+import { Throttle } from "@/shared/ratelimit";
 
 export interface AccountsDependencies {
   prisma: PrismaClient;
@@ -50,6 +52,7 @@ export interface AccountsDependencies {
   accessTokenSecret: string;
   passwordHashCost?: number;
   settings: Settings;
+  throttle: Throttle;
   clock?: Clock;
 }
 
@@ -67,6 +70,8 @@ export interface AccountsModule {
   graphql: GraphQLModule;
   /** People lookups for other modules */
   directory: Pick<AccountDirectory, "summaries" | "idsByUsernames">;
+  /** For moderation: suspend or lift; each answers false when there's no such account */
+  suspensions: { suspend(userId: string): Promise<boolean>; lift(userId: string): Promise<boolean> };
 }
 
 /** Composition root: the only place that knows which adapter backs which port */
@@ -105,11 +110,12 @@ export const createAccountsModule = (deps: AccountsDependencies): AccountsModule
   );
 
   return {
-    authRouter: authRoutes({ auth, email, password }, guard),
+    authRouter: authRoutes({ auth, email, password }, guard, deps.throttle),
     accountRouter: accountRoutes(new AccountController(new DeleteAccount(accounts, hasher, deps.eraser, deps.events)), guard),
     requireAuth: guard.required,
     authenticateBearer: (header) => authenticate.fromBearer(header),
     directory: new AccountDirectory(accounts),
+    suspensions: new SuspendAccounts(accounts, sessions, clock, deps.events),
     graphql: {
       typeDefs: accountTypeDefs,
       resolvers: accountResolvers(

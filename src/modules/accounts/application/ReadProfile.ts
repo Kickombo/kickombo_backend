@@ -1,7 +1,7 @@
 import { ProfileView } from "../domain";
 import { ProfileRepository, ProfileVisibility } from "../ports";
 
-/** A profile by @username; hidden when either person blocked the other (decision R5) */
+/** A profile by @username; hidden from people its owner blocked (decision R5, amended by S8) */
 export class ReadProfile {
   constructor(private profiles: ProfileRepository, private visibility: ProfileVisibility) {}
 

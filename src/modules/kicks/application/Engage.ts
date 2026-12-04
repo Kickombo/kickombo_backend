@@ -4,6 +4,7 @@ import { Settings } from "@/shared/settings";
 import { HeatLevel, Kick, ReactionType } from "../domain";
 import { EngagementRepository, KickRepository } from "../ports";
 import { heatRules } from "./kickSettings";
+import { Throttle } from "@/shared/ratelimit";
 
 /** React, change or remove a reaction, rekick and undo. Safe to repeat */
 export class Engage {
@@ -11,10 +12,12 @@ export class Engage {
     private kicks: KickRepository,
     private engagement: EngagementRepository,
     private events: EventBus,
-    private settings: Settings
+    private settings: Settings,
+    private throttle: Throttle
   ) {}
 
   async react(userId: string, kickId: string, type: ReactionType): Promise<void> {
+    await this.throttle.check("reaction", userId);
     const kick = await this.liveKick(kickId);
     // The community decides what is a hot take, not the author (K12)
     if (type === "HOT_TAKE" && userId === kick.author_id) throw new AppError(ErrorCode.KICK_OWN_HOT_TAKE);

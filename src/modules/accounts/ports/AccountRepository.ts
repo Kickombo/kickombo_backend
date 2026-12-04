@@ -14,6 +14,8 @@ export interface AccountRepository {
   summaries(ids: string[]): Promise<AccountSummary[]>;
   idsByUsernames(usernames: string[]): Promise<Map<string, string>>;
   markEmailVerified(id: string): Promise<void>;
+  /** Suspends (a time) or lifts (null); false when there's no such account */
+  setSuspended(id: string, at: Date | null): Promise<boolean>;
   updatePasswordHash(id: string, passwordHash: string): Promise<void>;
   findByEmailWithPassword(email: string): Promise<AccountWithPassword | null>;
   findPasswordHash(id: string): Promise<string | null>;
