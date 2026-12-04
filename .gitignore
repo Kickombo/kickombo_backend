@@ -13,8 +13,9 @@ temp_interactive_push.bat
 src/prisma/generated
 .vscode/
 
-# Local media uploads (development)
-/uploads
+# Local media uploads (development): keep the folder, ignore what's uploaded into it
+/uploads/*
+!/uploads/.gitkeep
 
 # Load-test output (plan 0012)
 /load/results/
