@@ -4,3 +4,4 @@ export { RequestUpload } from "./RequestUpload";
 export type { UploadTicket } from "./RequestUpload";
 export { ConfirmUpload } from "./ConfirmUpload";
 export { AttachMedia } from "./AttachMedia";
+export { ProfileImages } from "./ProfileImages";

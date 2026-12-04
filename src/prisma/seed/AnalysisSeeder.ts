@@ -8,6 +8,7 @@ import { log } from "@/services/logger";
 const ARSENAL_433 = {
   formation: "4-3-3",
   team_color: "#EF0107",
+  caption: "In possession · 2-3-5",
   slots: [
     { index: 0, role: "GK", x: 0.06, y: 0.5, label: "Raya", shirt_number: 1 },
     { index: 1, role: "RB", x: 0.3, y: 0.82, label: "White", shirt_number: 4 },

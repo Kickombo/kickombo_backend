@@ -8,7 +8,7 @@ import { Settings } from "@/shared/settings";
 import { LiveRelay, ReadMatches, SyncMatches, SyncScheduler } from "./application";
 import { matchResolvers, matchTypeDefs } from "./graphql";
 import { AdminSyncController, adminRoutes } from "./http";
-import { MatchView } from "./domain";
+import { MatchView, TeamView } from "./domain";
 import { MatchProviderConfig, PrismaMatchReadRepository, PrismaMatchSyncRepository, createMatchProvider } from "./infrastructure";
 
 export interface MatchesDependencies {
@@ -36,6 +36,9 @@ export interface MatchesModule {
     clock(matchId: string): Promise<{ id: string; status: string; start_time: Date } | null>;
     byIds(ids: string[]): Promise<MatchView[]>;
   };
+  /** Club details, for favourite clubs */
+  teams: { byIds(ids: string[]): Promise<TeamView[]> };
+  sports: { idBySlug(slug: string): Promise<string | null> };
 }
 
 export const createMatchesModule = (deps: MatchesDependencies): MatchesModule => {
@@ -50,6 +53,8 @@ export const createMatchesModule = (deps: MatchesDependencies): MatchesModule =>
     adminRouter: adminRoutes(new AdminSyncController(sync), deps.adminGuards),
     scheduler: new SyncScheduler(sync, deps.settings, deps.log),
     sync,
+    teams: { byIds: (ids) => read.teams(ids) },
+    sports: { idBySlug: (slug) => read.sportId(slug) },
     clocks: { clock: (matchId) => reads.clock(matchId), byIds: (ids) => reads.findByIds(ids) },
   };
 };

@@ -103,6 +103,14 @@ export class PrismaPredictionRepository implements PredictionRepository {
         WHERE p.settled_at >= ${since} AND u.email_verified GROUP BY p.user_id) w`;
   }
 
+  async totals(userId: string) {
+    const row = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { credibility_score: true, predictions_settled: true, predictions_correct: true, prediction_points: true },
+    });
+    return row ?? { credibility_score: 40, predictions_settled: 0, predictions_correct: 0, prediction_points: 0 };
+  }
+
   async settle(matchId: string, rules: ScoringRules): Promise<{ settled: boolean; user_ids: string[] }> {
     const scoring = new Scoring(rules);
     return this.prisma.$transaction(async (tx) => {

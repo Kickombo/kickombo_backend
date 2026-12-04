@@ -15,6 +15,8 @@ export interface SocialDependencies {
 /** What the rest of the app gets from the social module */
 export interface SocialModule {
   graphql: GraphQLModule;
+  /** For profiles: whether either person blocked the other */
+  visibility: { hidden(viewerId: string, userId: string): Promise<boolean> };
 }
 
 export const createSocialModule = (deps: SocialDependencies): SocialModule => {
@@ -22,7 +24,8 @@ export const createSocialModule = (deps: SocialDependencies): SocialModule => {
   return {
     graphql: {
       typeDefs: socialTypeDefs,
-      resolvers: socialResolvers(new FollowUsers(follows, deps.people, deps.events), new ListFollows(follows, deps.people)),
+      resolvers: socialResolvers(new FollowUsers(follows, deps.people, deps.events), new ListFollows(follows, deps.people), follows),
     },
+    visibility: { hidden: (viewerId, userId) => follows.blockedEitherWay(viewerId, userId) },
   };
 };

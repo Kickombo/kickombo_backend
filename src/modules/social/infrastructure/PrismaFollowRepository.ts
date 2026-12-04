@@ -54,6 +54,11 @@ export class PrismaFollowRepository implements FollowRepository {
     return rows.map((row) => ({ user_id: row[other], followed_at: row.created_at }));
   }
 
+  async counts(userId: string): Promise<{ followers: number; following: number }> {
+    const row = await this.prisma.user.findUnique({ where: { id: userId }, select: { followers_count: true, following_count: true } });
+    return { followers: row?.followers_count ?? 0, following: row?.following_count ?? 0 };
+  }
+
   async followedBy(viewerId: string, userIds: string[]): Promise<Set<string>> {
     if (!userIds.length) return new Set();
     const rows = await this.prisma.follow.findMany({

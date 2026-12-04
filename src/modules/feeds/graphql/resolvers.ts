@@ -1,7 +1,7 @@
 import { AppError, ErrorCode } from "@/errors";
 import { GraphQLContext } from "@/shared/graphql";
 import { GetFeed } from "../application";
-import { FeedKind } from "../domain";
+import { FeedKind, ProfileTab } from "../domain";
 
 type PageArgs = { first?: number; after?: string };
 
@@ -14,7 +14,7 @@ export const feedResolvers = (feeds: GetFeed<{ id: string }, { id: string }>) =>
     },
     matchThread: (_: unknown, args: PageArgs & { match_id: string }, context: GraphQLContext) =>
       feeds.matchThread(args.match_id, context.user?.id ?? null, args),
-    userKicks: (_: unknown, args: PageArgs & { user_id: string }, context: GraphQLContext) =>
-      feeds.userKicks(args.user_id, context.user?.id ?? null, args),
+    userKicks: (_: unknown, args: PageArgs & { user_id: string; tab?: ProfileTab }, context: GraphQLContext) =>
+      feeds.userKicks(args.user_id, context.user?.id ?? null, args, args.tab ?? "KICKS"),
   },
 });

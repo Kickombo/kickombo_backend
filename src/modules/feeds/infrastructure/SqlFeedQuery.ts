@@ -1,6 +1,6 @@
 import { Prisma, PrismaClient } from "@/prisma/generated/client";
 import { CursorPosition } from "@/shared/pagination";
-import { FeedEntry, FeedKind } from "../domain";
+import { FeedEntry, FeedKind, ProfileTab } from "../domain";
 import { FeedQuery } from "../ports";
 
 const sql = Prisma.sql;
@@ -28,11 +28,17 @@ export class SqlFeedQuery implements FeedQuery {
       FROM kicks k WHERE k.match_id = ${matchId} AND k.deleted_at IS NULL AND k.author_id NOT IN ${hidden}`, after, take);
   }
 
-  userKicks(userId: string, viewerId: string | null, after: CursorPosition | null, take: number): Promise<FeedEntry[]> {
+  userKicks(userId: string, viewerId: string | null, after: CursorPosition | null, take: number, tab: ProfileTab = "KICKS"): Promise<FeedEntry[]> {
     // Visiting a profile ignores mutes but not blocks
     const blocked = viewerId ? this.blocked(viewerId) : NOBODY;
     const people = sql`(SELECT ${userId}::text WHERE ${userId}::text NOT IN ${blocked})`;
-    return this.run(sql`${this.posts(people, blocked)} UNION ALL ${this.rekicks(people, blocked)}`, after, take);
+    if (tab === "KICKS") return this.run(sql`${this.posts(people, blocked)} UNION ALL ${this.rekicks(people, blocked)}`, after, take);
+    // Analysis and Media tabs: their own posts only, no rekicks
+    const only = tab === "ANALYSIS"
+      ? sql`k.type = 'ANALYSIS'`
+      : sql`EXISTS (SELECT 1 FROM media m WHERE m.kick_id = k.id AND m.status = 'READY')`;
+    return this.run(sql`SELECT k.id AS kick_id, NULL::text AS rekicked_by, k.created_at AS at, 'k:' || k.id AS entry_id
+      FROM kicks k WHERE k.author_id IN ${people} AND k.reply_to_id IS NULL AND k.deleted_at IS NULL AND ${only}`, after, take);
   }
 
   // Your posts and those of people you follow, plus their rekicks; no replies (K5)

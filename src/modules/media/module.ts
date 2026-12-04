@@ -1,7 +1,7 @@
 import { RequestHandler, Router } from "express";
 import { PrismaClient } from "@/prisma/generated/client";
 import { Settings } from "@/shared/settings";
-import { AttachMedia, ConfirmUpload, RequestUpload, UploadPolicy } from "./application";
+import { AttachMedia, ConfirmUpload, ProfileImages, RequestUpload, UploadPolicy } from "./application";
 import { LocalDiskStorage, PrismaMediaRepository, S3Settings, S3Storage } from "./infrastructure";
 import { MediaController, localFileRoutes, mediaRoutes } from "./http";
 
@@ -24,6 +24,8 @@ export interface MediaModule {
   fileRouter: Router | null;
   /** For the kicks module: check and attach a kick's files */
   attachments: Pick<AttachMedia, "check" | "attach" | "forKicks">;
+  /** For profiles: the address of an uploaded avatar or banner */
+  profileImages: Pick<ProfileImages, "imageUrl">;
 }
 
 export const createMediaModule = (deps: MediaDependencies): MediaModule => {
@@ -42,6 +44,7 @@ export const createMediaModule = (deps: MediaDependencies): MediaModule => {
   return {
     apiRouter: mediaRoutes(controller, deps.requireAuth, local),
     fileRouter: deps.storage.kind === "local" ? localFileRoutes(deps.storage.baseDir) : null,
+    profileImages: new ProfileImages(repository),
     attachments: {
       check: (u, ids) => attachments.check(u, ids),
       attach: (k, ids) => attachments.attach(k, ids),

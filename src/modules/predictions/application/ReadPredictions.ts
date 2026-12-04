@@ -32,6 +32,21 @@ export class ReadPredictions {
     return { items: rows.slice(0, size), next_cursor: rows.length > size ? encode(offset + size) : null };
   }
 
+  /** The profile's tiles (decision R6): credibility, accuracy, season rank */
+  async profileStats(userId: string) {
+    const [totals, rank, newBelow] = await Promise.all([
+      this.predictions.totals(userId),
+      this.predictions.rankOf(userId, null),
+      this.settings.get(PredictionSettings.newBelowSettled),
+    ]);
+    return {
+      ...totals,
+      is_new: totals.predictions_settled < newBelow,
+      accuracy: totals.predictions_settled ? totals.predictions_correct / totals.predictions_settled : null,
+      season_rank: rank?.rank ?? null,
+    };
+  }
+
   async rankOf(userId: string, period: LeaderboardPeriod): Promise<LeaderboardRow | null> {
     return this.predictions.rankOf(userId, await this.since(period));
   }

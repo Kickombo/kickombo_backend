@@ -10,7 +10,7 @@ import { EventBusFactory } from "@/shared/events";
 import { RealtimeHub } from "@/shared/realtime";
 import { Mailer, MailerFactory } from "@/shared/mail";
 import { PrismaSettings, Settings, SettingsCatalogue } from "@/shared/settings";
-import { ACCOUNT_SETTINGS, createAccountsModule } from "@/modules/accounts";
+import { ACCOUNT_SETTINGS, PROFILE_SETTINGS, createAccountsModule } from "@/modules/accounts";
 import { PrismaAccountEraser } from "@/services/erasure";
 import { MEDIA_SETTINGS, MediaStorageConfig, createMediaModule } from "@/modules/media";
 import { KICK_SETTINGS, createKicksModule } from "@/modules/kicks";
@@ -18,6 +18,7 @@ import { PrismaMatchLookup } from "@/services/matches";
 import { createSocialModule } from "@/modules/social";
 import { createFeedsModule } from "@/modules/feeds";
 import { PREDICTION_SETTINGS, createPredictionsModule } from "@/modules/predictions";
+import { ANALYSIS_SETTINGS, createAnalysisModule } from "@/modules/analysis";
 import { MATCH_SETTINGS, MatchProviderConfig, createMatchesModule } from "@/modules/matches";
 import { admin } from "@/middlewares";
 import { buildSchema } from "@/graphql/schema";
@@ -87,16 +88,24 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   // Every module's settings, for the admin portal to list
   const catalogue = new SettingsCatalogue();
   catalogue.register(ACCOUNT_SETTINGS);
+  catalogue.register(PROFILE_SETTINGS);
   catalogue.register(MEDIA_SETTINGS);
   catalogue.register(KICK_SETTINGS);
   catalogue.register(MATCH_SETTINGS);
   catalogue.register(PREDICTION_SETTINGS);
+  catalogue.register(ANALYSIS_SETTINGS);
   const accounts = createAccountsModule({
     prisma,
     events,
     mailer,
     settings,
     eraser: new PrismaAccountEraser(prisma),
+    // Read when called: social, media and matches are created further down
+    profiles: {
+      visibility: { hidden: (viewerId, userId) => social.visibility.hidden(viewerId, userId) },
+      images: { imageUrl: (userId, mediaId) => media.profileImages.imageUrl(userId, mediaId) },
+      teams: { byIds: (ids) => matches.teams.byIds(ids) },
+    },
     accessTokenSecret: env.JWT_ACCESS_TOKEN_SECRET,
     passwordHashCost: env.BCRYPT_COST,
   });
@@ -132,9 +141,10 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   });
   if (env.MATCH_SYNC_IN_PROCESS) matches.scheduler.start();
   const predictions = createPredictionsModule({ prisma, settings, events, matches: matches.clocks, kicks, people: accounts.directory });
+  const analysis = createAnalysisModule({ prisma, settings, kicks, teams: matches.teams, sports: matches.sports });
 
   // Each module adds its GraphQL types here
-  const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql, feeds.graphql, matches.graphql, predictions.graphql]);
+  const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql, feeds.graphql, matches.graphql, predictions.graphql, analysis.graphql]);
 
 
   app.use("/api/auth", accounts.authRouter);

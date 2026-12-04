@@ -48,6 +48,23 @@ export const predictionTypeDefs = /* GraphQL */ `
     next_cursor: String
   }
 
+  "The profile's tiles (concept: Credibility, Accuracy, Leaderboard)"
+  type PredictionStats {
+    credibility_score: Float!
+    "Show credibility as New while true (fewer than 10 settled, a setting)"
+    is_new: Boolean!
+    "0 to 1; null with nothing settled"
+    accuracy: Float
+    season_rank: Int
+    prediction_points: Int!
+    predictions_settled: Int!
+    predictions_correct: Int!
+  }
+
+  extend type Profile {
+    prediction_stats: PredictionStats!
+  }
+
   extend type Match {
     "Your prediction on this match; null when you haven't made one or are signed out"
     my_prediction: Prediction

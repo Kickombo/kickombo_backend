@@ -1,5 +1,5 @@
 import { CursorPosition } from "@/shared/pagination";
-import { MatchEventView, MatchStatus, MatchView } from "../domain";
+import { MatchEventView, MatchStatus, MatchView, TeamView } from "../domain";
 
 export interface MatchFilter {
   status: MatchStatus;
@@ -14,5 +14,8 @@ export interface MatchReadRepository {
   findByIds(ids: string[]): Promise<MatchView[]>;
   events(matchId: string): Promise<MatchEventView[]>;
   eventById(id: string): Promise<MatchEventView | null>;
+  teams(ids: string[]): Promise<TeamView[]>;
+  searchTeams(query: string, take: number): Promise<TeamView[]>;
+  sportIdBySlug(slug: string): Promise<string | null>;
   clock(id: string): Promise<{ id: string; status: MatchStatus; start_time: Date } | null>;
 }

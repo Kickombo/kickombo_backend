@@ -80,6 +80,8 @@ export const matchTypeDefs = /* GraphQL */ `
   extend type Query {
     matches(status: MatchStatus!, competition_id: ID, team_id: ID, first: Int, after: String): MatchPage!
     match(id: ID!): Match
+    "Clubs by name or three-letter code, for picking favourite clubs"
+    searchTeams(query: String!, first: Int): [Team!]!
   }
 
   """
