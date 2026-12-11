@@ -34,6 +34,7 @@ import { ApiResponse, currentLocale, localeMiddleware } from "@/http";
 import { GraphQLErrorFormatter } from "@/graphql/GraphQLErrorFormatter";
 import { expressMiddleware } from '@as-integrations/express5';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer'
+import { ApolloServerPluginLandingPageLocalDefault, ApolloServerPluginLandingPageProductionDefault } from "@apollo/server/plugin/landingPage/default";
 import { PostgresCounterStore, RATE_LIMIT_SETTINGS, SettingsThrottle, Throttle } from "@/shared/ratelimit";
 
 const GRAPHQL_PATH = "/api/graphql";
@@ -202,7 +203,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   docs.mount(app, "/api/admin/matches", matches.adminApi);
   docs.mount(app, "/api/admin/moderation", moderation.reviewApi);
   if (media.fileRouter) app.use("/media-files", media.fileRouter); // static files, not an API
-  ApiDocsPage.serve(app, docs);
+  if (env.API_DOCS) ApiDocsPage.serve(app, docs);
 
   const httpServer = createServer(app);
   // 3
@@ -211,9 +212,12 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   const errorFormatter = new GraphQLErrorFormatter();
   const apolloServer = new ApolloServer({
     schema,
+    // The explorer and schema browsing follow API_DOCS (off in production by default)
+    introspection: env.API_DOCS,
     formatError: (formatted, error) => errorFormatter.formatAny(formatted, error, currentLocale()),
     plugins: [
       ApolloServerPluginDrainHttpServer({ httpServer }),
+      env.API_DOCS ? ApolloServerPluginLandingPageLocalDefault({ embed: true }) : ApolloServerPluginLandingPageProductionDefault(),
       // Close open subscriptions when the server shuts down
       {
         async serverWillStart() {
