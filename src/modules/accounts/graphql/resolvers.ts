@@ -1,7 +1,7 @@
 import { AppError, ErrorCode } from "@/errors";
 import { BatchLoader, GraphQLContext } from "@/shared/graphql";
 import { EditProfile, ReadProfile } from "../application";
-import { ProfileEdit, ProfileView } from "../domain";
+import { Account, Membership, ProfileEdit, ProfileView } from "../domain";
 import { TeamCatalog } from "../ports";
 
 const signedIn = (context: GraphQLContext): string => {
@@ -14,12 +14,20 @@ export const accountResolvers = (read: ReadProfile, edit: EditProfile, teams: Te
   const teamLoader = new BatchLoader(async (ids: string[]) => new Map((await teams.byIds(ids)).map((t) => [t.id, t])));
 
   return {
+    User: {
+      is_premium: (user: Account) => Membership.isPremium(user),
+      is_verified: (user: Account) => Membership.isVerified(user),
+      premium_until: (user: Account) => user.premium_until?.toISOString() ?? null,
+      created_at: (user: Account) => user.created_at.toISOString(),
+      updated_at: (user: Account) => user.updated_at.toISOString(),
+    },
     Profile: {
       favourite_teams: async (profile: ProfileView) =>
         (await Promise.all(profile.favourite_team_ids.map((id) => teamLoader.load(id)))).filter(Boolean),
       is_me: (profile: ProfileView, _: unknown, context: GraphQLContext) => context.user?.id === profile.id,
     },
     Query: {
+      me: (_: unknown, __: unknown, context: GraphQLContext) => context.user ?? null,
       profile: (_: unknown, { username }: { username: string }, context: GraphQLContext) => read.byUsername(username, context.user?.id),
     },
     Mutation: {
