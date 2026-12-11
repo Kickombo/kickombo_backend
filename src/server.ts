@@ -1,5 +1,6 @@
 import cluster from "node:cluster";
 import startServer from "./app";
+import { env } from "./config";
 import { log } from "@/services/logger";
 import { t } from "@/messages";
 import { RuntimeSampler } from "@/shared/metrics";
@@ -20,6 +21,7 @@ if (processes > 1 && cluster.isPrimary) {
     const { httpServer, port } = await startServer();
     httpServer.listen({ port }, () => {
       log.info(t("log.SERVER_LISTENING", { port }));
+      if (env.API_DOCS) log.info(t("log.DOCS_AVAILABLE", { port }));
     });
     // Load tests only: how busy the server is, every few seconds
     if (process.env.LOAD_METRICS === "true") new RuntimeSampler(httpServer, log).start();

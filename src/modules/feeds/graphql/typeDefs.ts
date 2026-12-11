@@ -1,4 +1,5 @@
 export const feedTypeDefs = /* GraphQL */ `
+  "Which home feed"
   enum FeedKind {
     "Your kicks and those of people you follow, plus their rekicks; no replies"
     FOLLOWING

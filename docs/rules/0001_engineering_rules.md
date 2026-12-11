@@ -37,6 +37,8 @@ Dropping fields, records or columns that a task didn't explicitly say to exclude
 
 Per [api-decision.md](../api-decision.md), every feature has exactly one home, never both. The current split is in the "API ownership" table of [mvp-implementation-guide.md](../mvp-implementation-guide.md). In short: auth, media upload, reports and external integrations are REST; feeds, social, matches, predictions and analysis are GraphQL, with subscriptions for real time.
 
+**Every REST route is documented.** A module hands out each router with its OpenAPI docs as a `RestApi` (`{ router, docs }`, docs in the module's `http/` folder, built with `RestDoc` from `@/shared/apidocs`), and `app.ts` mounts it with `ApiDocs.mount`, which serves both. The Swagger page is at `/api/docs` and the spec at `/api/docs.json`. `test/http/api-docs.test.ts` fails if a route is served without docs or documented without being served. GraphQL documents itself at `/api/graphql` from the schema's descriptions: every query, mutation, subscription, type, input and enum gets one (`test/graphql/schema-docs.test.ts` checks), and so does any field whose meaning isn't plain from its name. Both pages follow `API_DOCS` (on outside production).
+
 ## 6. Database and Prisma
 
 - **Database:** PostgreSQL (see [discovery 0002](../discovery/0002_database_choice_postgres_free_tier.md)).

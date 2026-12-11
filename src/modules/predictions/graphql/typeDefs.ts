@@ -1,10 +1,12 @@
 export const predictionTypeDefs = /* GraphQL */ `
+  "A full-time result"
   enum Outcome {
     HOME_WIN
     DRAW
     AWAY_WIN
   }
 
+  "A person's pick on a match, settled when the match ends"
   type Prediction {
     id: ID!
     match_id: ID!
@@ -16,16 +18,19 @@ export const predictionTypeDefs = /* GraphQL */ `
     kick_id: ID
     "null until the match is settled"
     is_correct: Boolean
+    "Points won; null until settled"
     points: Int
     settled_at: String
     created_at: String!
   }
 
+  "Newest first. Pass next_cursor as 'after'; null means the end."
   type PredictionPage {
     items: [Prediction!]!
     next_cursor: String
   }
 
+  "Which leaderboard"
   enum LeaderboardPeriod {
     "From the start of this week (Monday 00:00 Lagos time by default)"
     WEEK
@@ -33,12 +38,15 @@ export const predictionTypeDefs = /* GraphQL */ `
     SEASON
   }
 
+  "One row of the leaderboard"
   type LeaderboardEntry {
     "Ties share a rank: 1, 2, 2, 4"
     rank: Int!
     user: UserSummary!
     points: Int!
+    "Correct predictions in the period"
     correct: Int!
+    "Settled predictions in the period"
     settled: Int!
   }
 

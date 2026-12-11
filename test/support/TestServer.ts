@@ -8,6 +8,7 @@ import { EventBus } from "@/shared/events";
 import type { MatchesModule } from "@/modules/matches";
 import type { PredictionsModule } from "@/modules/predictions";
 import { UnlimitedThrottle } from "@/shared/ratelimit";
+import type { ApiDocs } from "@/shared/apidocs";
 
 /** The real app, wired exactly as in production, without listening on a port */
 export class TestServer {
@@ -16,14 +17,15 @@ export class TestServer {
     readonly events: EventBus,
     readonly matches: MatchesModule,
     readonly predictions: PredictionsModule,
+    readonly apiDocs: ApiDocs,
     private httpServer: Server,
     private stop: () => Promise<void>
   ) {}
 
   static async start(overrides: ServerOverrides = {}): Promise<TestServer> {
     // Limits are off unless a test is about them (it passes its own throttle)
-    const { app, apolloServer, events, matches, predictions, httpServer } = await startServer({ throttle: new UnlimitedThrottle(), ...overrides });
-    return new TestServer(app, events, matches, predictions, httpServer, () => apolloServer.stop());
+    const { app, apolloServer, events, matches, predictions, apiDocs, httpServer } = await startServer({ throttle: new UnlimitedThrottle(), ...overrides });
+    return new TestServer(app, events, matches, predictions, apiDocs, httpServer, () => apolloServer.stop());
   }
 
   /** Listens on a free port, for WebSocket tests; returns the GraphQL WebSocket URL */

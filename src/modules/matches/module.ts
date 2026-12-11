@@ -1,4 +1,4 @@
-import { RequestHandler, Router } from "express";
+import { RequestHandler } from "express";
 import { Logger } from "pino";
 import { PrismaClient } from "@/prisma/generated/client";
 import { EventBus } from "@/shared/events";
@@ -7,7 +7,8 @@ import { RealtimeHub } from "@/shared/realtime";
 import { Settings } from "@/shared/settings";
 import { LiveRelay, ReadMatches, SyncMatches, SyncScheduler } from "./application";
 import { matchResolvers, matchTypeDefs } from "./graphql";
-import { AdminSyncController, adminRoutes } from "./http";
+import { AdminSyncController, adminMatchDocs, adminRoutes } from "./http";
+import { RestApi } from "@/shared/apidocs";
 import { MatchView, TeamView } from "./domain";
 import { MatchProviderConfig, PrismaMatchReadRepository, PrismaMatchSyncRepository, createMatchProvider } from "./infrastructure";
 
@@ -27,7 +28,7 @@ export interface MatchesDependencies {
 export interface MatchesModule {
   graphql: GraphQLModule;
   /** Mount at /api/admin/matches */
-  adminRouter: Router;
+  adminApi: RestApi;
   /** Runs the sync on a timer; the worker starts it, or the API in development */
   scheduler: SyncScheduler;
   sync: SyncMatches;
@@ -50,7 +51,7 @@ export const createMatchesModule = (deps: MatchesDependencies): MatchesModule =>
 
   return {
     graphql: { typeDefs: matchTypeDefs, resolvers: matchResolvers(read, hub) },
-    adminRouter: adminRoutes(new AdminSyncController(sync), deps.adminGuards),
+    adminApi: { router: adminRoutes(new AdminSyncController(sync), deps.adminGuards), docs: adminMatchDocs },
     scheduler: new SyncScheduler(sync, deps.settings, deps.log),
     sync,
     teams: { byIds: (ids) => read.teams(ids) },

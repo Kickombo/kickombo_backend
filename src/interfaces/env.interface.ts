@@ -13,6 +13,7 @@ export interface Env {
   MATCH_SYNC_IN_PROCESS: boolean;
   MEDIA_CLEANUP_IN_PROCESS: boolean;
   TRUST_PROXY: number;
+  API_DOCS: boolean;
   EVENT_BUS: "postgres" | "memory";
   MATCH_PROVIDER: "demo" | "api-football";
   API_FOOTBALL_KEY: string;

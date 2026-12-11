@@ -23,6 +23,8 @@ export const env: Env = {
   // Events cross processes (API and worker) through Postgres; tests use one process
   // How many proxies sit in front of the API (e.g. 1 behind the host's load balancer), so rate limits see each visitor's own address
   TRUST_PROXY: Number(process.env.TRUST_PROXY) || 0,
+  // Swagger at /api/docs, and the GraphQL explorer and schema at /api/graphql: on outside production unless set
+  API_DOCS: process.env.API_DOCS ? process.env.API_DOCS === "true" : process.env.NODE_ENV !== "production",
   EVENT_BUS: process.env.EVENT_BUS === "memory" ? "memory" : "postgres",
   MATCH_PROVIDER: process.env.MATCH_PROVIDER === "api-football" ? "api-football" : "demo",
   API_FOOTBALL_KEY: process.env.API_FOOTBALL_KEY || "",

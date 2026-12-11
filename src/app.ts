@@ -26,13 +26,15 @@ import { admin, moderator } from "@/middlewares";
 import { buildSchema } from "@/graphql/schema";
 import { SubscriptionServer } from "@/graphql/subscription-server";
 import { ApolloServer } from "@apollo/server";
-import { swaggerDocs } from "@/utils/swagger";
+import { ApiDocs, ApiDocsPage } from "@/shared/apidocs";
+import { t } from "@/messages";
 import { createContext } from "@/prisma/context";
 import { errorHandler, notFound } from "@/middlewares";
 import { ApiResponse, currentLocale, localeMiddleware } from "@/http";
 import { GraphQLErrorFormatter } from "@/graphql/GraphQLErrorFormatter";
 import { expressMiddleware } from '@as-integrations/express5';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer'
+import { ApolloServerPluginLandingPageLocalDefault, ApolloServerPluginLandingPageProductionDefault } from "@apollo/server/plugin/landingPage/default";
 import { PostgresCounterStore, RATE_LIMIT_SETTINGS, SettingsThrottle, Throttle } from "@/shared/ratelimit";
 
 const GRAPHQL_PATH = "/api/graphql";
@@ -191,16 +193,17 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   const schema = buildSchema([accounts.graphql, kicks.graphql, social.graphql, feeds.graphql, matches.graphql, predictions.graphql, analysis.graphql, notifications.graphql, views.graphql]);
 
 
-  app.use("/api/auth", accounts.authRouter);
-  app.use("/api/media", media.apiRouter);
-  if (media.fileRouter) app.use("/media-files", media.fileRouter);
-  app.use("/api/admin/media", media.adminRouter);
-  app.use("/api/admin/matches", matches.adminRouter);
-  app.use("/api/reports", moderation.reportRouter);
-  app.use("/api/admin/moderation", moderation.reviewRouter);
-  app.use("/api/users", accounts.accountRouter);
-
-  swaggerDocs(app, Number(port));
+  // Each REST router is mounted with its docs, so /api/docs lists exactly what is served
+  const docs = new ApiDocs({ title: t("info.API_DOCS_TITLE"), version: "1.0.0", description: t("info.API_DOCS_DESCRIPTION") });
+  docs.mount(app, "/api/auth", accounts.authApi);
+  docs.mount(app, "/api/users", accounts.accountApi);
+  docs.mount(app, "/api/media", media.api);
+  docs.mount(app, "/api/reports", moderation.reportApi);
+  docs.mount(app, "/api/admin/media", media.adminApi);
+  docs.mount(app, "/api/admin/matches", matches.adminApi);
+  docs.mount(app, "/api/admin/moderation", moderation.reviewApi);
+  if (media.fileRouter) app.use("/media-files", media.fileRouter); // static files, not an API
+  if (env.API_DOCS) ApiDocsPage.serve(app, docs);
 
   const httpServer = createServer(app);
   // 3
@@ -209,9 +212,12 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   const errorFormatter = new GraphQLErrorFormatter();
   const apolloServer = new ApolloServer({
     schema,
+    // The explorer and schema browsing follow API_DOCS (off in production by default)
+    introspection: env.API_DOCS,
     formatError: (formatted, error) => errorFormatter.formatAny(formatted, error, currentLocale()),
     plugins: [
       ApolloServerPluginDrainHttpServer({ httpServer }),
+      env.API_DOCS ? ApolloServerPluginLandingPageLocalDefault({ embed: true }) : ApolloServerPluginLandingPageProductionDefault(),
       // Close open subscriptions when the server shuts down
       {
         async serverWillStart() {
@@ -249,6 +255,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     matches,
     predictions,
     apolloServer,
+    apiDocs: docs,
     httpServer,
     port,
   };

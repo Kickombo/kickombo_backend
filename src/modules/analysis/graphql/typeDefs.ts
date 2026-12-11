@@ -1,4 +1,5 @@
 export const analysisTypeDefs = /* GraphQL */ `
+  "Kinds of analysis board; only FORMATION so far"
   enum BoardKind {
     FORMATION
   }
@@ -51,6 +52,7 @@ export const analysisTypeDefs = /* GraphQL */ `
     slots: [FormationSlot!]!
   }
 
+  "One player on the board you post; same meaning as FormationSlot"
   input FormationSlotInput {
     index: Int!
     role: SlotRole!
@@ -60,6 +62,7 @@ export const analysisTypeDefs = /* GraphQL */ `
     shirt_number: Int
   }
 
+  "A formation board to post; checked on the server (VALIDATION_FAILED with details)"
   input FormationInput {
     "One of formationPresets"
     formation: String!
@@ -75,6 +78,7 @@ export const analysisTypeDefs = /* GraphQL */ `
   }
 
   extend type Query {
+    "The shapes the formation builder offers, e.g. 4-3-3, with starting positions"
     formationPresets: [FormationPreset!]!
   }
 

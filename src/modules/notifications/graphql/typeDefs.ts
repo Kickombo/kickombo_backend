@@ -1,4 +1,5 @@
 export const notificationTypeDefs = /* GraphQL */ `
+  "What happened"
   enum NotificationType {
     FOLLOW
     REPLY
@@ -15,6 +16,7 @@ export const notificationTypeDefs = /* GraphQL */ `
     MENTIONS
   }
 
+  "Something that happened that concerns you"
   type Notification {
     id: ID!
     type: NotificationType!
@@ -30,6 +32,7 @@ export const notificationTypeDefs = /* GraphQL */ `
     created_at: String!
   }
 
+  "Newest first. Pass next_cursor as 'after'; null means the end."
   type NotificationPage {
     items: [Notification!]!
     next_cursor: String
@@ -38,6 +41,7 @@ export const notificationTypeDefs = /* GraphQL */ `
   extend type Query {
     "Your notifications, newest first"
     notifications(filter: NotificationFilter, first: Int, after: String): NotificationPage!
+    "How many of your notifications are unread: the badge. Subscribe to notificationAdded to keep it live"
     unreadNotificationCount: Int!
   }
 
