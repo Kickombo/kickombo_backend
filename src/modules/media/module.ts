@@ -13,7 +13,8 @@ import {
   RequestUpload,
   UploadPolicy,
 } from "./application";
-import { AdminCleanUpController, MediaController, adminMediaRoutes, localFileRoutes, mediaRoutes } from "./http";
+import { AdminCleanUpController, MediaController, adminMediaDocs, adminMediaRoutes, localFileRoutes, mediaDocs, mediaRoutes } from "./http";
+import { RestApi } from "@/shared/apidocs";
 import { LocalDiskStorage, PrismaMediaRepository, S3Settings, S3Storage } from "./infrastructure";
 import { ProfileImageUse } from "./ports";
 
@@ -36,7 +37,7 @@ export interface MediaDependencies {
 /** What the rest of the app gets from the media module */
 export interface MediaModule {
   /** Mount at /api/media */
-  apiRouter: Router;
+  api: RestApi;
   /** Mount at /media-files (local storage only) */
   fileRouter: Router | null;
   /** For the kicks module: check and attach a kick's files */
@@ -44,7 +45,7 @@ export interface MediaModule {
   /** For profiles: the address of an uploaded avatar or banner */
   profileImages: Pick<ProfileImages, "imageUrl">;
   /** Mount at /api/admin/media */
-  adminRouter: Router;
+  adminApi: RestApi;
   /** Removes files nothing uses, on a timer (plan 0011); start it in one place per process */
   cleanUpScheduler: CleanUpScheduler;
 }
@@ -65,10 +66,10 @@ export const createMediaModule = (deps: MediaDependencies): MediaModule => {
   const attachments = new AttachMedia(repository, deps.settings);
 
   return {
-    apiRouter: mediaRoutes(controller, deps.requireAuth, local),
+    api: { router: mediaRoutes(controller, deps.requireAuth, local), docs: mediaDocs(Boolean(local)) },
     fileRouter: deps.storage.kind === "local" ? localFileRoutes(deps.storage.baseDir) : null,
     profileImages: new ProfileImages(repository),
-    adminRouter: adminMediaRoutes(new AdminCleanUpController(cleanUp), deps.adminGuards),
+    adminApi: { router: adminMediaRoutes(new AdminCleanUpController(cleanUp), deps.adminGuards), docs: adminMediaDocs },
     cleanUpScheduler: new CleanUpScheduler(cleanUp, deps.settings, deps.log),
     attachments: {
       check: (u, ids) => attachments.check(u, ids),

@@ -1,4 +1,3 @@
-import { Router } from "express";
 import { PrismaClient } from "@/prisma/generated/client";
 import { messages } from "@/messages";
 import { EventBus } from "@/shared/events";
@@ -38,7 +37,8 @@ import {
   PrismaSessionRepository,
   SystemClock,
 } from "./infrastructure";
-import { AccountController, AuthController, AuthGuard, EmailController, PasswordController, accountRoutes, authRoutes } from "./http";
+import { AccountController, AuthController, AuthGuard, EmailController, PasswordController, accountDocs, accountRoutes, authDocs, authRoutes } from "./http";
+import { RestApi } from "@/shared/apidocs";
 import { AccountEraser, Clock, ProfileImages, ProfileVisibility, TeamCatalog } from "./ports";
 import { accountResolvers, accountTypeDefs } from "./graphql";
 import { Throttle } from "@/shared/ratelimit";
@@ -60,9 +60,9 @@ export interface AccountsDependencies {
 /** What the rest of the app gets from the accounts module */
 export interface AccountsModule {
   /** Mount at /api/auth */
-  authRouter: Router;
+  authApi: RestApi;
   /** Mount at /api/users (the signed-in user's own account) */
-  accountRouter: Router;
+  accountApi: RestApi;
   /** Express middleware for routes that need a signed-in user */
   requireAuth: AuthGuard["required"];
   /** The account behind an "Authorization: Bearer <token>" value (HTTP or WebSocket), or null */
@@ -113,11 +113,11 @@ export const createAccountsModule = (deps: AccountsDependencies): AccountsModule
   );
 
   return {
-    authRouter: authRoutes({ auth, email, password }, guard, deps.throttle),
-    accountRouter: accountRoutes(
-      new AccountController(new DeleteAccount(accounts, hasher, deps.eraser, deps.events), new ReadOwnAccount(accounts)),
-      guard
-    ),
+    authApi: { router: authRoutes({ auth, email, password }, guard, deps.throttle), docs: authDocs },
+    accountApi: {
+      router: accountRoutes(new AccountController(new DeleteAccount(accounts, hasher, deps.eraser, deps.events), new ReadOwnAccount(accounts)), guard),
+      docs: accountDocs,
+    },
     requireAuth: guard.required,
     authenticateBearer: (header) => authenticate.fromBearer(header),
     directory: new AccountDirectory(accounts),

@@ -20,6 +20,7 @@ if (processes > 1 && cluster.isPrimary) {
     const { httpServer, port } = await startServer();
     httpServer.listen({ port }, () => {
       log.info(t("log.SERVER_LISTENING", { port }));
+      log.info(t("log.DOCS_AVAILABLE", { port }));
     });
     // Load tests only: how busy the server is, every few seconds
     if (process.env.LOAD_METRICS === "true") new RuntimeSampler(httpServer, log).start();
