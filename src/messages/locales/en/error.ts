@@ -10,6 +10,7 @@ export const error: Record<ErrorCode, string> = {
   [ErrorCode.RESOURCE_ALREADY_EXISTS]: "That already exists.",
   [ErrorCode.RELATED_RESOURCE_MISSING]: "Something this depends on doesn't exist.",
   [ErrorCode.RATE_LIMITED]: "Too many requests. Slow down and try again shortly.",
+  [ErrorCode.SERVICE_UNAVAILABLE]: "Kickombo is temporarily unavailable. Please try again shortly.",
 
   [ErrorCode.AUTH_INVALID_CREDENTIALS]: "Invalid email or password.",
   [ErrorCode.AUTH_TOKEN_MISSING]: "Please sign in to continue.",

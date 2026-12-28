@@ -31,6 +31,7 @@ import { t } from "@/messages";
 import { createContext } from "@/prisma/context";
 import { errorHandler, notFound } from "@/middlewares";
 import { ApiResponse, currentLocale, localeMiddleware } from "@/http";
+import { HealthRoute, healthDocs } from "@/http/health";
 import { GraphQLErrorFormatter } from "@/graphql/GraphQLErrorFormatter";
 import { expressMiddleware } from '@as-integrations/express5';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer'
@@ -196,6 +197,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
 
   // Each REST router is mounted with its docs, so /api/docs lists exactly what is served
   const docs = new ApiDocs({ title: t("info.API_DOCS_TITLE"), version: "1.0.0", description: t("info.API_DOCS_DESCRIPTION") });
+  docs.mount(app, "/api/health", { router: HealthRoute.router({ ping: async () => void (await prisma.$queryRaw`SELECT 1`) }), docs: healthDocs });
   docs.mount(app, "/api/auth", accounts.authApi);
   docs.mount(app, "/api/users", accounts.accountApi);
   docs.mount(app, "/api/media", media.api);
