@@ -7,4 +7,6 @@ export interface MailMessage {
 /** Sends email. Any module may use it; the adapter decides how (SMTP, a provider API, the log) */
 export interface Mailer {
   send(message: MailMessage): Promise<void>;
+  /** Checks the connection and sign-in without sending anything; throws when they fail */
+  verify(): Promise<void>;
 }

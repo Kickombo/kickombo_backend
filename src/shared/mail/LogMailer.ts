@@ -9,4 +9,6 @@ export class LogMailer implements Mailer {
   async send(message: MailMessage): Promise<void> {
     this.log.info({ mail: message }, t("log.MAIL_LOGGED", { to: message.to, subject: message.subject }));
   }
+
+  async verify(): Promise<void> {}
 }
