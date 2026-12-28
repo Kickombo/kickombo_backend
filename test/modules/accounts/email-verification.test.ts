@@ -27,6 +27,8 @@ describe("email verification", () => {
     const message = mail.lastTo(EMAIL);
     expect(message?.subject).toBe("Your Kickombo verification code");
     expect(message?.text).toContain("Ada");
+    expect(message?.html).toContain("Confirm your email");
+    expect(message?.html).toContain(mail.codeFor(EMAIL));
     expect(mail.codeFor(EMAIL)).toMatch(/^\d{6}$/);
   });
 
