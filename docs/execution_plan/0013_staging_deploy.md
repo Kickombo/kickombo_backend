@@ -11,7 +11,8 @@ _2026-12-28._ The first hosted staging API, from the `staging` branch. The repo 
 - **Decided 2026-12-28 (PACE=phase, for review):** a single web process runs the match sync and media clean-up (`MATCH_SYNC_IN_PROCESS=true`), so no separate worker is paid for. Run `npm run worker:matches` as its own service once traffic needs it.
 - **Decided 2026-12-28 (PACE=phase, for review):** `MATCH_PROVIDER=demo` until the API-Football plan is chosen for staging, so the free quota isn't spent.
 - **Decided 2026-12-28 (PACE=phase, for review):** staging starts empty, with no seed. The seeders are for local databases.
-- **Open (Possible):** which host runs staging first, and the paid plan sizes. Render: `starter` web and `basic-256mb` Postgres. Fly: one shared-cpu 512 MB machine and Managed Postgres. Check the current prices on each pricing page before creating anything (unconfirmed here).
+- **Render first, on the free tier** (Possible, 2026-12-28; this is staging, not live), deployed from the company repo `Kickombo/kickombo_backend`. Free-tier limits accepted: the API sleeps after 15 idle minutes (the match sync pauses while it sleeps), and the free database expires 30 days after creation (14 days' grace to upgrade, then deleted; no backups). Migrations run in the start command, because the pre-deploy command is paid-only.
+- **Superseded (sizes for a paid staging, if needed later):** which host runs staging first, and the paid plan sizes. Render: `starter` web and `basic-256mb` Postgres. Fly: one shared-cpu 512 MB machine and Managed Postgres. Check the current prices on each pricing page before creating anything (unconfirmed here).
 
 ## Tasks
 

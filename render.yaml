@@ -1,11 +1,13 @@
-# Render Blueprint for staging: the API (from the staging branch) and its Postgres.
+# Render Blueprint for STAGING (not live): the API (from the staging branch) and its Postgres, on Render's free tier.
+# Free tier: the API sleeps after 15 minutes without traffic (about a minute to wake), and the free
+# database expires 30 days after creation (14 days' grace to upgrade, then deleted; no backups).
 # Dashboard: New > Blueprint > this repo. Values marked `sync: false` are asked for once in the dashboard
 # and never stored here. Steps: docs/execution_plan/0013_staging_deploy.md
 databases:
   - name: kickombo-staging-db
     databaseName: kickombo
     user: kickombo
-    plan: basic-256mb
+    plan: free
     region: frankfurt
     postgresMajorVersion: "16"
 
@@ -14,12 +16,12 @@ services:
     name: kickombo-staging-api
     runtime: node
     region: frankfurt
-    plan: starter
+    plan: free
     branch: staging
     # Dev packages (TypeScript) are needed to build; NODE_ENV=production would skip them
     buildCommand: npm ci --include=dev && npm run build
-    preDeployCommand: npm run db:deploy
-    startCommand: npm start
+    # Migrations run at start: Render's pre-deploy command is for paid plans only
+    startCommand: npm run db:deploy && npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
