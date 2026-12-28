@@ -10,3 +10,7 @@ process.env.EVENT_BUS = "memory";
 // Tests run the media clean-up themselves
 process.env.MEDIA_CLEANUP_IN_PROCESS = "false";
 process.env.JWT_ACCESS_TOKEN_SECRET ??= "test-access-secret";
+// Tests never send real email, whatever .env holds: they log it (or a test passes a MailCatcher)
+process.env.MAIL_DRIVER = "log";
+process.env.EMAIL_HOST = "";
+process.env.EMAIL_PASS = "";
