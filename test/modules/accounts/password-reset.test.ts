@@ -30,7 +30,7 @@ describe("password reset", () => {
     expect(unknown.body.code).toBe(known.body.code);
     expect(unknown.body.code).toBe("PASSWORD_RESET_REQUESTED");
     expect(mail.sent.map((m) => m.to)).toEqual([EMAIL]);
-    expect(mail.lastTo(EMAIL)?.subject).toBe("Reset your Kickombo password");
+    expect(mail.lastTo(EMAIL)?.subject).toBe(`${mail.codeFor(EMAIL)} is your Kickombo password reset code`);
   });
 
   it("sets the new password, signs every device out and confirms the email", async () => {

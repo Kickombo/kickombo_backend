@@ -12,7 +12,7 @@ const main = async () => {
   const mailer = MailerFactory.create(env, log);
   const email = EmailTemplate.render(
     {
-      subject: t("mail.TEST_SUBJECT"),
+      subject: t("mail.TEST_SUBJECT", { code: SAMPLE_CODE }),
       preview: t("mail.TEST_PREVIEW"),
       heading: t("mail.TEST_HEADING"),
       intro: [t("mail.TEST_BODY"), t("mail.TEST_CODE_NOTE")],
