@@ -8,6 +8,8 @@ export class MailCatcher implements Mailer {
     this.sent.push(message);
   }
 
+  async verify(): Promise<void> {}
+
   lastTo(to: string): MailMessage | undefined {
     return [...this.sent].reverse().find((message) => message.to === to);
   }

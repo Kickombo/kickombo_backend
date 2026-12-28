@@ -23,6 +23,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "mail:test": "ts-node -r tsconfig-paths/register src/tools/send-test-mail.ts",
     "worker:matches": "ts-node -r tsconfig-paths/register src/workers/match-sync.ts",
     "start:worker:matches": "node -r tsconfig-paths/register build/workers/match-sync.js"
   },

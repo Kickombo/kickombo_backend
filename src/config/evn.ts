@@ -1,12 +1,19 @@
 import "dotenv/config";
 import { Env } from "@/interfaces";
 import { t } from "@/messages";
+import { MAIL_DRIVERS, MailDriver } from "@/shared/mail";
 
 // Fails at start-up, not on the first request, when a required variable is missing
 const required = (name: string): string => {
   const value = process.env[name];
   if (!value) throw new Error(t("log.CONFIG_MISSING", { name }));
   return value;
+};
+
+const mailDriver = (value: string | undefined): MailDriver => {
+  if (!value) return process.env.NODE_ENV === "production" ? "smtp" : "log";
+  if (!MAIL_DRIVERS.includes(value as MailDriver)) throw new Error(t("log.CONFIG_INVALID", { name: "MAIL_DRIVER", allowed: MAIL_DRIVERS.join(", ") }));
+  return value as MailDriver;
 };
 
 export const env: Env = {
@@ -42,6 +49,8 @@ export const env: Env = {
   TWILIO_AUTH_TOKEN: process.env.TWILIO_AUTH_TOKEN || "",
   TWILIO_PHONE_NUMBER: process.env.TWILIO_PHONE_NUMBER || "",
   MASTER_CODE: process.env.MASTER_CODE || "",
+  // "log" writes emails to the server log; "smtp" sends them. Unset: smtp in production, log elsewhere
+  MAIL_DRIVER: mailDriver(process.env.MAIL_DRIVER),
   EMAIL_FROM: process.env.EMAIL_FROM || "",
   EMAIL_HOST: process.env.EMAIL_HOST || "",
   EMAIL_PORT: process.env.EMAIL_PORT || 587,

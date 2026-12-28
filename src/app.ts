@@ -7,7 +7,7 @@ import prisma from "@/prisma/client";
 import { log } from "@/services/logger";
 import { EventBusFactory } from "@/shared/events";
 import { RealtimeHub } from "@/shared/realtime";
-import { Mailer, MailerFactory } from "@/shared/mail";
+import { MailHealth, Mailer, MailerFactory } from "@/shared/mail";
 import { PrismaSettings, Settings, SettingsCatalogue } from "@/shared/settings";
 import { ACCOUNT_SETTINGS, PROFILE_SETTINGS, createAccountsModule } from "@/modules/accounts";
 import { PrismaAccountEraser } from "@/services/erasure";
@@ -92,6 +92,7 @@ const startServer = async (overrides: ServerOverrides = {}) => {
   const events = eventBus.bus;
   const hub = new RealtimeHub();
   const mailer = overrides.mailer ?? MailerFactory.create(env, log);
+  if (!overrides.mailer) void MailHealth.report(mailer, env, log);
   const settings = overrides.settings ?? new PrismaSettings(prisma, log);
   // Every module's settings, for the admin portal to list
   const catalogue = new SettingsCatalogue();

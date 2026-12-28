@@ -9,6 +9,7 @@ export interface SmtpSettings {
   pass: string;
 }
 
+/** Sends through any SMTP server (Gmail, Mailgun, SES, Brevo...). Port 465 uses TLS from the start; others upgrade with STARTTLS */
 export class SmtpMailer implements Mailer {
   private transport: Transporter;
 
@@ -23,5 +24,9 @@ export class SmtpMailer implements Mailer {
 
   async send(message: MailMessage): Promise<void> {
     await this.transport.sendMail({ from: this.settings.from, ...message });
+  }
+
+  async verify(): Promise<void> {
+    await this.transport.verify();
   }
 }

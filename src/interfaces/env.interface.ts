@@ -31,6 +31,7 @@ export interface Env {
   TWILIO_AUTH_TOKEN: string | undefined;
   TWILIO_PHONE_NUMBER: string | undefined;
   MASTER_CODE: string | undefined;
+  MAIL_DRIVER: "log" | "smtp";
   EMAIL_FROM: string | undefined;
   EMAIL_HOST: string | undefined;
   EMAIL_PORT: number | string | undefined;
