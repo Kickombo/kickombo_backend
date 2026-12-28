@@ -25,8 +25,10 @@ beforeEach(async () => {
 describe("email verification", () => {
   it("emails a 6-digit code on sign-up", () => {
     const message = mail.lastTo(EMAIL);
-    expect(message?.subject).toBe("Your Kickombo verification code");
+    expect(message?.subject).toBe(`${mail.codeFor(EMAIL)} is your Kickombo verification code`);
     expect(message?.text).toContain("Ada");
+    expect(message?.html).toContain("Confirm your email");
+    expect(message?.html).toContain(mail.codeFor(EMAIL));
     expect(mail.codeFor(EMAIL)).toMatch(/^\d{6}$/);
   });
 

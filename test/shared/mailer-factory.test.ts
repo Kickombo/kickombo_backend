@@ -57,3 +57,11 @@ describe("MailHealth", () => {
     expect(verify).not.toHaveBeenCalled();
   });
 });
+
+describe("the test environment", () => {
+  it("never sends real email", async () => {
+    const { env } = await import("@/config");
+    expect(env.MAIL_DRIVER).toBe("log");
+    expect(env.EMAIL_PASS).toBe("");
+  });
+});

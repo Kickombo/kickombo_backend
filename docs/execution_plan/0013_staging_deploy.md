@@ -1,0 +1,47 @@
+# 0013 Staging deploy (Render and Fly.io)
+
+_2026-12-28._ The first hosted staging API, from the `staging` branch. The repo is set up for both hosts; either can run staging, and switching is a config change, not a code change.
+
+## Decisions
+
+- **Both hosts are supported** (Possible, 2026-12-28): `render.yaml` (Render Blueprint) and `fly.toml` + `Dockerfile` (Fly.io).
+- **Postgres on the same host** (Possible, 2026-12-28): Render Postgres, or Fly Managed Postgres.
+- **Media on Cloudflare R2** (Possible, 2026-12-28): `MEDIA_STORAGE=s3`. Host disks are wiped on each deploy, so local storage can't be used.
+- **Decided 2026-12-28 (PACE=phase, for review):** region Frankfurt (`frankfurt` / `fra`), the closest to Nigeria on both hosts.
+- **Decided 2026-12-28 (PACE=phase, for review):** a single web process runs the match sync and media clean-up (`MATCH_SYNC_IN_PROCESS=true`), so no separate worker is paid for. Run `npm run worker:matches` as its own service once traffic needs it.
+- **Decided 2026-12-28 (PACE=phase, for review):** `MATCH_PROVIDER=demo` until the API-Football plan is chosen for staging, so the free quota isn't spent.
+- **Decided 2026-12-28 (PACE=phase, for review):** staging starts empty, with no seed. The seeders are for local databases.
+- **Open (Possible):** which host runs staging first, and the paid plan sizes. Render: `starter` web and `basic-256mb` Postgres. Fly: one shared-cpu 512 MB machine and Managed Postgres. Check the current prices on each pricing page before creating anything (unconfirmed here).
+
+## Tasks
+
+| # | Task | Status |
+|---|---|---|
+| 1 | `GET /api/health`: 200 when the database answers, 503 otherwise; used by both hosts' health checks | Done |
+| 2 | `prisma` moved to runtime dependencies (migrations run on the host); `npm run db:deploy`; Node 22 pinned in `engines` | Done |
+| 3 | `prisma.config.ts` reads `DATABASE_URL` directly, so `prisma generate` builds without a database | Done |
+| 4 | `Dockerfile` + `.dockerignore`: built, migrated and served locally; health 200, Swagger off in production | Done |
+| 5 | `render.yaml`: API + Postgres, migrations before each deploy, secrets asked for in the dashboard | Done (not yet imported) |
+| 6 | `fly.toml`: release command runs migrations, health check, one always-on machine | Done (not yet launched) |
+| 7 | Cloudflare R2 bucket, API token and public URL | Pending (guided, Possible's account) |
+| 8 | Create staging on the chosen host and set the secrets | Pending (guided, Possible's account) |
+| 9 | Point the frontend's staging build at the staging API | Pending |
+
+## Settings staging needs
+
+Non-secret values are in `render.yaml` and `fly.toml`. Secrets are set on the host only:
+
+| Variable | Where it comes from |
+|---|---|
+| `DATABASE_URL` | Render: filled from the database by the Blueprint. Fly: `fly mpg attach` |
+| `JWT_ACCESS_TOKEN_SECRET` | Render: generated. Fly: `openssl rand -base64 48`, then `fly secrets set` |
+| `EMAIL_PASS` | The Gmail app password for kickombodev@gmail.com |
+| `S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `MEDIA_PUBLIC_URL` | Cloudflare R2 (task 7) |
+| `PUBLIC_API_URL` | The service's own address, e.g. `https://kickombo-staging-api.onrender.com` |
+| `API_FOOTBALL_KEY` | Only when `MATCH_PROVIDER` becomes `api-football` |
+
+## Watch out for
+
+- **Fly Managed Postgres pooler:** the event bus uses Postgres `LISTEN/NOTIFY`, which needs a direct connection, not a transaction pooler. Use the direct connection string for `DATABASE_URL` (unconfirmed which one `fly mpg attach` sets; check after attaching).
+- **Gmail limit:** about 500 emails a day, and every email is sent as kickombodev@gmail.com.
+- **Render build:** `npm ci --include=dev` is needed because `NODE_ENV=production` skips the TypeScript compiler.

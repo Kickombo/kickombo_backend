@@ -10,6 +10,7 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   [ErrorCode.RESOURCE_ALREADY_EXISTS]: 409,
   [ErrorCode.RELATED_RESOURCE_MISSING]: 409,
   [ErrorCode.RATE_LIMITED]: 429,
+  [ErrorCode.SERVICE_UNAVAILABLE]: 503,
 
   [ErrorCode.AUTH_INVALID_CREDENTIALS]: 401,
   [ErrorCode.AUTH_TOKEN_MISSING]: 401,

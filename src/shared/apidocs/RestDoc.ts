@@ -11,6 +11,7 @@ const FAILURES: Record<number, string> = {
   409: "Conflicts with the current state",
   422: "Validation failed; `details` lists each field and the rule it broke",
   429: "Rate limited; try again later",
+  503: "Temporarily unavailable (for example the database cannot be reached)",
 };
 
 /**

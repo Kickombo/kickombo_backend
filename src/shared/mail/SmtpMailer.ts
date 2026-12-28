@@ -15,6 +15,9 @@ export class SmtpMailer implements Mailer {
 
   constructor(private settings: SmtpSettings) {
     this.transport = nodemailer.createTransport({
+      // Keeps one signed-in connection and reuses it, instead of a new connection (and sign-in) per email
+      pool: true,
+      maxConnections: 2,
       host: settings.host,
       port: settings.port,
       secure: settings.port === 465,

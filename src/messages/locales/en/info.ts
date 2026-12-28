@@ -1,4 +1,5 @@
 export const info = {
+  HEALTH_OK: "The API and its database are up.",
   API_WELCOME: "Welcome to the Kickombo API!",
   API_DOCS_TITLE: "Kickombo REST API",
   API_DOCS_DESCRIPTION: "REST endpoints: auth, account, uploads, reports and admin tools. Everything else (kicks, feeds, matches, predictions, profiles, notifications) is GraphQL at /api/graphql, which documents itself. Sign in, then use Authorize with the access token.",
