@@ -1,5 +1,5 @@
-import { MatchEventType, MatchStatus, ProviderEvent, ProviderFixture } from "../../domain";
-import { AfEvent, AfFixture } from "./types";
+import { MatchEventType, MatchStatus, ProviderEvent, ProviderFixture, ProviderTeam, shortCode } from "../../domain";
+import { AfEvent, AfFixture, AfTeamDetails } from "./types";
 
 // API-Football status codes (fixture.status.short) to ours
 const STATUS: Record<string, MatchStatus> = {
@@ -22,9 +22,6 @@ const eventType = (e: AfEvent): MatchEventType | null => {
   return null; // VAR decisions and anything new are not shown
 };
 
-// Fixtures carry no team code; "Arsenal" gives "ARS" until team details are synced
-const shortCode = (name: string) => name.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || null;
-
 /** Translates API-Football's fixture shape into the provider-neutral one */
 export class ApiFootballMapper {
   static fixture(f: AfFixture): ProviderFixture {
@@ -45,6 +42,11 @@ export class ApiFootballMapper {
     };
   }
 
+  static teamDetails({ team }: AfTeamDetails): ProviderTeam {
+    return { external_id: `af:team:${team.id}`, name: team.name, short_code: team.code, country: team.country, logo_url: team.logo };
+  }
+
+  // Fixtures carry no team code, so one is made from the name until team details are synced
   private static team(team: AfFixture["teams"]["home"]) {
     return { external_id: `af:team:${team.id}`, name: team.name, short_code: shortCode(team.name), logo_url: team.logo };
   }

@@ -1,4 +1,5 @@
 import { t } from "@/messages";
+import { ProviderRefusal } from "./ProviderRefusal";
 import { AfEnvelope } from "./types";
 
 export type Fetch = (url: string, init: { headers: Record<string, string> }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
@@ -13,9 +14,9 @@ export class ApiFootballClient {
     if (!response.ok) throw new Error(t("log.PROVIDER_FAILED", { status: response.status, path }));
 
     const body = (await response.json()) as AfEnvelope<T>;
-    const errors = Array.isArray(body.errors) ? body.errors : Object.values(body.errors ?? {});
+    const errors = body.errors ?? {};
     // API-Football reports quota and key problems in the body, with HTTP 200
-    if (errors.length) throw new Error(t("log.PROVIDER_FAILED", { status: JSON.stringify(errors), path }));
+    if (Object.keys(errors).length) throw new ProviderRefusal(path, errors);
     return body.response ?? [];
   }
 }

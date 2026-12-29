@@ -5,12 +5,15 @@ import { EventBus } from "@/shared/events";
 import { GraphQLModule } from "@/shared/graphql";
 import { RealtimeHub } from "@/shared/realtime";
 import { Settings } from "@/shared/settings";
-import { LiveRelay, ReadMatches, SyncMatches, SyncScheduler } from "./application";
+import { LiveRelay, ReadMatches, SyncMatches, SyncScheduler, SyncTeams, TeamSyncScheduler } from "./application";
 import { matchResolvers, matchTypeDefs } from "./graphql";
 import { AdminSyncController, adminMatchDocs, adminRoutes } from "./http";
 import { RestApi } from "@/shared/apidocs";
 import { MatchView, TeamView } from "./domain";
-import { MatchProviderConfig, PrismaMatchReadRepository, PrismaMatchSyncRepository, createMatchProvider } from "./infrastructure";
+import {
+  MatchProviderConfig, PrismaMatchReadRepository, PrismaMatchSyncRepository, PrismaTeamSyncRepository, TeamProviderConfig,
+  createMatchProvider, createTeamProvider,
+} from "./infrastructure";
 
 export interface MatchesDependencies {
   prisma: PrismaClient;
@@ -20,6 +23,7 @@ export interface MatchesDependencies {
   hub?: RealtimeHub;
   log: Pick<Logger, "info" | "error">;
   provider: MatchProviderConfig;
+  teamProvider: TeamProviderConfig;
   /** Middleware for the admin trigger: signed in, then admin */
   adminGuards: RequestHandler[];
 }
@@ -32,6 +36,9 @@ export interface MatchesModule {
   /** Runs the sync on a timer; the worker starts it, or the API in development */
   scheduler: SyncScheduler;
   sync: SyncMatches;
+  /** Refreshes club details; null when TEAM_PROVIDER is none. Started with `scheduler` */
+  teamScheduler: TeamSyncScheduler | null;
+  teamSync: SyncTeams | null;
   /** When a match kicks off and its status, for predictions */
   clocks: {
     clock(matchId: string): Promise<{ id: string; status: string; start_time: Date } | null>;
@@ -48,12 +55,16 @@ export const createMatchesModule = (deps: MatchesDependencies): MatchesModule =>
   const hub = deps.hub ?? new RealtimeHub();
   if (deps.hub) new LiveRelay(reads, hub).listen(deps.events);
   const sync = new SyncMatches(createMatchProvider(deps.provider), new PrismaMatchSyncRepository(deps.prisma), deps.settings, deps.events);
+  const teamProvider = createTeamProvider(deps.teamProvider);
+  const teamSync = teamProvider && new SyncTeams(teamProvider, new PrismaTeamSyncRepository(deps.prisma), deps.settings);
 
   return {
     graphql: { typeDefs: matchTypeDefs, resolvers: matchResolvers(read, hub) },
     adminApi: { router: adminRoutes(new AdminSyncController(sync), deps.adminGuards), docs: adminMatchDocs },
     scheduler: new SyncScheduler(sync, deps.settings, deps.log),
     sync,
+    teamScheduler: teamSync && new TeamSyncScheduler(teamSync, deps.log),
+    teamSync,
     teams: { byIds: (ids) => read.teams(ids) },
     sports: { idBySlug: (slug) => read.sportId(slug) },
     clocks: { clock: (matchId) => reads.clock(matchId), byIds: (ids) => reads.findByIds(ids) },

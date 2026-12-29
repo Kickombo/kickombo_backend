@@ -1,7 +1,7 @@
 import cors from "cors";
 import express from "express";
 import { AppEnv, ENVIRONMENT_RULES, env } from "./config";
-import { matchProviderFromEnv } from "@/config/matchProvider";
+import { matchProviderFromEnv, teamProviderFromEnv } from "@/config/matchProvider";
 import { createServer } from "node:http";
 import prisma from "@/prisma/client";
 import { log } from "@/services/logger";
@@ -21,7 +21,7 @@ import { ANALYSIS_SETTINGS, createAnalysisModule } from "@/modules/analysis";
 import { createNotificationsModule } from "@/modules/notifications";
 import { MODERATION_SETTINGS, createModerationModule } from "@/modules/moderation";
 import { VIEW_SETTINGS, createViewsModule } from "@/modules/views";
-import { MATCH_SETTINGS, MatchProviderConfig, createMatchesModule } from "@/modules/matches";
+import { MATCH_SETTINGS, MatchProviderConfig, TeamProviderConfig, createMatchesModule } from "@/modules/matches";
 import { admin, moderator } from "@/middlewares";
 import { buildSchema } from "@/graphql/schema";
 import { SubscriptionServer } from "@/graphql/subscription-server";
@@ -48,6 +48,7 @@ export interface ServerOverrides {
   settings?: Settings; // tests pin settings
   mediaStorage?: MediaStorageConfig; // tests use a temporary folder
   matchProvider?: MatchProviderConfig; // tests use a fake provider
+  teamProvider?: TeamProviderConfig;
   throttle?: Throttle; // tests that aren't about limits switch them off
 }
 
@@ -163,9 +164,13 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     hub,
     log,
     provider: overrides.matchProvider ?? matchProviderFromEnv(),
+    teamProvider: overrides.teamProvider ?? teamProviderFromEnv(),
     adminGuards: [accounts.requireAuth, admin],
   });
-  if (env.MATCH_SYNC_IN_PROCESS && leadsJobs) matches.scheduler.start();
+  if (env.MATCH_SYNC_IN_PROCESS && leadsJobs) {
+    matches.scheduler.start();
+    matches.teamScheduler?.start();
+  }
   const predictions = createPredictionsModule({ prisma, settings, events, matches: matches.clocks, kicks, people: accounts.directory });
   const analysis = createAnalysisModule({ prisma, settings, kicks, teams: matches.teams, sports: matches.sports });
   const notifications = createNotificationsModule({

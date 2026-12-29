@@ -24,6 +24,13 @@ const mailDriver = (value: string | undefined): MailDriver => {
   return value as MailDriver;
 };
 
+const TEAM_PROVIDERS: Env["TEAM_PROVIDER"][] = ["none", "api-football"];
+const teamProvider = (value: string | undefined): Env["TEAM_PROVIDER"] => {
+  const found = TEAM_PROVIDERS.find((provider) => provider === (value || "none"));
+  if (!found) throw new Error(t("log.CONFIG_INVALID", { name: "TEAM_PROVIDER", allowed: TEAM_PROVIDERS.join(", ") }));
+  return found;
+};
+
 export const env: Env = {
   PORT: process.env.PORT || 3000,
   NODE_ENV: process.env.NODE_ENV || "development",
@@ -44,6 +51,7 @@ export const env: Env = {
   API_DOCS: process.env.API_DOCS ? process.env.API_DOCS === "true" : process.env.NODE_ENV !== "production",
   EVENT_BUS: process.env.EVENT_BUS === "memory" ? "memory" : "postgres",
   MATCH_PROVIDER: process.env.MATCH_PROVIDER === "api-football" ? "api-football" : "demo",
+  TEAM_PROVIDER: teamProvider(process.env.TEAM_PROVIDER),
   API_FOOTBALL_KEY: process.env.API_FOOTBALL_KEY || "",
   API_FOOTBALL_BASE_URL: process.env.API_FOOTBALL_BASE_URL || "https://v3.football.api-sports.io",
   PUBLIC_API_URL: process.env.PUBLIC_API_URL || `http://localhost:${process.env.PORT || 5500}`,

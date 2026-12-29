@@ -19,6 +19,10 @@ export interface AfTeam {
   logo: string | null;
 }
 
+export interface AfTeamDetails {
+  team: AfTeam & { code: string | null; country: string | null };
+}
+
 export interface AfEvent {
   time: { elapsed: number; extra: number | null };
   team: { id: number; name: string };
