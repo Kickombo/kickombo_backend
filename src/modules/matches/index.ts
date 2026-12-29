@@ -4,6 +4,6 @@ import "./events";
 export { createMatchesModule } from "./module";
 export type { MatchesDependencies, MatchesModule } from "./module";
 export type { MatchView, ProviderFixture } from "./domain";
-export type { MatchDataProvider } from "./ports";
-export type { MatchProviderConfig } from "./infrastructure";
+export type { MatchDataProvider, TeamDataProvider } from "./ports";
+export type { MatchProviderConfig, TeamProviderConfig } from "./infrastructure";
 export { MATCH_SETTINGS } from "./application";

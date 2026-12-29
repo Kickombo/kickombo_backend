@@ -9,7 +9,7 @@ _2026-12-28._ The first hosted staging API, from the `staging` branch. The repo 
 - **Media on Cloudflare R2** (Possible, 2026-12-28): `MEDIA_STORAGE=s3`. Host disks are wiped on each deploy, so local storage can't be used.
 - **Decided 2026-12-28 (PACE=phase, for review):** region Frankfurt (`frankfurt` / `fra`), the closest to Nigeria on both hosts.
 - **Decided 2026-12-28 (PACE=phase, for review):** a single web process runs the match sync and media clean-up (`MATCH_SYNC_IN_PROCESS=true`), so no separate worker is paid for. Run `npm run worker:matches` as its own service once traffic needs it.
-- **Decided 2026-12-28 (PACE=phase, for review):** `MATCH_PROVIDER=demo` until the API-Football plan is chosen for staging, so the free quota isn't spent.
+- **Decided 2026-12-28 (PACE=phase, for review):** `MATCH_PROVIDER=demo` until the API-Football plan is chosen for staging, so the free quota isn't spent. Teams come from API-Football separately (`TEAM_PROVIDER`, [0014](0014_team_data.md)).
 - **Decided 2026-12-28 (PACE=phase, for review):** staging starts empty, with no seed. The seeders are for local databases.
 - **Render first, on the free tier** (Possible, 2026-12-28; this is staging, not live), deployed from the company repo `Kickombo/kickombo_backend`. Free-tier limits accepted: the API sleeps after 15 idle minutes (the match sync pauses while it sleeps), and the free database expires 30 days after creation (14 days' grace to upgrade, then deleted; no backups). Migrations run in the start command, because the pre-deploy command is paid-only.
 - **Environment-aware codes** (Possible, 2026-12-29): `APP_ENV` is `local`, `staging` or `production` (`src/config/appEnvironment.ts`). Every code-sending reply reports the email in `delivery` (sent, driver, reason). Local and staging also return the code, whether or not the email went out; production never does and answers a failed resend or reset with `EMAIL_NOT_SENT` (503). Sign-up never fails because of email. Staging stays on Gmail SMTP (which Render's free tier blocks); a `brevo` mail driver (HTTPS) is ready but not switched on.
@@ -43,7 +43,7 @@ Non-secret values are in `deploy/staging/render.yaml` and `deploy/staging/fly.to
 | `EMAIL_PASS` | The Gmail app password for kickombodev@gmail.com |
 | `S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `MEDIA_PUBLIC_URL` | Cloudflare R2 (task 7) |
 | `PUBLIC_API_URL` | The service's own address, e.g. `https://kickombo-staging-api.onrender.com` |
-| `API_FOOTBALL_KEY` | Only when `MATCH_PROVIDER` becomes `api-football` |
+| `API_FOOTBALL_KEY` | https://dashboard.api-football.com. Required: `TEAM_PROVIDER=api-football` (and later `MATCH_PROVIDER`) won't start without it |
 
 ## Watch out for
 

@@ -20,6 +20,7 @@ export interface Env {
   API_DOCS: boolean;
   EVENT_BUS: "postgres" | "memory";
   MATCH_PROVIDER: "demo" | "api-football";
+  TEAM_PROVIDER: "none" | "api-football";
   API_FOOTBALL_KEY: string;
   API_FOOTBALL_BASE_URL: string;
   PUBLIC_API_URL: string;

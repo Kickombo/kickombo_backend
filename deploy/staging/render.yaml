@@ -52,6 +52,9 @@ services:
         value: "true"
       - key: MATCH_PROVIDER
         value: demo
+      # Real clubs and logos next to the demo match; needs API_FOOTBALL_KEY or the server will not start
+      - key: TEAM_PROVIDER
+        value: api-football
       - key: API_FOOTBALL_KEY
         sync: false
       # Email: Gmail SMTP with an app password (see .env.example). Render's free tier blocks SMTP

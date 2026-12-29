@@ -9,6 +9,8 @@ export const MatchSettings = {
   fixturesDaysAhead: intSetting("matches.fixtures_days_ahead", 7, "How many days of upcoming fixtures to keep", { min: 1, max: 60 }),
   fixturesDaysBack: intSetting("matches.fixtures_days_back", 1, "How many past days to re-check for final results", { min: 0, max: 14 }),
   kickoffWindowMinutes: intSetting("matches.kickoff_window_minutes", 15, "Start live polling this many minutes before kick-off", { min: 0, max: 120 }),
+  teamsRefreshDays: intSetting("matches.teams_refresh_days", 7, "How often team names, codes and logos are refreshed, in days", { min: 1, max: 90 }),
+  teamsRetryMinutes: intSetting("matches.teams_retry_minutes", 60, "How long to wait before retrying a failed team refresh, in minutes", { min: 5, max: 1440 }),
 };
 
 export const MATCH_SETTINGS = Object.values(MatchSettings);

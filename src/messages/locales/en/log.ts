@@ -22,6 +22,8 @@ export const log = {
   SETTING_DUPLICATE: "Two settings share the key {key}",
   MATCH_SYNC_STARTED: "Match sync started",
   MATCH_SYNC_FAILED: "Match sync failed; retrying on the next tick",
+  TEAM_SYNC_DONE: "Teams refreshed",
+  TEAM_SYNC_FAILED: "Team refresh failed for one competition; it is retried later",
   MEDIA_CLEANUP_STARTED: "Media clean-up started",
   LOAD_METRICS: "Load metrics",
   CLUSTER_STARTING: "Starting {processes} server processes",
