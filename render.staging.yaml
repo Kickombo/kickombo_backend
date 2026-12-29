@@ -1,7 +1,7 @@
 # Render Blueprint for STAGING (not live): the API (from the staging branch) and its Postgres, on Render's free tier.
 # Free tier: the API sleeps after 15 minutes without traffic (about a minute to wake), and the free
 # database expires 30 days after creation (14 days' grace to upgrade, then deleted; no backups).
-# Dashboard: New > Blueprint > this repo. Values marked `sync: false` are asked for once in the dashboard
+# Dashboard: New > Blueprint > this repo, Blueprint Path `render.staging.yaml` (production will get its own file). Values marked `sync: false` are asked for once in the dashboard
 # and never stored here. Steps: docs/execution_plan/0013_staging_deploy.md
 databases:
   - name: kickombo-staging-db
