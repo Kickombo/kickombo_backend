@@ -16,6 +16,8 @@ _2026-12-28._ The first hosted staging API, from the `staging` branch. The repo 
 - **Decided 2026-12-29 (PACE=phase, for review):** in production, a successful `password/forgot` carries no `delivery`, so the reply still doesn't reveal which emails have accounts. A failed one is a 503, which does show the email exists while mail is down; accepted as the cost of saying the email failed.
 - **Decided 2026-12-29 (PACE=phase, for review):** the verification email now goes out during the sign-up request (not from the `AccountRegistered` event), so the reply can report it. Every mail driver gives up after `EMAIL_TIMEOUT_SECONDS` (default 10; staging 5), so a dead mail server slows sign-up by at most that.
 - **Config files in a folder per environment** (Possible, 2026-12-29): `deploy/staging/render.yaml` and `deploy/staging/fly.toml`; production gets `deploy/production/`. The Render Blueprint's path is set to `deploy/staging/render.yaml` in its settings (the dashboard would not take `deploy/staging/render.yaml`; why is unconfirmed).
+- **`main` on the staging API for now** (Possible, 2026-12-29): a second Vercel project, `kickombo`, deploys `main` to https://www.kickombo.com (`kickombo.com` redirects there) with `API_URL` set to the staging API. Both sites share accounts, posts and the R2 bucket. The staging API returns verification and password reset codes in its replies, so anyone who knows an email can take over that account: production needs its own backend (`APP_ENV=production`) before real users sign up.
+- **Nothing is merged into `main` until it has been thoroughly tested on staging** (Possible, 2026-12-29, after `main` was brought level as the MVP baseline).
 - **Superseded (sizes for a paid staging, if needed later):** which host runs staging first, and the paid plan sizes. Render: `starter` web and `basic-256mb` Postgres. Fly: one shared-cpu 512 MB machine and Managed Postgres. Check the current prices on each pricing page before creating anything (unconfirmed here).
 
 ## Tasks
@@ -30,7 +32,7 @@ _2026-12-28._ The first hosted staging API, from the `staging` branch. The repo 
 | 6 | `deploy/staging/fly.toml` (from the repo root: `fly deploy -c deploy/staging/fly.toml --dockerfile Dockerfile`): release command runs migrations, health check, one always-on machine | Done (not yet launched) |
 | 7 | Cloudflare R2: bucket `kickombo-staging-media` (Automatic location, Western Europe), r2.dev public URL, CORS for `http://localhost:3000`, API token for that bucket only (Object Read & Write) | Done 2026-12-29: upload ticket, browser preflight, PUT, confirm and public read all checked on staging |
 | 8 | Create staging on the chosen host and set the secrets | Done: Render, https://kickombo-staging-api.onrender.com |
-| 9 | Point the frontend's staging build at the staging API, and add its address to the R2 CORS `AllowedOrigins` | Pending |
+| 9 | Point the frontend's staging build at the staging API, and add its address to the R2 CORS `AllowedOrigins` | Done 2026-12-29: Vercel project `kickombo-frontend` (company repo, production branch `staging`, `API_URL` set to the staging API), https://staging.kickombo.com (DNS at WhoGoHost, CNAME to Vercel) and https://kickombo-staging.vercel.app; R2 upload preflight from both answers 204 |
 
 ## Settings staging needs
 
