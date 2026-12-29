@@ -1,4 +1,4 @@
-# Fly.io app for staging, built from the Dockerfile. Deploy with `fly deploy -c fly.staging.toml`. Secrets (DATABASE_URL, JWT_ACCESS_TOKEN_SECRET,
+# Fly.io app for staging, built from the Dockerfile. Deploy from the repo root with `fly deploy -c deploy/staging/fly.toml --dockerfile Dockerfile`. Secrets (DATABASE_URL, JWT_ACCESS_TOKEN_SECRET,
 # EMAIL_PASS, S3_*...) are set with `fly secrets set`, never here. Steps: docs/execution_plan/0013_staging_deploy.md
 app = "kickombo-staging-api"
 primary_region = "fra"
