@@ -4,7 +4,7 @@ _2026-12-28._ The first hosted staging API, from the `staging` branch. The repo 
 
 ## Decisions
 
-- **Both hosts are supported** (Possible, 2026-12-28): `render.staging.yaml` (Render Blueprint) and `fly.staging.toml` + `Dockerfile` (Fly.io).
+- **Both hosts are supported** (Possible, 2026-12-28): `deploy/staging/render.yaml` (Render Blueprint) and `deploy/staging/fly.toml` + `Dockerfile` (Fly.io).
 - **Postgres on the same host** (Possible, 2026-12-28): Render Postgres, or Fly Managed Postgres.
 - **Media on Cloudflare R2** (Possible, 2026-12-28): `MEDIA_STORAGE=s3`. Host disks are wiped on each deploy, so local storage can't be used.
 - **Decided 2026-12-28 (PACE=phase, for review):** region Frankfurt (`frankfurt` / `fra`), the closest to Nigeria on both hosts.
@@ -15,7 +15,7 @@ _2026-12-28._ The first hosted staging API, from the `staging` branch. The repo 
 - **Environment-aware codes** (Possible, 2026-12-29): `APP_ENV` is `local`, `staging` or `production` (`src/config/appEnvironment.ts`). Every code-sending reply reports the email in `delivery` (sent, driver, reason). Local and staging also return the code, whether or not the email went out; production never does and answers a failed resend or reset with `EMAIL_NOT_SENT` (503). Sign-up never fails because of email. Staging stays on Gmail SMTP (which Render's free tier blocks); a `brevo` mail driver (HTTPS) is ready but not switched on.
 - **Decided 2026-12-29 (PACE=phase, for review):** in production, a successful `password/forgot` carries no `delivery`, so the reply still doesn't reveal which emails have accounts. A failed one is a 503, which does show the email exists while mail is down; accepted as the cost of saying the email failed.
 - **Decided 2026-12-29 (PACE=phase, for review):** the verification email now goes out during the sign-up request (not from the `AccountRegistered` event), so the reply can report it. Every mail driver gives up after `EMAIL_TIMEOUT_SECONDS` (default 10; staging 5), so a dead mail server slows sign-up by at most that.
-- **Config files named per environment** (Possible, 2026-12-29): `render.staging.yaml` and `fly.staging.toml`, not the hosts' default names, so production gets its own `render.production.yaml` / `fly.production.toml`. The Render Blueprint's path is set to `render.staging.yaml` in its settings.
+- **Config files in a folder per environment** (Possible, 2026-12-29): `deploy/staging/render.yaml` and `deploy/staging/fly.toml`; production gets `deploy/production/`. The Render Blueprint's path is set to `deploy/staging/render.yaml` in its settings (the dashboard would not take `deploy/staging/render.yaml`; why is unconfirmed).
 - **Superseded (sizes for a paid staging, if needed later):** which host runs staging first, and the paid plan sizes. Render: `starter` web and `basic-256mb` Postgres. Fly: one shared-cpu 512 MB machine and Managed Postgres. Check the current prices on each pricing page before creating anything (unconfirmed here).
 
 ## Tasks
@@ -26,15 +26,15 @@ _2026-12-28._ The first hosted staging API, from the `staging` branch. The repo 
 | 2 | `prisma` moved to runtime dependencies (migrations run on the host); `npm run db:deploy`; Node 22 pinned in `engines` | Done |
 | 3 | `prisma.config.ts` reads `DATABASE_URL` directly, so `prisma generate` builds without a database | Done |
 | 4 | `Dockerfile` + `.dockerignore`: built, migrated and served locally; health 200, Swagger off in production | Done |
-| 5 | `render.staging.yaml`: API + Postgres, migrations before each deploy, secrets asked for in the dashboard | Done |
-| 6 | `fly.staging.toml` (`fly deploy -c fly.staging.toml`): release command runs migrations, health check, one always-on machine | Done (not yet launched) |
+| 5 | `deploy/staging/render.yaml`: API + Postgres, migrations before each deploy, secrets asked for in the dashboard | Done |
+| 6 | `deploy/staging/fly.toml` (from the repo root: `fly deploy -c deploy/staging/fly.toml --dockerfile Dockerfile`): release command runs migrations, health check, one always-on machine | Done (not yet launched) |
 | 7 | Cloudflare R2: bucket `kickombo-staging-media` (Automatic location, Western Europe), r2.dev public URL, CORS for `http://localhost:3000`, API token for that bucket only (Object Read & Write) | Done 2026-12-29: upload ticket, browser preflight, PUT, confirm and public read all checked on staging |
 | 8 | Create staging on the chosen host and set the secrets | Done: Render, https://kickombo-staging-api.onrender.com |
 | 9 | Point the frontend's staging build at the staging API, and add its address to the R2 CORS `AllowedOrigins` | Pending |
 
 ## Settings staging needs
 
-Non-secret values are in `render.staging.yaml` and `fly.staging.toml`. Secrets are set on the host only:
+Non-secret values are in `deploy/staging/render.yaml` and `deploy/staging/fly.toml`. Secrets are set on the host only:
 
 | Variable | Where it comes from |
 |---|---|
