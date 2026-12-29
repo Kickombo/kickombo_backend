@@ -20,6 +20,7 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   [ErrorCode.AUTH_ADMIN_ONLY]: 403,
   [ErrorCode.AUTH_CODE_INVALID]: 400,
   [ErrorCode.AUTH_CODE_EXPIRED]: 400,
+  [ErrorCode.EMAIL_NOT_SENT]: 503,
 
   [ErrorCode.USER_NOT_FOUND]: 404,
   [ErrorCode.USER_ALREADY_EXISTS]: 409,

@@ -13,6 +13,8 @@ export { ListSessions } from "./ListSessions";
 export type { SessionView } from "./ListSessions";
 export { OneTimeCodes } from "./OneTimeCodes";
 export { CodeMail } from "./CodeMail";
+export { CodeDelivery } from "./CodeDelivery";
+export type { CodeDeliveryReport, DeliveryRules } from "./CodeDelivery";
 export { SendEmailVerification } from "./SendEmailVerification";
 export { VerifyEmail } from "./VerifyEmail";
 export { RequestPasswordReset } from "./RequestPasswordReset";

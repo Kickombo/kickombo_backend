@@ -20,6 +20,7 @@ export const error: Record<ErrorCode, string> = {
   [ErrorCode.AUTH_ADMIN_ONLY]: "Only admins can do that.",
   [ErrorCode.AUTH_CODE_INVALID]: "That code is not valid.",
   [ErrorCode.AUTH_CODE_EXPIRED]: "That code has expired. Request a new one.",
+  [ErrorCode.EMAIL_NOT_SENT]: "We couldn't send the email just now. Please try again in a minute.",
 
   [ErrorCode.USER_NOT_FOUND]: "User not found.",
   [ErrorCode.USER_ALREADY_EXISTS]: "An account with this email or username already exists.",

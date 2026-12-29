@@ -1,21 +1,21 @@
 import { Locale } from "@/messages";
-import { CodePurpose } from "../domain";
+import { Account } from "../domain";
 import { AccountRepository } from "../ports";
-import { CodeMail } from "./CodeMail";
-import { OneTimeCodes } from "./OneTimeCodes";
+import { CodeDelivery, CodeDeliveryReport } from "./CodeDelivery";
 
-const PURPOSE: CodePurpose = "EMAIL";
-
-/** Emails a code that confirms the account's address. False when it is already confirmed */
+/** Emails a code that confirms the account's address. Null when it is already confirmed */
 export class SendEmailVerification {
-  constructor(private accounts: AccountRepository, private codes: OneTimeCodes, private mail: CodeMail) {}
+  constructor(private accounts: AccountRepository, private delivery: CodeDelivery) {}
 
-  async execute(userId: string, locale: Locale): Promise<boolean> {
+  /** Resend, asked for by the user: EMAIL_NOT_SENT when the email failed and there's no code to show */
+  async execute(userId: string, locale: Locale): Promise<CodeDeliveryReport | null> {
     const account = await this.accounts.findById(userId);
-    if (!account || account.email_verified) return false;
+    if (!account || account.email_verified) return null;
+    return CodeDelivery.ensureUsable(await this.delivery.deliver(account, "EMAIL", locale));
+  }
 
-    const code = await this.codes.issue(account.id, PURPOSE);
-    await this.mail.send(account, PURPOSE, code, await this.codes.ttlMinutes(), locale);
-    return true;
+  /** The first code, at sign-up: never fails the sign-up; the report says how the email went */
+  forNewAccount(account: Account, locale: Locale): Promise<CodeDeliveryReport> {
+    return this.delivery.deliver(account, "EMAIL", locale);
   }
 }

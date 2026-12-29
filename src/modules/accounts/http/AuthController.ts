@@ -27,8 +27,9 @@ export class AuthController {
     };
     body.check();
 
-    const { account, tokens } = await this.useCases.register.execute(input, requestContext(req));
-    ApiResponse.ok(req, res, "success.USER_REGISTERED", { user: Membership.present(account), ...tokens }, {
+    const { account, tokens, delivery } = await this.useCases.register.execute(input, requestContext(req));
+    const key = delivery.sent ? "success.USER_REGISTERED" : "success.USER_REGISTERED_EMAIL_NOT_SENT";
+    ApiResponse.ok(req, res, key, { user: Membership.present(account), ...tokens, delivery }, {
       params: { name: account.display_name },
       status: 201,
     });

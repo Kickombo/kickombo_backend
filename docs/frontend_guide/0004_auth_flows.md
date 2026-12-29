@@ -39,15 +39,15 @@ Sign-in, sign-up and refresh all return the same token fields:
 
 | Method and path | Auth | Body | Success `code` | Notes |
 |---|---|---|---|---|
-| `POST /api/auth/register` | | `email`, `username`, `password`, `display_name?` | `USER_REGISTERED` (201) | Returns `user` plus the tokens. Emails a verification code |
+| `POST /api/auth/register` | | `email`, `username`, `password`, `display_name?` | `USER_REGISTERED` (201), or `USER_REGISTERED_EMAIL_NOT_SENT` (201) | Returns `user`, the tokens and `delivery`. Emails a verification code |
 | `POST /api/auth/login` | | `email`, `password` | `USER_LOGGED_IN` | Returns `user` plus the tokens. Email is case-insensitive |
 | `POST /api/auth/refresh` | | `refresh_token` | `TOKENS_REFRESHED` | Returns the tokens |
 | `POST /api/auth/logout` | Auth | | `LOGGED_OUT` | Signs this device out |
 | `GET /api/auth/sessions` | Auth | | `SESSIONS_RETRIEVED` | `[{ id, user_agent, created_at, last_used_at, expires_at, current }]` |
 | `DELETE /api/auth/sessions/:id` | Auth | | `SESSION_REVOKED` | Signs another of the user's devices out; `RESOURCE_NOT_FOUND` if it isn't theirs |
 | `POST /api/auth/email/verify` | Auth | `code` | `EMAIL_VERIFIED` | |
-| `POST /api/auth/email/resend` | Auth | | `VERIFICATION_SENT`, or `EMAIL_ALREADY_VERIFIED` | `RATE_LIMITED` within a minute of the last code |
-| `POST /api/auth/password/forgot` | | `email` | `PASSWORD_RESET_REQUESTED` | Same reply whether or not the email has an account |
+| `POST /api/auth/email/resend` | Auth | | `VERIFICATION_SENT`, or `EMAIL_ALREADY_VERIFIED` | Returns `delivery`. `RATE_LIMITED` within a minute of the last code |
+| `POST /api/auth/password/forgot` | | `email` | `PASSWORD_RESET_REQUESTED` | In production, same reply whether or not the email has an account |
 | `POST /api/auth/password/reset` | | `email`, `code`, `password` | `PASSWORD_RESET` | Signs **every** device out; sign in again with the new password |
 | `DELETE /api/users/me` | Auth | `password` | `ACCOUNT_DELETED` | Permanent. Deletes everything the user made |
 
@@ -66,6 +66,31 @@ Email and username already taken: `USER_ALREADY_EXISTS` (409). Wrong email or pa
 ## One-time codes
 
 Email verification and password reset send a 6-digit code. Each code lasts 15 minutes, works once, and dies after 5 wrong guesses (`AUTH_CODE_EXPIRED` from then on). A new code can be requested once a minute and replaces the previous one. In development, with no SMTP configured, the email is written to the backend log instead of sent.
+
+### Did the email go out? (`delivery`)
+
+Replies that send a code carry `delivery`, so a mail problem is visible instead of silent:
+
+```json
+{ "sent": false, "driver": "smtp", "reason": "UNREACHABLE", "code": "482913" }
+```
+
+| Field | Meaning |
+|---|---|
+| `sent` | Whether the email went out |
+| `driver` | How this server sends email: `log` (nothing really sent), `smtp`, `brevo` |
+| `reason` | Only when not sent. `UNREACHABLE`: the mail server never answered (timeout, blocked port). `SIGN_IN_REJECTED`: it refused the backend's sign-in. `FAILED`: anything else |
+| `code` | The code itself, on **local and staging only** (the backend's `APP_ENV`). Never in production |
+
+What each endpoint does when the email fails:
+
+| Endpoint | Local and staging | Production |
+|---|---|---|
+| `register` | `USER_REGISTERED_EMAIL_NOT_SENT` (201), `delivery.code` set | `USER_REGISTERED_EMAIL_NOT_SENT` (201), no code: tell the user to resend in a minute |
+| `email/resend` | `EMAIL_NOT_SENT_CODE_INCLUDED` (200), `delivery.code` set | `EMAIL_NOT_SENT` (503), `details.delivery` says why |
+| `password/forgot` | `EMAIL_NOT_SENT_CODE_INCLUDED` (200), `delivery.code` set | `EMAIL_NOT_SENT` (503), `details.delivery` says why |
+
+In production `password/forgot` returns no `delivery` when the email went out, so its reply still can't tell anyone whether an email has an account. On staging, testers can type `delivery.code` (or the app can show it in a test-only banner) when no email arrives; Render's free tier blocks email ports, so staging emails currently fail as `UNREACHABLE`.
 
 ## Flows
 

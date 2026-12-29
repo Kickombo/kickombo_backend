@@ -1,5 +1,5 @@
+import { Logger } from "pino";
 import { PrismaClient } from "@/prisma/generated/client";
-import { messages } from "@/messages";
 import { EventBus } from "@/shared/events";
 import { Mailer } from "@/shared/mail";
 import { GraphQLModule } from "@/shared/graphql";
@@ -8,7 +8,9 @@ import {
   AccountDirectory,
   Authenticate,
   Authenticated,
+  CodeDelivery,
   CodeMail,
+  DeliveryRules,
   DeleteAccount,
   EditProfile,
   ListSessions,
@@ -47,6 +49,9 @@ export interface AccountsDependencies {
   prisma: PrismaClient;
   events: EventBus;
   mailer: Mailer;
+  /** Whether codes also go in responses (APP_ENV), and the mail driver to report */
+  delivery: DeliveryRules;
+  log: Pick<Logger, "error">;
   eraser: AccountEraser;
   /** Profiles: provided by social, media and matches (read at call time, so wiring order doesn't matter) */
   profiles: { visibility: ProfileVisibility; images: ProfileImages; teams: TeamCatalog };
@@ -89,16 +94,11 @@ export const createAccountsModule = (deps: AccountsDependencies): AccountsModule
   const authenticate = new Authenticate(signer, accounts, sessions, clock);
   const guard = new AuthGuard(authenticate);
   const codes = new OneTimeCodes(new PrismaCodeRepository(deps.prisma), new CryptoCodeGenerator(), hasher, clock, deps.settings);
-  const codeMail = new CodeMail(deps.mailer);
-  const sendEmailVerification = new SendEmailVerification(accounts, codes, codeMail);
-
-  // A new account gets one verification email, however many processes run; a failure is logged and never blocks sign-up
-  deps.events.handleOnce("accounts.AccountRegistered", "accounts.send_email_verification", async ({ payload }) => {
-    await sendEmailVerification.execute(payload.user_id, messages.resolveLocale(payload.locale));
-  });
+  const delivery = new CodeDelivery(codes, new CodeMail(deps.mailer), deps.delivery, deps.log);
+  const sendEmailVerification = new SendEmailVerification(accounts, delivery);
 
   const auth = new AuthController({
-    register: new RegisterAccount(accounts, hasher, issuer, deps.events),
+    register: new RegisterAccount(accounts, hasher, issuer, deps.events, sendEmailVerification),
     // A real bcrypt hash of a random string: unknown emails cost the same as wrong passwords
     logIn: new LogIn(accounts, hasher, issuer, "$2b$12$7zt9TGGsh.20chhqoyduSOqR5tti241c4Pm66UrnxXbxZWV3HhXim"),
     refresh: new RefreshSession(sessions, refreshTokens, issuer, clock),
@@ -108,7 +108,7 @@ export const createAccountsModule = (deps: AccountsDependencies): AccountsModule
 
   const email = new EmailController(sendEmailVerification, new VerifyEmail(accounts, codes, deps.events));
   const password = new PasswordController(
-    new RequestPasswordReset(accounts, codes, codeMail),
+    new RequestPasswordReset(accounts, delivery),
     new ResetPassword(accounts, sessions, codes, hasher, clock, deps.events)
   );
 

@@ -12,6 +12,9 @@ _2026-12-28._ The first hosted staging API, from the `staging` branch. The repo 
 - **Decided 2026-12-28 (PACE=phase, for review):** `MATCH_PROVIDER=demo` until the API-Football plan is chosen for staging, so the free quota isn't spent.
 - **Decided 2026-12-28 (PACE=phase, for review):** staging starts empty, with no seed. The seeders are for local databases.
 - **Render first, on the free tier** (Possible, 2026-12-28; this is staging, not live), deployed from the company repo `Kickombo/kickombo_backend`. Free-tier limits accepted: the API sleeps after 15 idle minutes (the match sync pauses while it sleeps), and the free database expires 30 days after creation (14 days' grace to upgrade, then deleted; no backups). Migrations run in the start command, because the pre-deploy command is paid-only.
+- **Environment-aware codes** (Possible, 2026-12-29): `APP_ENV` is `local`, `staging` or `production` (`src/config/appEnvironment.ts`). Every code-sending reply reports the email in `delivery` (sent, driver, reason). Local and staging also return the code, whether or not the email went out; production never does and answers a failed resend or reset with `EMAIL_NOT_SENT` (503). Sign-up never fails because of email. Staging stays on Gmail SMTP (which Render's free tier blocks); a `brevo` mail driver (HTTPS) is ready but not switched on.
+- **Decided 2026-12-29 (PACE=phase, for review):** in production, a successful `password/forgot` carries no `delivery`, so the reply still doesn't reveal which emails have accounts. A failed one is a 503, which does show the email exists while mail is down; accepted as the cost of saying the email failed.
+- **Decided 2026-12-29 (PACE=phase, for review):** the verification email now goes out during the sign-up request (not from the `AccountRegistered` event), so the reply can report it. Every mail driver gives up after `EMAIL_TIMEOUT_SECONDS` (default 10; staging 5), so a dead mail server slows sign-up by at most that.
 - **Superseded (sizes for a paid staging, if needed later):** which host runs staging first, and the paid plan sizes. Render: `starter` web and `basic-256mb` Postgres. Fly: one shared-cpu 512 MB machine and Managed Postgres. Check the current prices on each pricing page before creating anything (unconfirmed here).
 
 ## Tasks
@@ -44,5 +47,6 @@ Non-secret values are in `render.yaml` and `fly.toml`. Secrets are set on the ho
 ## Watch out for
 
 - **Fly Managed Postgres pooler:** the event bus uses Postgres `LISTEN/NOTIFY`, which needs a direct connection, not a transaction pooler. Use the direct connection string for `DATABASE_URL` (unconfirmed which one `fly mpg attach` sets; check after attaching).
+- **Render free tier blocks SMTP ports** (25, 465, 587; confirmed in staging logs on 2026-12-29: `ETIMEDOUT` on connect). Staging email fails as `UNREACHABLE` and testers use `delivery.code`. Real email on staging: `MAIL_DRIVER=brevo` with `BREVO_API_KEY`, or a paid instance.
 - **Gmail limit:** about 500 emails a day, and every email is sent as kickombodev@gmail.com.
 - **Render build:** `npm ci --include=dev` is needed because `NODE_ENV=production` skips the TypeScript compiler.
