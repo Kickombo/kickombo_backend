@@ -1,3 +1,6 @@
+import type { AppEnv } from "@/config/appEnvironment";
+import type { MailDriver } from "@/shared/mail";
+
 export interface Env {
   PORT: number | string | undefined;
   NODE_ENV:
@@ -7,6 +10,7 @@ export interface Env {
     | "staging"
     | string
     | undefined;
+  APP_ENV: AppEnv;
   DATABASE_URL: string | undefined;
   JWT_ACCESS_TOKEN_SECRET: string;
   BCRYPT_COST: number;
@@ -31,10 +35,12 @@ export interface Env {
   TWILIO_AUTH_TOKEN: string | undefined;
   TWILIO_PHONE_NUMBER: string | undefined;
   MASTER_CODE: string | undefined;
-  MAIL_DRIVER: "log" | "smtp";
+  MAIL_DRIVER: MailDriver;
   EMAIL_FROM: string | undefined;
   EMAIL_HOST: string | undefined;
   EMAIL_PORT: number | string | undefined;
   EMAIL_USER: string | undefined;
   EMAIL_PASS: string | undefined;
+  BREVO_API_KEY: string;
+  EMAIL_TIMEOUT_SECONDS: number;
 }

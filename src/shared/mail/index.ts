@@ -1,9 +1,14 @@
 export type { Mailer, MailMessage } from "./Mailer";
+export { MailFailure } from "./MailFailure";
+export type { MailFailureReason } from "./MailFailure";
 export { SmtpMailer } from "./SmtpMailer";
 export type { SmtpSettings } from "./SmtpMailer";
+export { BrevoMailer } from "./BrevoMailer";
+export type { BrevoSettings } from "./BrevoMailer";
+export { MailAddress } from "./MailAddress";
 export { LogMailer } from "./LogMailer";
-export { MailerFactory, MAIL_DRIVERS } from "./MailerFactory";
+export { MailerFactory, MAIL_DRIVERS, mailServer } from "./MailerFactory";
 export type { MailEnv, MailDriver } from "./MailerFactory";
-export { MailHealth } from "./MailHealth";
+export { MailHealth, MAIL_FAILURE_LOG } from "./MailHealth";
 export { EmailTemplate } from "./templates";
 export type { EmailContent, RenderedEmail } from "./templates";

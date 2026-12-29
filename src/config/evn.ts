@@ -2,12 +2,20 @@ import "dotenv/config";
 import { Env } from "@/interfaces";
 import { t } from "@/messages";
 import { MAIL_DRIVERS, MailDriver } from "@/shared/mail";
+import { APP_ENVS, AppEnv } from "./appEnvironment";
 
 // Fails at start-up, not on the first request, when a required variable is missing
 const required = (name: string): string => {
   const value = process.env[name];
   if (!value) throw new Error(t("log.CONFIG_MISSING", { name }));
   return value;
+};
+
+// Unset: production when NODE_ENV says so (never reveals codes by accident), else local
+const appEnv = (value: string | undefined): AppEnv => {
+  if (!value) return process.env.NODE_ENV === "production" ? "production" : "local";
+  if (!APP_ENVS.includes(value as AppEnv)) throw new Error(t("log.CONFIG_INVALID", { name: "APP_ENV", allowed: APP_ENVS.join(", ") }));
+  return value as AppEnv;
 };
 
 const mailDriver = (value: string | undefined): MailDriver => {
@@ -19,6 +27,8 @@ const mailDriver = (value: string | undefined): MailDriver => {
 export const env: Env = {
   PORT: process.env.PORT || 3000,
   NODE_ENV: process.env.NODE_ENV || "development",
+  // local | staging | production: what this deployment allows (config/appEnvironment.ts)
+  APP_ENV: appEnv(process.env.APP_ENV),
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_ACCESS_TOKEN_SECRET: required("JWT_ACCESS_TOKEN_SECRET"),
   // Password hashing work factor; 12 in production, lower only in tests
@@ -49,11 +59,15 @@ export const env: Env = {
   TWILIO_AUTH_TOKEN: process.env.TWILIO_AUTH_TOKEN || "",
   TWILIO_PHONE_NUMBER: process.env.TWILIO_PHONE_NUMBER || "",
   MASTER_CODE: process.env.MASTER_CODE || "",
-  // "log" writes emails to the server log; "smtp" sends them. Unset: smtp in production, log elsewhere
+  // "log" writes emails to the server log; "smtp" and "brevo" send them. Unset: smtp in production, log elsewhere
   MAIL_DRIVER: mailDriver(process.env.MAIL_DRIVER),
   EMAIL_FROM: process.env.EMAIL_FROM || "",
   EMAIL_HOST: process.env.EMAIL_HOST || "",
   EMAIL_PORT: process.env.EMAIL_PORT || 587,
   EMAIL_USER: process.env.EMAIL_USER || "",
   EMAIL_PASS: process.env.EMAIL_PASS || "",
+  // For MAIL_DRIVER brevo: an API key from Brevo (SMTP & API > API keys)
+  BREVO_API_KEY: process.env.BREVO_API_KEY || "",
+  // Every mail driver gives up after this long, so a request never hangs on a mail server
+  EMAIL_TIMEOUT_SECONDS: Number(process.env.EMAIL_TIMEOUT_SECONDS) || 10,
 };
