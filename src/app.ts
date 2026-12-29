@@ -1,6 +1,6 @@
 import cors from "cors";
 import express from "express";
-import { env } from "./config";
+import { AppEnv, ENVIRONMENT_RULES, env } from "./config";
 import { matchProviderFromEnv } from "@/config/matchProvider";
 import { createServer } from "node:http";
 import prisma from "@/prisma/client";
@@ -44,6 +44,7 @@ const port = env.PORT || 5500;
 
 export interface ServerOverrides {
   mailer?: Mailer; // tests capture email instead of sending it
+  appEnv?: AppEnv; // tests try each environment's rules
   settings?: Settings; // tests pin settings
   mediaStorage?: MediaStorageConfig; // tests use a temporary folder
   matchProvider?: MatchProviderConfig; // tests use a fake provider
@@ -113,6 +114,8 @@ const startServer = async (overrides: ServerOverrides = {}) => {
     prisma,
     events,
     mailer,
+    delivery: { revealCodes: ENVIRONMENT_RULES[overrides.appEnv ?? env.APP_ENV].revealCodes, driver: env.MAIL_DRIVER },
+    log,
     settings,
     eraser: new PrismaAccountEraser(prisma),
     // Read when called: social, media and matches are created further down

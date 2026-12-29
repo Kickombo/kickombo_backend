@@ -52,6 +52,7 @@ The source of truth is `src/errors/ErrorCode.ts`, with statuses in `src/errors/e
 | `AUTH_ADMIN_ONLY` | 403 | Admins only |
 | `AUTH_CODE_INVALID` | 400 | One-time code wrong (or, on password reset, the email has no account) |
 | `AUTH_CODE_EXPIRED` | 400 | No live code: expired, already used, or killed after 5 wrong guesses. Ask for a new one |
+| `EMAIL_NOT_SENT` | 503 | Production only: the code email failed; `details.delivery.reason` says why. Ask the user to try again in a minute |
 | `USER_NOT_FOUND` | 404 | |
 | `USER_ALREADY_EXISTS` | 409 | Email or username taken at registration |
 | `USER_INVALID_EMAIL` | 400 | |

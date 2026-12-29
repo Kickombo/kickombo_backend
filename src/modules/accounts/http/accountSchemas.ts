@@ -30,6 +30,21 @@ export const accountSchemas: Record<string, OpenAPIV3.SchemaObject> = {
     refresh_token_expires_at: time,
   }),
   SignedIn: { allOf: [object({ user: RestDoc.ref("Account") }), RestDoc.ref("AuthTokens")] },
+  CodeDelivery: object(
+    {
+      sent: { type: "boolean", description: "Whether the email went out" },
+      driver: { type: "string", enum: ["log", "smtp", "brevo"], description: "How email goes out on this server (MAIL_DRIVER); log means nothing is really sent" },
+      reason: {
+        type: "string",
+        enum: ["UNREACHABLE", "SIGN_IN_REJECTED", "FAILED"],
+        description: "Only when not sent. UNREACHABLE: the mail server never answered; SIGN_IN_REJECTED: it refused our sign-in; FAILED: anything else",
+      },
+      code: { type: "string", description: "The code itself, on local and staging servers only (APP_ENV); never in production" },
+    },
+    ["sent", "driver"]
+  ),
+  Registered: { allOf: [RestDoc.ref("SignedIn"), object({ delivery: RestDoc.ref("CodeDelivery") })] },
+  DeliveryReply: object({ delivery: RestDoc.ref("CodeDelivery") }),
   Session: object({
     id,
     user_id: id,

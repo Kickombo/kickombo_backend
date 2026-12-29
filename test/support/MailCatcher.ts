@@ -1,10 +1,12 @@
-import { MailMessage, Mailer } from "@/shared/mail";
+import { MailFailure, MailFailureReason, MailMessage, Mailer } from "@/shared/mail";
 
-/** Test mailer: keeps every email so tests can read codes out of them */
+/** Test mailer: keeps every email so tests can read codes out of them; `failWith` makes every send fail that way */
 export class MailCatcher implements Mailer {
   readonly sent: MailMessage[] = [];
+  failWith: MailFailureReason | null = null;
 
   async send(message: MailMessage): Promise<void> {
+    if (this.failWith) throw new MailFailure(this.failWith);
     this.sent.push(message);
   }
 
@@ -23,5 +25,6 @@ export class MailCatcher implements Mailer {
 
   clear(): void {
     this.sent.length = 0;
+    this.failWith = null;
   }
 }

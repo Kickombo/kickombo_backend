@@ -28,6 +28,9 @@ services:
         value: "22"
       - key: NODE_ENV
         value: production
+      # Staging, not live: verification and reset codes also come back in API responses
+      - key: APP_ENV
+        value: staging
       - key: DATABASE_URL
         fromDatabase:
           name: kickombo-staging-db
@@ -51,7 +54,11 @@ services:
         value: demo
       - key: API_FOOTBALL_KEY
         sync: false
-      # Email: Gmail SMTP with an app password (see .env.example)
+      # Email: Gmail SMTP with an app password (see .env.example). Render's free tier blocks SMTP
+      # ports, so on staging sends fail as UNREACHABLE and the code in the response is what testers use.
+      # MAIL_DRIVER brevo (with BREVO_API_KEY) sends over HTTPS if real email is wanted here.
+      - key: EMAIL_TIMEOUT_SECONDS
+        value: "5"
       - key: MAIL_DRIVER
         value: smtp
       - key: EMAIL_HOST

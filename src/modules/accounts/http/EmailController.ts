@@ -9,8 +9,9 @@ export class EmailController {
   constructor(private send: SendEmailVerification, private verify: VerifyEmail) {}
 
   resend = async (req: Request, res: Response) => {
-    const sent = await this.send.execute(signedIn(req).userId, requestContext(req).locale);
-    ApiResponse.ok(req, res, sent ? "success.VERIFICATION_SENT" : "info.EMAIL_ALREADY_VERIFIED");
+    const delivery = await this.send.execute(signedIn(req).userId, requestContext(req).locale);
+    if (!delivery) return ApiResponse.ok(req, res, "info.EMAIL_ALREADY_VERIFIED");
+    ApiResponse.ok(req, res, delivery.sent ? "success.VERIFICATION_SENT" : "info.EMAIL_NOT_SENT_CODE_INCLUDED", { delivery });
   };
 
   confirm = async (req: Request, res: Response) => {

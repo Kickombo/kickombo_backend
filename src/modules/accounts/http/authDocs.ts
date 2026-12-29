@@ -12,7 +12,8 @@ export const authDocs: ApiDocPart = {
     "/register": {
       post: {
         summary: "Create an account and sign in",
-        description: "Sends a verification code to the email. Rate limited per address.",
+        description:
+          "Emails a verification code and reports how that went in `delivery` (see CodeDelivery). Sign-up succeeds even if the email fails: the reply is then `USER_REGISTERED_EMAIL_NOT_SENT` (still 201). On local and staging servers `delivery.code` holds the code. Rate limited per address.",
         security: open,
         requestBody: body(
           {
@@ -23,7 +24,7 @@ export const authDocs: ApiDocPart = {
           },
           ["display_name"]
         ),
-        responses: { ...ok("USER_REGISTERED", ref("SignedIn"), 201), ...fails(400, 409, 422, 429) },
+        responses: { ...ok("USER_REGISTERED", ref("Registered"), 201), ...fails(400, 409, 422, 429) },
       },
     },
     "/login": {
@@ -70,9 +71,10 @@ export const authDocs: ApiDocPart = {
     "/email/resend": {
       post: {
         summary: "Send a new email verification code",
-        description: "Replies `EMAIL_ALREADY_VERIFIED` (still 200) when there is nothing to verify.",
+        description:
+          "Reports how the email went in `delivery`. Replies `EMAIL_ALREADY_VERIFIED` (200, no data) when there is nothing to verify. When the email fails: on local and staging `EMAIL_NOT_SENT_CODE_INCLUDED` (200, the code in `delivery.code`); in production `EMAIL_NOT_SENT` (503, `details.delivery` says why).",
         security: signedIn,
-        responses: { ...ok("VERIFICATION_SENT"), ...fails(401, 429) },
+        responses: { ...ok("VERIFICATION_SENT", ref("DeliveryReply")), ...fails(401, 429, 503) },
       },
     },
     "/email/verify": {
@@ -86,10 +88,11 @@ export const authDocs: ApiDocPart = {
     "/password/forgot": {
       post: {
         summary: "Email a password reset code",
-        description: "Same reply whether or not the email has an account. Rate limited per address.",
+        description:
+          "In production: the same reply (no data) whether or not the email has an account, or `EMAIL_NOT_SENT` (503, `details.delivery` says why) when the email failed. On local and staging, an existing account also gets `delivery` with the code, and `EMAIL_NOT_SENT_CODE_INCLUDED` when the email failed. Rate limited per address.",
         security: open,
         requestBody: body({ email: { type: "string", format: "email" } }),
-        responses: { ...ok("PASSWORD_RESET_REQUESTED"), ...fails(422, 429) },
+        responses: { ...ok("PASSWORD_RESET_REQUESTED", ref("DeliveryReply")), ...fails(422, 429, 503) },
       },
     },
     "/password/reset": {
