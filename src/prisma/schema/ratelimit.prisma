@@ -1,0 +1,12 @@
+// Rate limit counters (safety S6, S7): one row per action, person or address, and time window.
+// Shared by every server; old windows are cleared as new ones are counted.
+
+model RateLimitCounter {
+  key          String // e.g. "kicks:<user id>" or "login:<address>"
+  window_start DateTime @map("window_start")
+  hits         Int      @default(0)
+
+  @@id([key, window_start])
+  @@index([window_start])
+  @@map("rate_limit_counters")
+}

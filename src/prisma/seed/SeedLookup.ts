@@ -1,5 +1,6 @@
 import { PrismaClient } from "@/prisma/generated/client";
 import { t } from "@/messages";
+import { seedTeamExternalId } from "./seedTeams";
 
 /**
  * Resolves seeded rows by their natural keys so seeders can reference
@@ -36,7 +37,7 @@ export class SeedLookup {
   async teamId(shortCode: string): Promise<string> {
     return this.cached(`team:${shortCode}`, async () => {
       const team = await this.prisma.team.findUniqueOrThrow({
-        where: { external_id: `seed:team:${shortCode}` },
+        where: { external_id: seedTeamExternalId(shortCode) },
       });
       return team.id;
     });

@@ -1,23 +1,8 @@
 import { NextFunction, Request, Response } from "express";
 import { Role } from "@/prisma/generated/client";
-import { AppError, ErrorCode, ErrorNormalizer } from "@/errors";
-import { TokenService } from "@/services/token";
+import { AppError, ErrorCode } from "@/errors";
 
-const tokenService = new TokenService();
-
-const protect = async (req: Request, _res: Response, next: NextFunction) => {
-  const header = req.headers.authorization ?? "";
-  if (!header.startsWith("Bearer ")) throw new AppError(ErrorCode.AUTH_TOKEN_MISSING);
-
-  try {
-    const user = await tokenService.verifyAccessToken(header.slice("Bearer ".length));
-    if (!user) throw new AppError(ErrorCode.AUTH_TOKEN_INVALID);
-    req.user = user;
-  } catch (error) {
-    throw ErrorNormalizer.normalize(error);
-  }
-  next();
-};
+// Signing in is checked by the accounts module (`requireAuth`); these check roles after it
 
 const admin = (req: Request, _res: Response, next: NextFunction) => {
   if (!req.user) throw new AppError(ErrorCode.AUTH_TOKEN_MISSING);
@@ -44,4 +29,4 @@ const userAccess = (roles: string | string[]) => {
   };
 };
 
-export { protect, admin, moderator, userAccess };
+export { admin, moderator, userAccess };

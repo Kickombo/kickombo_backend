@@ -18,6 +18,8 @@ model Kick {
   rekick_count   Int            @default(0) @map("rekick_count")
   quote_count    Int            @default(0) @map("quote_count")
   reaction_count Int            @default(0) @map("reaction_count")
+  // Owned by the views feature: people who saw it, once per person per day
+  view_count     Int            @default(0) @map("view_count")
   deleted_at     DateTime?      @map("deleted_at") // soft delete keeps reply threads intact
   created_at     DateTime       @default(now()) @map("created_at")
   updated_at     DateTime       @updatedAt @map("updated_at")
@@ -25,6 +27,7 @@ model Kick {
   hashtags       KickHashtag[]  @relation("KickHashtags")
   rekicks        Rekick[]       @relation("KickRekicks")
   reactions      Reaction[]     @relation("KickReactions")
+  views          KickView[]     @relation("KickViews")
   prediction     Prediction?    @relation("KickPrediction")
   analysis_board AnalysisBoard? @relation("KickBoard")
   notifications  Notification[] @relation("KickNotifications")
@@ -40,10 +43,12 @@ model Kick {
 // Uploaded through REST (presigned URL); attached to a kick when it is posted
 model Media {
   id            String      @id @default(uuid())
-  uploader_id   String      @map("uploader_id")
-  uploader      User        @relation("UserMedia", fields: [uploader_id], references: [id], onDelete: Cascade)
+  // Both links empty (not delete) when the account or kick row goes, so the clean-up job can still
+  // find the file and remove it from storage (plan 0011, C3)
+  uploader_id   String?     @map("uploader_id")
+  uploader      User?       @relation("UserMedia", fields: [uploader_id], references: [id], onDelete: SetNull)
   kick_id       String?     @map("kick_id")
-  kick          Kick?       @relation("KickMedia", fields: [kick_id], references: [id], onDelete: Cascade)
+  kick          Kick?       @relation("KickMedia", fields: [kick_id], references: [id], onDelete: SetNull)
   type          MediaType
   status        MediaStatus @default(PENDING)
   storage_key   String      @unique @map("storage_key")
@@ -55,9 +60,12 @@ model Media {
   duration_ms   Int?        @map("duration_ms") // video only; MVP cap is enforced in the upload service
   thumbnail_url String?     @map("thumbnail_url")
   position      Int         @default(0) // order within the kick
+  // When the clean-up job may remove it; null while it's in use (on a live kick, or an avatar or banner)
+  delete_after  DateTime?   @map("delete_after")
   created_at    DateTime    @default(now()) @map("created_at")
 
   @@index([kick_id, position])
+  @@index([delete_after])
   @@index([uploader_id, status])
   @@map("media")
 }

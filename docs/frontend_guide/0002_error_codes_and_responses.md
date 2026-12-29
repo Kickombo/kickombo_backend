@@ -43,20 +43,23 @@ The source of truth is `src/errors/ErrorCode.ts`, with statuses in `src/errors/e
 | `RESOURCE_NOT_FOUND` | 404 | Generic not found |
 | `RESOURCE_ALREADY_EXISTS` | 409 | Unique value already taken |
 | `RELATED_RESOURCE_MISSING` | 409 | Referenced record doesn't exist |
-| `RATE_LIMITED` | 429 | Too many requests |
+| `RATE_LIMITED` | 429 | Too many requests (also: a new code asked for within a minute of the last) |
 | `AUTH_INVALID_CREDENTIALS` | 401 | Wrong email or password |
 | `AUTH_TOKEN_MISSING` | 401 | No bearer token |
 | `AUTH_TOKEN_INVALID` | 401 | Token malformed, or its user no longer exists |
 | `AUTH_TOKEN_EXPIRED` | 401 | Token expired: refresh or sign in again |
 | `AUTH_FORBIDDEN` | 403 | Signed in, but not allowed |
 | `AUTH_ADMIN_ONLY` | 403 | Admins only |
-| `AUTH_CODE_INVALID` | 400 | Verification code wrong |
-| `AUTH_CODE_EXPIRED` | 400 | Verification code expired |
+| `AUTH_CODE_INVALID` | 400 | One-time code wrong (or, on password reset, the email has no account) |
+| `AUTH_CODE_EXPIRED` | 400 | No live code: expired, already used, or killed after 5 wrong guesses. Ask for a new one |
+| `EMAIL_NOT_SENT` | 503 | Production only: the code email failed; `details.delivery.reason` says why. Ask the user to try again in a minute |
 | `USER_NOT_FOUND` | 404 | |
 | `USER_ALREADY_EXISTS` | 409 | Email or username taken at registration |
 | `USER_INVALID_EMAIL` | 400 | |
 | `USER_INVALID_PHONE` | 400 | |
-| `USER_INVALID_PASSWORD` | 400 | Password doesn't meet the rules |
+| `USER_INVALID_PASSWORD` | 400 | Password shorter than 8 characters |
+| `USER_INVALID_USERNAME` | 400 | Username not 3 to 30 of `a-z 0-9 _` |
+| `USER_INVALID_DISPLAY_NAME` | 400 | Display name over 50 characters |
 | `MATCH_NOT_FOUND` | 404 | |
 | `MATCH_SCORE_MISSING` | 409 | Completed match without a final score |
 | `PREDICTION_LOCKED` | 409 | Match already kicked off |

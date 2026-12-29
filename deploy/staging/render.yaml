@@ -1,0 +1,91 @@
+# Render Blueprint for STAGING (not live): the API (from the staging branch) and its Postgres, on Render's free tier.
+# Free tier: the API sleeps after 15 minutes without traffic (about a minute to wake), and the free
+# database expires 30 days after creation (14 days' grace to upgrade, then deleted; no backups).
+# Dashboard: New > Blueprint > this repo, Blueprint Path `deploy/staging/render.yaml` (production will get deploy/production/render.yaml). Values marked `sync: false` are asked for once in the dashboard
+# and never stored here. Steps: docs/execution_plan/0013_staging_deploy.md
+databases:
+  - name: kickombo-staging-db
+    databaseName: kickombo
+    user: kickombo
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: kickombo-staging-api
+    runtime: node
+    region: frankfurt
+    plan: free
+    branch: staging
+    # Dev packages (TypeScript) are needed to build; NODE_ENV=production would skip them
+    buildCommand: npm ci --include=dev && npm run build
+    # Migrations run at start: Render's pre-deploy command is for paid plans only
+    startCommand: npm run db:deploy && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # Staging, not live: verification and reset codes also come back in API responses
+      - key: APP_ENV
+        value: staging
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kickombo-staging-db
+          property: connectionString
+      - key: JWT_ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: PUBLIC_API_URL
+        sync: false
+      # Swagger and the GraphQL explorer stay on for the frontend team on staging
+      - key: API_DOCS
+        value: "true"
+      # One load balancer in front of the API
+      - key: TRUST_PROXY
+        value: "1"
+      # One server process runs the match sync and media clean-up itself; no separate worker needed
+      - key: MATCH_SYNC_IN_PROCESS
+        value: "true"
+      - key: MEDIA_CLEANUP_IN_PROCESS
+        value: "true"
+      - key: MATCH_PROVIDER
+        value: demo
+      # Real clubs and logos next to the demo match; needs API_FOOTBALL_KEY or the server will not start
+      - key: TEAM_PROVIDER
+        value: api-football
+      - key: API_FOOTBALL_KEY
+        sync: false
+      # Email: Gmail SMTP with an app password (see .env.example). Render's free tier blocks SMTP
+      # ports, so on staging sends fail as UNREACHABLE and the code in the response is what testers use.
+      # MAIL_DRIVER brevo (with BREVO_API_KEY) sends over HTTPS if real email is wanted here.
+      - key: EMAIL_TIMEOUT_SECONDS
+        value: "5"
+      - key: MAIL_DRIVER
+        value: smtp
+      - key: EMAIL_HOST
+        value: smtp.gmail.com
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USER
+        value: kickombodev@gmail.com
+      - key: EMAIL_FROM
+        value: Kickombo <kickombodev@gmail.com>
+      - key: EMAIL_PASS
+        sync: false
+      # Media: Cloudflare R2 (S3-compatible)
+      - key: MEDIA_STORAGE
+        value: s3
+      - key: S3_REGION
+        value: auto
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: MEDIA_PUBLIC_URL
+        sync: false

@@ -1,0 +1,1 @@
+export { PrismaReportRepository } from "./PrismaReportRepository";

@@ -1,0 +1,14 @@
+node_modules
+build
+.env
+.env.*
+!.env.example
+uploads
+pg
+.git
+.vscode
+src/prisma/generated
+test
+load
+coverage
+*.log

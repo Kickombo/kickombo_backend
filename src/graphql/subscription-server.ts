@@ -1,14 +1,16 @@
-import { IncomingMessage, Server } from "http";
+import { IncomingMessage, Server } from "node:http";
 import { GraphQLSchema } from "graphql";
 import { WebSocketServer } from "ws";
 import { useServer } from "graphql-ws/use/ws";
 import { AuthUser } from "@/interfaces";
 import { DEFAULT_LOCALE, Locale, messages, t } from "@/messages";
 import { createContext } from "@/prisma/context";
-import { TokenService } from "@/services/token";
 import { log } from "@/services/logger";
 import { ErrorCode } from "@/errors";
 import { GraphQLErrorFormatter } from "./GraphQLErrorFormatter";
+
+/** The account behind an "Authorization: Bearer <token>" value, or undefined */
+export type BearerAuthenticator = (header: unknown) => Promise<AuthUser | undefined>;
 
 interface ConnectionExtra {
   request: IncomingMessage;
@@ -27,7 +29,7 @@ interface ConnectionExtra {
  */
 export class SubscriptionServer {
   constructor(
-    private tokenService: TokenService = new TokenService(),
+    private userFromBearer: BearerAuthenticator,
     private errorFormatter: GraphQLErrorFormatter = new GraphQLErrorFormatter()
   ) {}
 
@@ -66,8 +68,8 @@ export class SubscriptionServer {
     };
   }
 
-  private async authenticate(params?: Record<string, unknown>): Promise<AuthUser | null> {
-    const user = await this.tokenService.userFromBearer(params?.authorization);
+  private async authenticate(params?: Record<string, unknown>): Promise<AuthUser | undefined> {
+    const user = await this.userFromBearer(params?.authorization);
     if (!user) log.info(t("log.SUBSCRIPTION_REFUSED", { reason: ErrorCode.AUTH_TOKEN_INVALID }));
     return user;
   }

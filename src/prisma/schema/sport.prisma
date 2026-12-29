@@ -53,6 +53,15 @@ model Team {
   @@map("teams")
 }
 
+// When a competition's teams were last loaded from the provider; survives restarts
+model TeamSync {
+  competition_external_id String    @id @map("competition_external_id")
+  attempted_at            DateTime  @map("attempted_at") // also set when it failed, to space out retries
+  synced_at               DateTime? @map("synced_at")
+
+  @@map("team_syncs")
+}
+
 // A user's favourite teams
 model TeamUser {
   team_id    String   @map("team_id")

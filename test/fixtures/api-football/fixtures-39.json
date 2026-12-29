@@ -1,0 +1,10 @@
+{ "get": "fixtures", "errors": [], "results": 2, "response": [
+  { "fixture": { "id": 1001, "date": "2026-12-05T15:00:00+00:00", "status": { "short": "NS", "elapsed": null } },
+    "league": { "id": 39, "name": "Premier League", "country": "England", "logo": "https://media.api-sports.io/football/leagues/39.png", "season": 2026, "round": "Regular Season - 14" },
+    "teams": { "home": { "id": 42, "name": "Arsenal", "logo": "https://media.api-sports.io/football/teams/42.png" }, "away": { "id": 49, "name": "Chelsea", "logo": "https://media.api-sports.io/football/teams/49.png" } },
+    "goals": { "home": null, "away": null } },
+  { "fixture": { "id": 1000, "date": "2026-11-28T17:30:00+00:00", "status": { "short": "FT", "elapsed": 90 } },
+    "league": { "id": 39, "name": "Premier League", "country": "England", "logo": null, "season": 2026, "round": "Regular Season - 13" },
+    "teams": { "home": { "id": 40, "name": "Liverpool", "logo": null }, "away": { "id": 50, "name": "Manchester City", "logo": null } },
+    "goals": { "home": 2, "away": 0 } }
+] }

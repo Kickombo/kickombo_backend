@@ -32,6 +32,19 @@ export class GraphQLErrorFormatter {
     };
   }
 
+  /**
+   * Formats anything Apollo hands to formatError. Checks the shape, not
+   * `instanceof GraphQLError`: when the graphql package is loaded twice
+   * (ESM and CommonJS, as under the test runner) the class check fails.
+   */
+  formatAny(formatted: GraphQLFormattedError, error: unknown, locale: Locale): GraphQLFormattedError {
+    return GraphQLErrorFormatter.isGraphQLError(error) ? this.format(error, locale) : formatted;
+  }
+
+  static isGraphQLError(error: unknown): error is GraphQLError {
+    return typeof error === "object" && error !== null && "extensions" in error && "path" in error && "locations" in error;
+  }
+
   private isApolloClassified(error: GraphQLError): boolean {
     if (error.originalError instanceof AppError) return false;
     const code = error.extensions?.code;

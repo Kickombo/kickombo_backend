@@ -8,6 +8,8 @@ model User {
   display_name        String             @map("display_name")
   password            String
   role                Role               @default(USER) // permissions only
+  // Set when moderation suspends the account: no sign-in, sessions refused (safety S4)
+  suspended_at        DateTime?          @map("suspended_at")
   tier                Tier               @default(REGULAR) // paid plan
   premium_until       DateTime?          @map("premium_until") // null with PREMIUM = no end date
   verification        Verification? // earned badge, granted by admins; null = not verified
@@ -28,6 +30,7 @@ model User {
   media               Media[]            @relation("UserMedia")
   rekicks             Rekick[]           @relation("UserRekicks")
   reactions           Reaction[]         @relation("UserReactions")
+  kick_views          KickView[]         @relation("UserKickViews")
   predictions         Prediction[]       @relation("UserPredictions")
   favorite_teams      TeamUser[]         @relation("UserFavoriteTeams")
   following           Follow[]           @relation("Follower")
@@ -63,24 +66,31 @@ model Profile {
   @@map("profiles")
 }
 
-// One row per signed-in device; the refresh token is stored hashed
+// One row per signed-in device; the refresh token is stored hashed and
+// replaced on every refresh. Presenting the previous token again means it
+// was copied, so the session is revoked.
 model Session {
-  id                 String    @id @default(uuid())
-  user_id            String    @map("user_id")
-  user               User      @relation("UserSessions", fields: [user_id], references: [id], onDelete: Cascade)
-  refresh_token_hash String    @unique @map("refresh_token_hash")
-  user_agent         String?   @map("user_agent")
-  expires_at         DateTime  @map("expires_at")
-  revoked_at         DateTime? @map("revoked_at")
-  created_at         DateTime  @default(now()) @map("created_at")
+  id                  String    @id @default(uuid())
+  user_id             String    @map("user_id")
+  user                User      @relation("UserSessions", fields: [user_id], references: [id], onDelete: Cascade)
+  refresh_token_hash  String    @unique @map("refresh_token_hash")
+  previous_token_hash String?   @unique @map("previous_token_hash")
+  user_agent          String?   @map("user_agent")
+  expires_at          DateTime  @map("expires_at")
+  revoked_at          DateTime? @map("revoked_at")
+  last_used_at        DateTime? @map("last_used_at")
+  created_at          DateTime  @default(now()) @map("created_at")
 
   @@index([user_id])
   @@map("sessions")
 }
 
+// One-time codes (email verification, password reset). `code` holds a hash,
+// never the code; `attempts` counts wrong guesses so a code dies after a few.
 model VerificationCode {
   id         String           @id @default(uuid())
   code       String
+  attempts   Int              @default(0)
   user_id    String           @map("user_id")
   user       User             @relation("UserVerificationCodes", fields: [user_id], references: [id], onDelete: Cascade)
   type       VerificationType

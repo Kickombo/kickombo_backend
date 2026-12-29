@@ -1,4 +1,5 @@
 import tseslint from "typescript-eslint";
+import moduleBoundaries from "./eslint/rules/module-boundaries.mjs";
 
 const TEXT = ":matches(Literal[value=/[A-Za-z]/], TemplateLiteral)";
 const VAULT = "Write it in src/messages and use t() (docs/rules/0001_engineering_rules.md, section 10).";
@@ -12,7 +13,9 @@ export default tseslint.config(
   {
     files: ["src/**/*.ts", "prisma.config.ts"],
     languageOptions: { parser: tseslint.parser },
+    plugins: { kickombo: { rules: { "module-boundaries": moduleBoundaries } } },
     rules: {
+      "kickombo/module-boundaries": "error",
       "no-restricted-syntax": [
         "error",
         { selector: `NewExpression[callee.name=/Error$/] > ${TEXT}.arguments`, message: `Error text is hard-coded. ${VAULT}` },

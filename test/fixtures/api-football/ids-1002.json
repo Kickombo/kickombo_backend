@@ -1,0 +1,233 @@
+{
+ "get": "fixtures",
+ "errors": [],
+ "results": 1,
+ "response": [
+  {
+   "fixture": {
+    "id": 1002,
+    "date": "2026-11-29T14:00:00+00:00",
+    "status": {
+     "short": "FT",
+     "elapsed": 90,
+     "extra": null
+    }
+   },
+   "league": {
+    "id": 39,
+    "name": "Premier League",
+    "country": "England",
+    "logo": null,
+    "season": 2026,
+    "round": "Regular Season - 13"
+   },
+   "teams": {
+    "home": {
+     "id": 47,
+     "name": "Tottenham",
+     "logo": null
+    },
+    "away": {
+     "id": 33,
+     "name": "Manchester United",
+     "logo": null
+    }
+   },
+   "goals": {
+    "home": 3,
+    "away": 1
+   },
+   "events": [
+    {
+     "time": {
+      "elapsed": 12,
+      "extra": null
+     },
+     "team": {
+      "id": 47,
+      "name": "Tottenham"
+     },
+     "player": {
+      "id": 186,
+      "name": "Son Heung-Min"
+     },
+     "assist": {
+      "id": 30,
+      "name": "J. Maddison"
+     },
+     "type": "Goal",
+     "detail": "Normal Goal",
+     "comments": null
+    },
+    {
+     "time": {
+      "elapsed": 30,
+      "extra": null
+     },
+     "team": {
+      "id": 33,
+      "name": "Manchester United"
+     },
+     "player": {
+      "id": 909,
+      "name": "B. Fernandes"
+     },
+     "assist": {
+      "id": null,
+      "name": null
+     },
+     "type": "Goal",
+     "detail": "Penalty",
+     "comments": null
+    },
+    {
+     "time": {
+      "elapsed": 38,
+      "extra": null
+     },
+     "team": {
+      "id": 47,
+      "name": "Tottenham"
+     },
+     "player": {
+      "id": 186,
+      "name": "Son Heung-Min"
+     },
+     "assist": {
+      "id": null,
+      "name": null
+     },
+     "type": "Goal",
+     "detail": "Missed Penalty",
+     "comments": null
+    },
+    {
+     "time": {
+      "elapsed": 45,
+      "extra": 2
+     },
+     "team": {
+      "id": 33,
+      "name": "Manchester United"
+     },
+     "player": {
+      "id": 18,
+      "name": "Casemiro"
+     },
+     "assist": {
+      "id": null,
+      "name": null
+     },
+     "type": "Card",
+     "detail": "Yellow Card",
+     "comments": "Foul"
+    },
+    {
+     "time": {
+      "elapsed": 55,
+      "extra": null
+     },
+     "team": {
+      "id": 47,
+      "name": "Tottenham"
+     },
+     "player": {
+      "id": 31,
+      "name": "D. Kulusevski"
+     },
+     "assist": {
+      "id": 32,
+      "name": "B. Johnson"
+     },
+     "type": "subst",
+     "detail": "Substitution 1",
+     "comments": null
+    },
+    {
+     "time": {
+      "elapsed": 60,
+      "extra": null
+     },
+     "team": {
+      "id": 33,
+      "name": "Manchester United"
+     },
+     "player": {
+      "id": 18,
+      "name": "Casemiro"
+     },
+     "assist": {
+      "id": null,
+      "name": null
+     },
+     "type": "Card",
+     "detail": "Second Yellow card",
+     "comments": null
+    },
+    {
+     "time": {
+      "elapsed": 63,
+      "extra": null
+     },
+     "team": {
+      "id": 47,
+      "name": "Tottenham"
+     },
+     "player": {
+      "id": 186,
+      "name": "Son Heung-Min"
+     },
+     "assist": {
+      "id": null,
+      "name": null
+     },
+     "type": "Var",
+     "detail": "Goal cancelled",
+     "comments": null
+    },
+    {
+     "time": {
+      "elapsed": 66,
+      "extra": null
+     },
+     "team": {
+      "id": 47,
+      "name": "Tottenham"
+     },
+     "player": {
+      "id": 33,
+      "name": "Own goal scorer"
+     },
+     "assist": {
+      "id": null,
+      "name": null
+     },
+     "type": "Goal",
+     "detail": "Own Goal",
+     "comments": null
+    },
+    {
+     "time": {
+      "elapsed": 88,
+      "extra": null
+     },
+     "team": {
+      "id": 47,
+      "name": "Tottenham"
+     },
+     "player": {
+      "id": 186,
+      "name": "Son Heung-Min"
+     },
+     "assist": {
+      "id": null,
+      "name": null
+     },
+     "type": "Goal",
+     "detail": "Normal Goal",
+     "comments": null
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "get": "fixtures",
+ "parameters": {
+  "id": "986331"
+ },
+ "errors": [],
+ "results": 1,
+ "paging": {
+  "current": 1,
+  "total": 1
+ },
+ "response": [
+  {
+   "fixture": {
+    "id": 986331,
+    "referee": null,
+    "timezone": "UTC",
+    "date": "2023-01-08T15:00:00+00:00",
+    "timestamp": 1673190000,
+    "periods": {
+     "first": 1673190000,
+     "second": 1673193600
+    },
+    "venue": {
+     "id": null,
+     "name": "Nest of Champions",
+     "city": "Uyo"
+    },
+    "status": {
+     "long": "Match Finished",
+     "short": "FT",
+     "elapsed": 90,
+     "extra": null
+    }
+   },
+   "league": {
+    "id": 399,
+    "name": "NPFL",
+    "country": "Nigeria",
+    "logo": "https://media.api-sports.io/football/leagues/399.png",
+    "flag": "https://media.api-sports.io/flags/ng.svg",
+    "season": 2023,
+    "round": "Regular Season - 1",
+    "standings": true
+   },
+   "teams": {
+    "home": {
+     "id": 5172,
+     "name": "Akwa United",
+     "logo": "https://media.api-sports.io/football/teams/5172.png",
+     "winner": false
+    },
+    "away": {
+     "id": 5173,
+     "name": "Bendel Insurance",
+     "logo": "https://media.api-sports.io/football/teams/5173.png",
+     "winner": true
+    }
+   },
+   "goals": {
+    "home": 0,
+    "away": 2
+   },
+   "score": {
+    "halftime": {
+     "home": 0,
+     "away": 2
+    },
+    "fulltime": {
+     "home": 0,
+     "away": 2
+    },
+    "extratime": {
+     "home": null,
+     "away": null
+    },
+    "penalty": {
+     "home": null,
+     "away": null
+    }
+   },
+   "events": [
+    {
+     "time": {
+      "elapsed": 37,
+      "extra": null
+     },
+     "team": {
+      "id": 5173,
+      "name": "Bendel Insurance",
+      "logo": "https://media.api-sports.io/football/teams/5173.png"
+     },
+     "player": {
+      "id": 403258,
+      "name": "I. Osehenkhoe"
+     },
+     "assist": {
+      "id": null,
+      "name": null
+     },
+     "type": "Goal",
+     "detail": "Normal Goal",
+     "comments": null
+    },
+    {
+     "time": {
+      "elapsed": 41,
+      "extra": null
+     },
+     "team": {
+      "id": 5173,
+      "name": "Bendel Insurance",
+      "logo": "https://media.api-sports.io/football/teams/5173.png"
+     },
+     "player": {
+      "id": 403259,
+      "name": "I. Seriki"
+     },
+     "assist": {
+      "id": null,
+      "name": null
+     },
+     "type": "Goal",
+     "detail": "Normal Goal",
+     "comments": null
+    }
+   ],
+   "lineups": [],
+   "statistics": [],
+   "players": []
+  }
+ ]
+}

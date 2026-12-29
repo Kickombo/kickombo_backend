@@ -1,0 +1,51 @@
+# Fly.io app for staging, built from the Dockerfile. Deploy from the repo root with `fly deploy -c deploy/staging/fly.toml --dockerfile Dockerfile`. Secrets (DATABASE_URL, JWT_ACCESS_TOKEN_SECRET,
+# EMAIL_PASS, S3_*...) are set with `fly secrets set`, never here. Steps: docs/execution_plan/0013_staging_deploy.md
+app = "kickombo-staging-api"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[deploy]
+  # Applies new migrations once per release, before any machine starts the new version
+  release_command = "npm run db:deploy"
+
+[env]
+  NODE_ENV = "production"
+  APP_ENV = "staging"
+  PORT = "5500"
+  API_DOCS = "true"
+  TRUST_PROXY = "1"
+  MATCH_SYNC_IN_PROCESS = "true"
+  MEDIA_CLEANUP_IN_PROCESS = "true"
+  MATCH_PROVIDER = "demo"
+  # Needs the API_FOOTBALL_KEY secret or the server will not start
+  TEAM_PROVIDER = "api-football"
+  MAIL_DRIVER = "smtp"
+  EMAIL_HOST = "smtp.gmail.com"
+  EMAIL_PORT = "587"
+  EMAIL_USER = "kickombodev@gmail.com"
+  EMAIL_FROM = "Kickombo <kickombodev@gmail.com>"
+  MEDIA_STORAGE = "s3"
+  S3_REGION = "auto"
+  PUBLIC_API_URL = "https://kickombo-staging-api.fly.dev"
+
+[http_service]
+  internal_port = 5500
+  force_https = true
+  # One machine always on: it runs the match sync, so it must not sleep
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "30s"
+    interval = "30s"
+    method = "GET"
+    path = "/api/health"
+    timeout = "5s"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

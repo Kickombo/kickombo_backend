@@ -1,9 +1,10 @@
-import fs from "fs";
-import path from "path";
 import { makeExecutableSchema } from "@graphql-tools/schema";
-import { resolvers } from "@/resolvers";
+import { GraphQLModule } from "@/shared/graphql";
+import { rootTypeDefs } from "./rootTypeDefs";
 
-const typeDefs = fs.readFileSync(path.join(__dirname, "../schema/schema.graphql"), "utf8");
-
-// One executable schema, shared by the HTTP endpoint and the WebSocket server
-export const schema = makeExecutableSchema({ typeDefs, resolvers });
+/** One executable schema from every module's part; used by HTTP and the WebSocket */
+export const buildSchema = (modules: GraphQLModule[] = []) =>
+  makeExecutableSchema({
+    typeDefs: [rootTypeDefs, ...modules.map((m) => m.typeDefs)],
+    resolvers: modules.map((m) => m.resolvers),
+  });
